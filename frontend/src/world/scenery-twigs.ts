@@ -1,89 +1,104 @@
-// R retains the campus grain. The other byte of the same mipmapped tile
-// carries alternating leaflets. All cones and leafy domes share this page.
+// The second channel of the shared mipmapped grain tile is a cutout like
+// the original campus viewer's spray. Zero is open sky. The two sides of a
+// blade carry different shades, so overlapping clusters have visible depth.
 export function paintSpray(data: Uint8Array) {
-  function leaf(
+  function blade(
     x: number,
     y: number,
     a: number,
     span: number,
     width: number,
-    light: number,
+    value: number,
   ) {
     const dx = Math.cos(a), dy = Math.sin(a), radius = Math.ceil(span);
     for (
       let j = Math.max(0, Math.floor(y) - radius);
-      j <= Math.min(127, y + radius);
+      j <= Math.min(126, y + radius);
       j++
     ) {
       for (
         let i = Math.max(0, Math.floor(x) - radius);
-        i <= Math.min(127, x + radius);
+        i <= Math.min(126, x + radius);
         i++
       ) {
         const u = ((i - x) * dx + (j - y) * dy) / span;
         const v = ((i - x) * dy - (j - y) * dx) / width;
         if (u * u + Math.abs(v) > 1) continue;
-        data[(j * 128 + i) * 2 + 1] = light + 23 * u + 20 * v;
+        data[(j * 128 + i) * 2 + 1] = Math.min(
+          255,
+          value + 23 * u + (v < 0 ? 17 : -13),
+        );
       }
     }
   }
-  for (let i = 0; i < 9; i++) {
-    const a = i * 2.4, reach = 41 + 6 * Math.cos(i * 17);
-    const dx = Math.cos(a), dy = Math.sin(a);
-    leaf(
-      64 + dx * reach * .49,
-      64 + dy * reach * .49,
-      a,
-      reach * .51,
-      1.2,
-      127,
-    );
-    for (let j = 0; j < 10; j++) {
-      const sign = j % 2 ? 1 : -1, t = (j + .7) / 10;
-      const heading = a + sign * (.95 + .38 * Math.sin(i + j * 7));
-      const len = 7.2 + 1.3 * Math.sin(i * 31 + j * 17);
-      leaf(
-        64 + dx * reach * t + len * .86 * Math.cos(heading),
-        64 + dy * reach * t + len * .86 * Math.sin(heading),
+  // Fan the shoots up a bent central stem like the camphor in the
+  // campus model. Staggering both sides leaves small gaps between them.
+  blade(64, 54, Math.PI * .5, 49, 1.1, 132);
+  for (let i = 0; i < 12; i++) {
+    const left = i % 2 ? 1 : -1;
+    const a = Math.PI * .5 + left * (1.23 - .059 * i + .21 * Math.sin(4.3 * i));
+    const reach = 42 + 8 * Math.sin(i * 4.1) - i * .96;
+    const x = Math.cos(a), y = Math.sin(a);
+    const stem = 18 + i * 6.48;
+    blade(64 + x * reach * .5, stem + y * reach * .5, a, reach * .54, .96, 138);
+    for (let j = 0; j < 12; j++) {
+      const side = j % 2 ? 1 : -1, t = (j + 1.56) / 13;
+      const heading = a + side * (1.32 - .62 * t + .26 * Math.sin(i + j * 7));
+      const r = 6.9 + 1.71 * Math.sin(4.67 * i + j * 15) - t * .6;
+      blade(
+        64 + x * reach * t + r * .87 * Math.cos(heading),
+        stem + y * reach * t + r * .87 * Math.sin(heading),
         heading,
-        len,
-        len * .42,
-        166 + 53 * Math.cos(i * 7 + j),
+        r,
+        r * .46,
+        151 + 41 * Math.cos(i * 7 + j) + 30 * t,
       );
     }
   }
 }
 
-// Compact the original opaque GLB core near the observer. The CPU encodes
-// offsets towards the centre in 32 mm units, so quantised node scales stay untouched.
+// Packed offsets point inward in 32 mm steps. The high bits of the first
+// byte carry one of the three crown sizes. Keep the opaque core visible
+// where the corresponding instance batch ends.
 export const trim = `
-  if(leaf.y>0.&&uModels>0.){
-    vec3 inward=(leaf.yzw-128.)*.032;
-    vec3 eye=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;
-    float nearTree=1.-smoothstep(8.,13.,length(eye+inward));
-    // Leave low hedges in contact with the ground.
-    if(inward.y>0.) inward.y*=smoothstep(.03,.63,eye.y+cameraPosition.y);
-    transformed+=inward*nearTree*.55/vec3(length(place[0].xyz),length(place[1].xyz),length(place[2].xyz));
+  if(leaf.y>0.){
+    float size=floor(kind/16.);
+    kind-=size*16.;
+    if(uModels>0.){
+      vec3 inward=(leaf.yzw-128.)*.032;
+      vec3 eye=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;
+      float range=size>2.5?mix(62.,78.,uModels-1.):(size>1.5?mix(41.,60.,uModels-1.):12.);
+      float nearTree=1.-smoothstep(range*.42,range,length(eye+inward));
+      if(inward.y>0.)inward.y*=smoothstep(.03,.63,eye.y+cameraPosition.y);
+      transformed+=inward*nearTree*.66/vec3(length(place[0].xyz),length(place[1].xyz),length(place[2].xyz));
+    }
   }
 `;
-
 export const twigs = `
-  if(vCoverage>=0.&&vCoverage<1.5){
-    float leaf=texture2D(uNoise,vLobeUV,-.32).g;
-    diffuseColor.rgb*=.16+1.8*leaf;
-    diffuseColor.a=smoothstep(.08,.44,leaf)*smoothstep(.013,.17,vCoverage);
+  if(vCoverage>=0.){
+    float leaf=texture2D(uNoise,vLobeUV,-.63).g;
+    float lod=smoothstep(.021,.118,length(fwidth(vLobeUV)));
+    diffuseColor.rgb*=vec3(.97,1.07,.85)*(.29+1.21*leaf+.217*lod);
+    diffuseColor.a=smoothstep(.156,.48,leaf+.157*lod)*smoothstep(.015,.18,vCoverage);
   }else if(vCoverage< -1.5){
-    float knots=texture2D(uNoise,vLobeUV*vec2(.38,.77)).r;
-    float bark=texture2D(uNoise,vLobeUV*vec2(2.,.19)+knots*.062).r;
-    diffuseColor.rgb*=vec3(.91,.92,.97)*(1.+knots*.21+bark*.33-.285);
+    vec2 uv=vLobeUV;
+    float branch=step(vCoverage,-2.5);
+    uv.x*=mix(1.,.54,branch);
+    float bend=texture2D(uNoise,uv*vec2(.147,.071)).r;
+    uv.x+=bend*.019;
+    float scales=texture2D(uNoise,uv*vec2(.54,.27)).r;
+    float grain=texture2D(uNoise,uv*vec2(1.69,.32)+scales*.018).r;
+    float grooves=smoothstep(.46,.81,grain*.76+scales*.24);
+    float moss=smoothstep(.49,.85,bend)*(.81+scales*.34);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.88,.62),moss*.46);
+    diffuseColor.rgb*=mix(1.,1.22+grain*.17-scales*.24-.51*grooves,.52+.48*branch);
   }
 `;
-
 export const bark = `
   if(nearField>0.) {
     vec2 wood=vec2(dot(p.xz,vec2(.87,.64)),p.y);
     float bend=texture2D(uNoise,wood*.047).r;
     float fibre=texture2D(uNoise,wood*vec2(.55,.036)+bend*.05).r;
-    diffuseColor.rgb*=1.+nearField*(bend*.19+fibre*.82-.45);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.88,1.07,1.1)*(.57+bend*.36+fibre*.59),nearField);
   }
 `;
