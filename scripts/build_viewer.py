@@ -1,8 +1,6 @@
-"""Pack the viewer, or exchange its compressed binary glTF model."""
-import argparse
+"""Pack the standalone GLB viewer."""
 from base64 import b64encode
 import gzip
-from pathlib import Path
 import struct
 
 from build_game import ROOT, inject
@@ -36,15 +34,4 @@ def build():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    group = parser.add_mutually_exclusive_group()
-    group.add_argument("--export-glb", type=Path)
-    group.add_argument("--import-glb", type=Path)
-    args = parser.parse_args()
-    if args.export_glb:
-        with args.export_glb.open("xb") as f:
-            f.write(validate(gzip.decompress(MODEL.read_bytes())))
-    else:
-        if args.import_glb:
-            MODEL.write_bytes(gzip.compress(validate(args.import_glb.read_bytes()), mtime=0))
-        build()
+    build()

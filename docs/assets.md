@@ -1,12 +1,24 @@
 # 资源与模型
 
-游戏资源清单 src/game/assets.txt 中的路径相对于 src/game/assets。文件名去掉扩展名后作为唯一 ID，通过 bytes(id) 读取。背景图 hills.webp 由样式单独引用。替换资源时保持格式、尺寸与数据布局。引擎是已编译的 WASM，场景和导航使用 zlib 压缩。
+游戏、校园导览与建模工程各自独立构建。开发游戏无需下载 Blender 工程或访问建模仓库。
 
-展示页使用 src/viewer/assets/campus.glb.gz。先导出 GLB 到一个尚不存在的文件，用 Blender 编辑并导出为 edited.glb，再导入。导入会覆盖压缩模型并重建展示页。
+## 运行资源
+
+- `src/world/models.json` 对应主页的 18 个观山湖轻量 GLB，`landmarks.json` 保留双语地标、别名、区域与坐标。杏坛巷留在主页。
+- `src/world/layers.json` 列出游戏专用模型的路径、三角面数、字节数和 SHA-256。中档和高档分别位于 `assets/medium` 和 `assets/high`，同一位置只绘制当前档位。校外道路、学校对面建筑和万象汇等街景按格子从 `assets/district` 加载。
+- 校园重点增强区域包括中心广场、苾园、书院、图书馆、丫丫湖和西运动区。角色、车辆运动和碰撞由游戏控制。调整特效强度不会改变手动选择的模型档位。
+- `src/game/assets.txt` 维护 4210 对照版的资源顺序。新版直接复用部分图片和音效，运行时不读取原版导航、场景压缩包或 `engine.wasm`。Rapier 物理库和 Meshopt 解码器仍使用 WebAssembly。
+
+## 导入成品
+
+建模代码、原始 Blender 工程和展示页的模型交换工具在私有仓库 `gyyz-3d/model`。维护者先在该仓执行 `pixi run check`，把轻量模型同步到主页。随后从游戏仓根目录运行以下命令。导入会更新本地快照，日常构建跳过这一步。
 
 ```sh
-python3 scripts/build_viewer.py --export-glb campus.glb
-python3 scripts/build_viewer.py --import-glb edited.glb
+pixi run python scripts/sync_world.py /path/to/gyyz-3d.github.io /path/to/model/out/game
+pixi run check
+pixi run verify
 ```
 
-GLB 应内嵌纹理并保留展示页依赖的对象名。models/贵阳一中.blend 由 Git LFS 管理，使用 git lfs pull 获取。尚未确认该工程与展示页 GLB 的版本对应关系，构建不会自动转换它。
+先核对每个文件的长度和 SHA-256，再复制文件。提交快照时保留主页许可和来源说明。将 `dist/online/game-support.json` 同步到主页的 `frontend/src/scenes/` 后执行跨仓验收。
+
+独立展示页使用 `src/viewer/assets/campus.glb.gz`。GLB 应内嵌纹理，并保留展示页使用的对象名。尚未确认原工程与此 GLB 的精确版本对应关系，构建只校验并封装该成品。
