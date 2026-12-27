@@ -24,3 +24,5 @@ jobs:
 
       - run: pixi run check
       - run: pixi run verify
+      - run: pixi run browser --with-deps
+      - run: pixi run test-ui

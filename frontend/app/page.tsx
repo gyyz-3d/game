@@ -128,37 +128,42 @@ function Sheet() {
           />
         </header>
         <section id="body"></section>
-        <section id="world" hidden>
-          <canvas id="chart" aria-label="校园与观山湖地图"></canvas>
-          <section id="tabs">
-            <Button data-do="campus" label="校园" />
-            <Button data-do="district" label="全域" />
-            <IconButton
-              variant="ghost"
-              data-do="locate"
-              label="定位"
-              icon={<Crosshair />}
-            />
-          </section>
-          <section id="zoom">
-            <IconButton
-              variant="ghost"
-              data-do="zoomIn"
-              label="放大"
-              icon={<Plus />}
-            />
-            <IconButton
-              variant="ghost"
-              data-do="zoomOut"
-              label="缩小"
-              icon={<Minus />}
-            />
-          </section>
-          <section id="barScale"></section>
-          <span id="source">© OpenStreetMap contributors</span>
-          <section id="pin" hidden></section>
-        </section>
+        <AtlasPanel />
       </section>
+    </section>
+  );
+}
+function AtlasPanel() {
+  return (
+    <section id="world" hidden>
+      <canvas id="chart" aria-label="校园与观山湖地图"></canvas>
+      <section id="tabs">
+        <Button data-do="campus" label="校园" />
+        <Button data-do="district" label="全域" />
+        <IconButton
+          variant="ghost"
+          data-do="locate"
+          label="定位"
+          icon={<Crosshair />}
+        />
+      </section>
+      <section id="zoom">
+        <IconButton
+          variant="ghost"
+          data-do="zoomIn"
+          label="放大"
+          icon={<Plus />}
+        />
+        <IconButton
+          variant="ghost"
+          data-do="zoomOut"
+          label="缩小"
+          icon={<Minus />}
+        />
+      </section>
+      <section id="barScale"></section>
+      <span id="source">© OpenStreetMap contributors</span>
+      <section id="pin" hidden></section>
     </section>
   );
 }
@@ -169,7 +174,7 @@ function Loading() {
       <main>
         <small>贵阳　 /　 观山湖区</small>
         <h1>漫游贵阳一中</h1>
-        <p id="departure">从南明门出发</p>
+        <p id="departure">从一号门外出发 · 第三人称</p>
       </main>
       <footer>
         <section>

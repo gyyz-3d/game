@@ -80,8 +80,3 @@ class Soundscape{
   this.loop('turbines',mode===3?d[137]*.23:0,.67+.32*d[137]);
  }
 }
-
-// Both maps and travel points use the same coordinates as the walkable world.
-const siteGlyphs=['school','door','school','museum','note','sport','track','book','water','track','home','globe','meal','lab','tree','book','school','star','star','star','door','museum','plus','school','school','door','door','door','tree','museum','heart','sport','bike','bike'];
-const cityGlyphs=['school','park','bridge','dam','pagoda','pagoda','pagoda','dam','star','note','door','rail','museum','city','road','road','road','door','city','bag','bag','park','museum','museum','book','city','bag','bag','bag','park'];
-const points=[];

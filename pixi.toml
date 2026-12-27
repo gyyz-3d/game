@@ -9,7 +9,8 @@ deno = ">=2.9.8,<2.10"
 
 [tasks]
 setup = { cmd = "deno install --frozen", cwd = "frontend" }
-check = { cmd = "deno task typecheck && deno task lint && deno fmt --check", cwd = "frontend" }
+test = { cmd = "deno test tests/tour.test.js", cwd = "frontend" }
+check = { depends-on = ["test"], cmd = "deno task typecheck && deno task lint && deno fmt --check", cwd = "frontend" }
 build = "python scripts/build_game.py"
 verify = "python scripts/verify.py"
 browser = { cmd = "deno run -A npm:playwright install chromium", cwd = "frontend" }

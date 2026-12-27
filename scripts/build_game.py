@@ -12,7 +12,7 @@ SRC = ROOT / "src/game"
 ASSETS = SRC / "assets"
 OUTPUT = ROOT / "dist/index.html"
 # These files share one classic script scope. Preserve execution order.
-SCRIPTS = ("engine", "resources", "renderer", "audio", "map", "ui", "tour", "main")
+SCRIPTS = ("graphics", "resources", "renderer", "audio")
 
 
 def inject(template, marker, content):
@@ -46,23 +46,23 @@ def frontend():
     css = b"\n".join((out / name.decode()).read_bytes() for name in styles)
     if not css or b"url(" in css or b"<script" in shell or b"/_next/" in shell:
         raise ValueError("Game UI must be self contained")
-    return shell, css, (out / "panels.js").read_bytes()
+    return shell, css, (out / "runtime.js").read_bytes()
 
 
 def build():
-    shell, theme, panels = frontend()
+    shell, theme, runtime = frontend()
     html = (SRC / "index.html").read_bytes()
     html = inject(html, b"{{SHELL}}", shell)
     version = re.search(rb'<meta name="game-build" content="([0-9]+)">', html)[1].decode()
     css = theme + b"\n" + inject((SRC / "style.css").read_bytes(), b"{{HILLS}}",
                  b64encode((ASSETS / "images/hills.webp").read_bytes()))
-    js = b"'use strict';\n" + panels + b"\n" + b"".join((SRC / f"js/{name}.js").read_bytes() for name in SCRIPTS)
+    native = b"\n".join((SRC / f"js/{name}.js").read_bytes() for name in SCRIPTS)
     catalog = json.loads((SRC / "tour-v1.json").read_text(encoding="utf-8"))
     ids = [entry["id"] for entry in catalog["landmarks"]]
     if catalog["version"] != 1 or len(ids) != len(set(ids)) or not all(
             re.fullmatch(r"[a-z][a-z0-9-]*", key) for key in ids):
         raise ValueError("Invalid tour catalog")
-    js = inject(js, b"/*TOUR_STOPS*/", json.dumps(catalog["landmarks"]).encode())
+    js = inject((SRC / "graphics.tpl").read_bytes(), b"{{NATIVE}}", native) + b"\n" + runtime
     if b"</script" in js.lower() or b"</style" in css.lower():
         raise ValueError("Unexpected inline closing tag")
     html = inject(html, b"{{CSS}}", css)
