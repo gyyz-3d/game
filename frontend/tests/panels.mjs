@@ -47,12 +47,13 @@ try {
       assert.ok(rect);
       await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
       await page.mouse.down();
-      assert.ok(await page.evaluate(() => ui.hold.has("ShiftLeft")));
+      assert.ok(await page.evaluate(() => roam().keys.includes("ShiftLeft")));
       await page.mouse.up();
-      await page.waitForFunction(() => ui.hold.size === 0);
+      await page.waitForFunction(() => roam().keys.length === 0);
       await page.tap("#touchUp");
     }
     await click('[data-do="menu"]');
+    assert.ok(await page.locator("#body button:focus").count());
     await shot("menu");
     await click('#body [data-do="light"]');
     await shot("settings");
@@ -65,8 +66,17 @@ try {
       await slider.getAttribute("aria-valuenow") ?? await slider.inputValue(),
       "1",
     );
-    assert.equal(await page.evaluate(() => renderer.quality), 2);
-    await click("#back");
+    assert.equal(await page.evaluate(() => roam().quality), 2);
+    await page.keyboard.press("Escape");
+    assert.ok(await page.locator('#body [data-do="light"]:focus').count());
+    await page.keyboard.press("m");
+    assert.ok(await page.locator("#tabs button:focus").count());
+    await page.keyboard.press("Escape");
+    if (mobile) {
+      await page.setViewportSize({ width: 740, height: 360 });
+      await shot("landscape");
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
     for (const mode of ["rooms", "wings", "cars", "help", "about"]) {
       await click('#body [data-do="' + mode + '"]');
       assert.equal(await page.getAttribute("#sheet", "data-mode"), mode);
@@ -84,7 +94,21 @@ try {
     }
     await click(".wide button");
     await page.waitForSelector("#hud");
-    await page.waitForFunction(() => frame()[73] === 1);
+    await page.waitForFunction(() => roam().player.weather === 1);
+    assert.ok(await page.locator("#game:focus").count());
+    await page.keyboard.down("w");
+    assert.ok(await page.evaluate(() => roam().keys.includes("KeyW")));
+    await page.keyboard.up("w");
+    if (mobile) {
+      await page.tap('[data-do="menu"]');
+      await page.tap('#body [data-do="cars"]');
+      await page.locator(".cards button").first().tap();
+      await page.waitForFunction(() => roam().player.mode === 1);
+    } else {
+      await page.keyboard.press("i");
+      await page.keyboard.press("1");
+      await page.waitForFunction(() => roam().player.room >= 0);
+    }
     assert.deepEqual(errors, []);
     await page.close();
     console.log("Offline panels passed", mobile ? "touch" : "desktop");

@@ -15,7 +15,7 @@ import React, { useState } from "react";
 
 type GuideLink = { title: string; href: string; place?: string };
 type Card = { title: string; subtitle: string; image: string };
-type Panel =
+export type Panel =
   | { mode: "menu"; actions: [string, string, string][]; fullscreen: boolean }
   | {
     mode: "tour";
@@ -30,11 +30,16 @@ type Panel =
     weather: number;
     quality: number;
     setHour: (n: number) => void;
-    choose: (name: string) => void;
+    setQuality: (value: number) => void;
+    setWeather: (value: number) => void;
   }
   | { mode: "help" }
   | { mode: "about"; credits: string }
-  | { mode: "cars" | "rooms" | "wings"; cards: Card[] };
+  | {
+    mode: "cars" | "rooms" | "wings";
+    cards: Card[];
+    select: (index: number) => void;
+  };
 
 function Continue({ label = "继续漫游" }: { label?: string }) {
   return (
@@ -90,12 +95,11 @@ function Guide(
   );
 }
 function Choices(
-  { name, label, items, initial, choose }: {
-    name: string;
+  { label, items, initial, choose }: {
     label: string;
     items: string[];
     initial: number;
-    choose: (value: string) => void;
+    choose: (value: number) => void;
   },
 ) {
   const [value, setValue] = useState(String(initial));
@@ -109,7 +113,7 @@ function Choices(
         value={value}
         onChange={(v) => {
           setValue(v);
-          choose(name + v);
+          choose(Number(v));
         }}
       >
         {items.map((item, i) => (
@@ -139,18 +143,16 @@ function Light(p: Extract<Panel, { mode: "light" }>) {
         }}
       />
       <Choices
-        name="weather"
         label="天气"
         items={["晴朗", "雨后", "下雨", "多云"]}
         initial={p.weather}
-        choose={p.choose}
+        choose={p.setWeather}
       />
       <Choices
-        name="quality"
         label="画质"
         items={["流畅", "均衡", "精细"]}
         initial={p.quality}
-        choose={p.choose}
+        choose={p.setQuality}
       />
       <Text type="supporting" color="secondary">
         流畅模式会缩短小物件的显示距离，关闭实时阴影与平面倒影。均衡和精细模式适合取景。
@@ -194,54 +196,7 @@ const keyTable: [string, ...[string, string][]][] = [
 function Content(p: Panel) {
   switch (p.mode) {
     case "menu":
-      return (
-        <>
-          <Grid columns={2} gap={2}>
-            {p.actions.map(([id, sym, label]) => (
-              <Button
-                size="lg"
-                key={id}
-                data-do={id}
-                label={label}
-                icon={
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                    aria-hidden
-                  >
-                    <path d={sym} />
-                  </svg>
-                }
-              />
-            ))}
-          </Grid>
-          <Continue />
-          <footer className="subline">
-            <Button
-              size="sm"
-              variant="ghost"
-              data-do="screen"
-              label={p.fullscreen ? "退出全屏" : "全屏"}
-            />
-            <Button
-              size="sm"
-              variant="ghost"
-              data-do="about"
-              label="场景与来源"
-            />
-            <Button
-              size="sm"
-              variant="ghost"
-              data-do="reset"
-              label="回中心广场"
-            />
-          </footer>
-        </>
-      );
+      return <PauseMenu {...p} />;
     case "light":
       return <Light {...p} />;
     case "tour":
@@ -276,41 +231,94 @@ function Content(p: Panel) {
         </Stack>
       );
     default:
-      return (
-        <>
-          <section className="cards">
-            {p.cards.map(({ title, subtitle, image }, i) => (
-              <SceneCard key={i} padding={0} elevation="low">
-                <button type="button" data-do={"slot" + i}>
-                  {/* Blob URLs come from the offline resource table. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img alt="" src={image} />
-                  <Stack gap={1} padding={2}>
-                    <Text weight="semibold">{title}</Text>
-                    <Text type="supporting" color="secondary">{subtitle}</Text>
-                  </Stack>
-                </button>
-              </SceneCard>
-            ))}
-          </section>
-          {p.mode === "cars" && (
-            <p>点击车辆即可上车。靠近路边的车按 F 也可以乘坐。</p>
-          )}
-        </>
-      );
+      return <ScenePicker {...p} />;
   }
 }
+function PauseMenu(p: Extract<Panel, { mode: "menu" }>) {
+  return (
+    <>
+      <Grid columns={2} gap={2}>
+        {p.actions.map(([id, sym, label]) => (
+          <Button
+            size="lg"
+            key={id}
+            data-do={id}
+            label={label}
+            icon={
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                aria-hidden
+              >
+                <path d={sym} />
+              </svg>
+            }
+          />
+        ))}
+      </Grid>
+      <Continue />
+      <footer className="subline">
+        <Button
+          size="sm"
+          variant="ghost"
+          data-do="screen"
+          label={p.fullscreen ? "退出全屏" : "全屏"}
+        />
+        <Button
+          size="sm"
+          variant="ghost"
+          data-do="about"
+          label="场景与来源"
+        />
+        <Button
+          size="sm"
+          variant="ghost"
+          data-do="reset"
+          label="回中心广场"
+        />
+      </footer>
+    </>
+  );
+}
+function ScenePicker(p: Extract<Panel, { cards: Card[] }>) {
+  return (
+    <>
+      <section className="cards">
+        {p.cards.map(({ title, subtitle, image }, i) => (
+          <SceneCard key={i} padding={0} elevation="low">
+            <button
+              type="button"
+              onClick={() =>
+                p.select(i)}
+            >
+              {/* Blob URLs come from the offline resource table. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img alt="" src={image} />
+              <Stack gap={1} padding={2}>
+                <Text weight="semibold">{title}</Text>
+                <Text type="supporting" color="secondary">{subtitle}</Text>
+              </Stack>
+            </button>
+          </SceneCard>
+        ))}
+      </section>
+      {p.mode === "cars" && (
+        <p>点击车辆即可上车。靠近路边的车按 F 也可以乘坐。</p>
+      )}
+    </>
+  );
+}
+
 let root: Root | undefined;
-function show(panel: Panel | null) {
+export function show(panel: Panel | null) {
   const host = document.getElementById("body")!;
   root ??= createRoot(host);
   flushSync(() =>
     root!.render(panel ? <Content key={panel.mode} {...panel} /> : null)
   );
   host.scrollTop = 0;
-  if (panel?.mode === "tour") {
-    host.querySelector("a")?.focus({ preventScroll: true });
-  }
 }
-
-Object.assign(window, { GamePanels: { show } });
