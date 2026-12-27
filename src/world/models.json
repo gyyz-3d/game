@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "path": "/campus-preview/guiyang-yizhong.glb",
+      "bytes": 702020,
+      "sha256": "bfd5c96e13417fe28ba6706ffc31755758c114ff3e6c68a86ae01c7e278c31a3"
+    },
+    {
+      "path": "/campus-preview/guiyang-north.glb",
+      "bytes": 463108,
+      "sha256": "2b1e5a11bb81e0cdb9b9bd7afa3e82144d9b6d8969372ad6c16b947a95f99e92"
+    },
+    {
+      "path": "/campus-preview/guiyang-residences.glb",
+      "bytes": 340148,
+      "sha256": "f4f96073d0b58786552298d95998810b367151c7e126b0e5a0dd715e0ee96412"
+    },
+    {
+      "path": "/campus-preview/guiyang-services.glb",
+      "bytes": 233872,
+      "sha256": "292ae8cfd13a60ac26c0f269eda98f6757be2179d44b76e32bbe2f935e217db4"
+    },
+    {
+      "path": "/campus-preview/guiyang-history.glb",
+      "bytes": 88716,
+      "sha256": "26c2157b2bc7103919dff38da9799a6f765ba04fcd9b52b4006193228596cab2"
+    },
+    {
+      "path": "/campus-preview/guiyang-boya.glb",
+      "bytes": 481760,
+      "sha256": "6f4dd2d677a116a27f6b8bbf3ef3ad23ba4ac61d643639cce188aaf6f6c88822"
+    },
+    {
+      "path": "/campus-preview/guiyang-sport.glb",
+      "bytes": 405516,
+      "sha256": "7e1db9745db96e0675d36b1eb03429e45a62aeac46deec8c1ef5e346a61e8cd6"
+    },
+    {
+      "path": "/campus-preview/guiyang-plaza.glb",
+      "bytes": 363812,
+      "sha256": "051c6b44e1c5dbad7220c4e0a4369f4681b09a85b6f5c40ed67ba484b6070699"
+    },
+    {
+      "path": "/campus-preview/guiyang-courts.glb",
+      "bytes": 444880,
+      "sha256": "a2f7fd4e8546eff3e12aeaf3b4757e1ed4c0a055e70c5221380f68345d0a7cfe"
+    },
+    {
+      "path": "/campus-preview/guiyang-hill.glb",
+      "bytes": 298060,
+      "sha256": "b3ea7d3cc1e3152537c3c6bd444f3128c0a1fac2ae8cd82e27bfe7d192361687"
+    },
+    {
+      "path": "/campus-preview/guiyang-garden.glb",
+      "bytes": 644716,
+      "sha256": "c7b26ae94e6d1161502a80341997e889b56f6cdc60ac4b3ef9cbefc78517bc5e"
+    },
+    {
+      "path": "/campus-preview/guiyang-centenary.glb",
+      "bytes": 154632,
+      "sha256": "22dad92ba7098bab22463159e432cdcbae29ab518bdd3e2f4e1e57d2416985d6"
+    },
+    {
+      "path": "/campus-preview/guiyang-spring-fruit.glb",
+      "bytes": 499104,
+      "sha256": "3cfd073d82b7b401b01fe73961897f9f2307578bf0a786ae9509c7fa4c567ecc"
+    },
+    {
+      "path": "/campus-preview/guiyang-bi-garden.glb",
+      "bytes": 356640,
+      "sha256": "bd9d5f745a6d74fd483ecab1eeb0b46439eb15be766ff376baaa482823ebf265"
+    },
+    {
+      "path": "/campus-preview/guiyang-zhuguang.glb",
+      "bytes": 651912,
+      "sha256": "3a40a5592a7a68327693f34e606bdc0f22a916b13eb82327d72b5a48e4ab7e64"
+    },
+    {
+      "path": "/campus-preview/guiyang-yiqi.glb",
+      "bytes": 731040,
+      "sha256": "c19406189639bd5a45794d290f98e37a1c3d578586878e82b19eb160dcb45225"
+    },
+    {
+      "path": "/campus-preview/guiyang-east-sport.glb",
+      "bytes": 231836,
+      "sha256": "175ac84e12fd5f3b9504523e1e1d5cf95ba8a73e17c5d409f573f80a51ecf12e"
+    },
+    {
+      "path": "/campus-preview/guiyang-intl.glb",
+      "bytes": 182876,
+      "sha256": "21018bcb1455a9a7098f7b7a908f53f5b15795b40c3f76d58aba02c001a571ea"
+    }
+  ]
+}

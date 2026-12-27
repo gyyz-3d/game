@@ -1,0 +1,1831 @@
+{
+  "version": 1,
+  "landmarks": [
+    {
+      "id": "lake",
+      "zh": "丫丫湖光",
+      "en": "Reflections on Yaya Lake",
+      "description": {
+        "zh": "丫丫湖沿毓翠山脚向南收窄。站在湖畔的恐龙雕塑旁，隔水可见北岸蓝瓦红墙的教师宿舍。",
+        "en": "Yaya Lake narrows southward along the foot of Yucui Hill. From the dinosaur sculpture, look across to the blue roofs and red walls of the faculty residence on the north bank."
+      },
+      "area": "life",
+      "zone": "north",
+      "anchor": [
+        319,
+        2,
+        64
+      ],
+      "aliases": [
+        "丫丫湖光",
+        "reflectionsonyayalake",
+        "yayahu",
+        "yayahuguang",
+        "丫丫湖",
+        "yayalake",
+        "翠山八景",
+        "cuishanbajing",
+        "eightviewsofcuishan",
+        "yyh",
+        "yyhg",
+        "csbj"
+      ]
+    },
+    {
+      "id": "residences",
+      "zh": "学生宿舍",
+      "en": "Student residences",
+      "description": {
+        "zh": "食堂东侧是 1、2 栋，沿湖是 3 至 7 栋，8、9 栋位于丫丫湖北岸。",
+        "en": "Buildings 1–2 are east of the dining halls, 3–7 follow the shore and 8–9 stand on the north bank of Yaya Lake."
+      },
+      "area": "life",
+      "zone": "residences",
+      "anchor": [
+        223,
+        22,
+        78
+      ],
+      "aliases": [
+        "学生宿舍",
+        "studentresidences",
+        "xueshengsushe",
+        "宿舍区",
+        "dorms",
+        "dormitories",
+        "xsss"
+      ]
+    },
+    {
+      "id": "dining",
+      "zh": "学生食堂",
+      "en": "Student dining",
+      "description": {
+        "zh": "沿绿篱之间的宽梯上到二层平台，右手边是第二食堂。往三号门走，南楼转角是第三食堂和校园超市。",
+        "en": "Climb the wide steps between the hedges. Dining Hall 2 is on the right. Near Gate 3, Dining Hall 3 and the campus supermarket meet at the corner of the south building."
+      },
+      "area": "life",
+      "zone": "services",
+      "anchor": [
+        95,
+        13,
+        105
+      ],
+      "aliases": [
+        "学生食堂",
+        "studentdining",
+        "xueshengshitang",
+        "canteen",
+        "cafeteria",
+        "xsst"
+      ]
+    },
+    {
+      "id": "history",
+      "zh": "校史墙与模范门",
+      "en": "History wall & Mofan Gate",
+      "description": {
+        "zh": "沿食堂前的缓坡走向三号门，校史墙在大田径场一侧。抬头可见檐下的“贵阳第一中学”六字。",
+        "en": "Follow the gentle slope past the dining halls and the history wall by the track. Six characters spell out the school’s name under the eaves of Gate 3."
+      },
+      "area": "life",
+      "zone": "history",
+      "anchor": [
+        106,
+        4,
+        180
+      ],
+      "aliases": [
+        "校史墙与模范门",
+        "historywallmofangate",
+        "xiaoshiqiangyumofanmen",
+        "xsqymfm"
+      ]
+    },
+    {
+      "id": "clinic",
+      "zh": "医疗站",
+      "en": "Medical station",
+      "description": {
+        "zh": "食堂东南的路口旁，白色挑架围着二层露台。门廊位置、标识和绿化为示意。",
+        "en": "A white trellis frames the terrace southeast of the dining halls. The entrance, symbol and planting are illustrative."
+      },
+      "area": "life",
+      "zone": "services",
+      "anchor": [
+        202,
+        10,
+        177.5
+      ],
+      "aliases": [
+        "医疗站",
+        "medicalstation",
+        "yiliaozhan",
+        "医务室",
+        "yiwushi",
+        "校医院",
+        "xiaoyiyuan",
+        "infirmary",
+        "ylz",
+        "yws",
+        "xyy"
+      ]
+    },
+    {
+      "id": "faculty-residence",
+      "zh": "教师宿舍",
+      "en": "Faculty residence",
+      "description": {
+        "zh": "教师宿舍位于丫丫湖北岸、9 栋东侧。临湖一侧的低楼后方是带开放式外廊的高楼。",
+        "en": "The faculty residence stands east of Residence 9 on the north bank of Yaya Lake. An open gallery overlooks the lower lakeside wing."
+      },
+      "area": "life",
+      "zone": "north",
+      "anchor": [
+        340,
+        23,
+        -16
+      ],
+      "aliases": [
+        "教师宿舍",
+        "facultyresidence",
+        "jiaoshisushe",
+        "教师公寓",
+        "jiaoshigongyu",
+        "teachersdormitory",
+        "staffhousing",
+        "jsss",
+        "jsgy",
+        "td",
+        "sh"
+      ]
+    },
+    {
+      "id": "changhong-boya",
+      "zh": "长虹博雅",
+      "en": "Changhong Boya",
+      "description": {
+        "zh": "宿舍 1 栋南侧的椭圆草坪上，花树掩映着石柱长廊。走近坐像，可以看到交握的双手和铺在膝上的格表。",
+        "en": "On the oval lawn south of Residence 1, flowering trees frame a stone pergola. The seated figure clasps his hands over a gridded sheet on his knee."
+      },
+      "area": "life",
+      "zone": "boya",
+      "anchor": [
+        181,
+        7,
+        125
+      ],
+      "aliases": [
+        "长虹博雅",
+        "changhongboya",
+        "博雅长廊",
+        "石柱长廊",
+        "坐像",
+        "pergola",
+        "seatedstatue",
+        "翠山八景",
+        "cuishanbajing",
+        "eightviewsofcuishan",
+        "chby",
+        "ss",
+        "csbj"
+      ]
+    },
+    {
+      "id": "campus-supermarket",
+      "zh": "校园超市",
+      "en": "Campus supermarket",
+      "description": {
+        "zh": "三号门附近，校史墙对面是贵阳一中校园超市。沿木色招牌走到右侧，转过红砖墙角就是第三食堂。",
+        "en": "Opposite the history wall near Gate 3, follow the timber sign to the right. Dining Hall 3 is around the brick corner."
+      },
+      "area": "life",
+      "zone": "services",
+      "anchor": [
+        95.92,
+        7,
+        153.3
+      ],
+      "aliases": [
+        "校园超市",
+        "campussupermarket",
+        "xiaoyuanchaoshi",
+        "贵阳一中校园超市",
+        "三号门超市",
+        "3号门超市",
+        "校史墙对面",
+        "gate3shop",
+        "campusstore",
+        "xycs",
+        "cs"
+      ]
+    },
+    {
+      "id": "hall-3",
+      "zh": "第三食堂",
+      "en": "Dining Hall 3",
+      "description": {
+        "zh": "第三食堂的红白门牌位于南楼一层，转角另一面是校园超市。",
+        "en": "Look for the red and white sign on the ground floor of the south building. The campus supermarket is around the corner."
+      },
+      "area": "life",
+      "zone": "services",
+      "anchor": [
+        110.55,
+        8,
+        143.26
+      ],
+      "aliases": [
+        "第三食堂",
+        "dininghall3",
+        "sanshitang",
+        "disanshitang",
+        "三食堂",
+        "3食堂",
+        "3号食堂",
+        "canteen3",
+        "sst",
+        "dsst"
+      ]
+    },
+    {
+      "id": "hall-2",
+      "zh": "第二食堂",
+      "en": "Dining Hall 2",
+      "description": {
+        "zh": "从学生食堂附近看第二食堂。",
+        "en": "Dining Hall 2 near Student dining."
+      },
+      "area": "life",
+      "zone": "services",
+      "anchor": [
+        96.21,
+        14,
+        99.22
+      ],
+      "aliases": [
+        "第二食堂",
+        "dininghall2",
+        "ershitang",
+        "diershitang",
+        "二食堂",
+        "2食堂",
+        "2号食堂",
+        "canteen2",
+        "est",
+        "dest"
+      ]
+    },
+    {
+      "id": "history-wall",
+      "zh": "校史墙",
+      "en": "History wall",
+      "description": {
+        "zh": "从校史墙与模范门附近看校史墙。",
+        "en": "History wall near History wall & Mofan Gate."
+      },
+      "area": "life",
+      "zone": "history",
+      "anchor": [
+        104,
+        0.45,
+        180
+      ],
+      "aliases": [
+        "校史墙",
+        "historywall",
+        "xiaoshiqiang",
+        "xsq"
+      ]
+    },
+    {
+      "id": "mofan",
+      "zh": "模范门",
+      "en": "Mofan Gate",
+      "description": {
+        "zh": "三号门位于校史墙西侧。",
+        "en": "Gate 3 stands west of the history wall."
+      },
+      "area": "life",
+      "zone": "history",
+      "anchor": [
+        58,
+        6,
+        172
+      ],
+      "aliases": [
+        "模范门",
+        "mofangate",
+        "mofanmen",
+        "3号门",
+        "三号门",
+        "sanhaomen",
+        "gate3",
+        "mfm",
+        "shm"
+      ]
+    },
+    {
+      "id": "zhongshan-gate",
+      "zh": "中山门",
+      "en": "Zhongshan Gate",
+      "description": {
+        "zh": "入口按校图定位，门楼外观为示意。",
+        "en": "Map-based entrance with an illustrative gatehouse."
+      },
+      "area": "life",
+      "zone": "services",
+      "anchor": [
+        54,
+        5,
+        45.6
+      ],
+      "aliases": [
+        "中山门",
+        "zhongshangate",
+        "zhongshanmen",
+        "4号门",
+        "四号门",
+        "sihaomen",
+        "gate4",
+        "zsm",
+        "shm"
+      ]
+    },
+    {
+      "id": "dorm-1",
+      "zh": "宿舍 1 栋",
+      "en": "Residence 1",
+      "description": {
+        "zh": "校图标注的 1 号宿舍楼。",
+        "en": "Residence 1 on the campus map."
+      },
+      "area": "life",
+      "zone": "residences",
+      "anchor": [
+        177,
+        23,
+        88
+      ],
+      "aliases": [
+        "宿舍1栋",
+        "residence1",
+        "yidong",
+        "yihaolou",
+        "susheyidong",
+        "sushe1dong",
+        "第一学生宿舍",
+        "一栋",
+        "一号楼",
+        "1栋",
+        "1号楼",
+        "1号宿舍",
+        "宿舍1",
+        "dorm1",
+        "yd",
+        "yhl",
+        "ssyd"
+      ]
+    },
+    {
+      "id": "dorm-2",
+      "zh": "宿舍 2 栋",
+      "en": "Residence 2",
+      "description": {
+        "zh": "校图标注的 2 号宿舍楼。",
+        "en": "Residence 2 on the campus map."
+      },
+      "area": "life",
+      "zone": "residences",
+      "anchor": [
+        174,
+        23,
+        47
+      ],
+      "aliases": [
+        "宿舍2栋",
+        "residence2",
+        "erdong",
+        "erhaolou",
+        "susheerdong",
+        "sushe2dong",
+        "第二学生宿舍",
+        "二栋",
+        "二号楼",
+        "2栋",
+        "2号楼",
+        "2号宿舍",
+        "宿舍2",
+        "dorm2",
+        "ed",
+        "ehl",
+        "ssed"
+      ]
+    },
+    {
+      "id": "dorm-3",
+      "zh": "宿舍 3 栋",
+      "en": "Residence 3",
+      "description": {
+        "zh": "校图标注的 3 号宿舍楼。",
+        "en": "Residence 3 on the campus map."
+      },
+      "area": "life",
+      "zone": "residences",
+      "anchor": [
+        240,
+        23,
+        43
+      ],
+      "aliases": [
+        "宿舍3栋",
+        "residence3",
+        "sandong",
+        "sanhaolou",
+        "sushesandong",
+        "sushe3dong",
+        "第三学生宿舍",
+        "三栋",
+        "三号楼",
+        "3栋",
+        "3号楼",
+        "3号宿舍",
+        "宿舍3",
+        "dorm3",
+        "sd",
+        "shl",
+        "sssd"
+      ]
+    },
+    {
+      "id": "dorm-4",
+      "zh": "宿舍 4 栋",
+      "en": "Residence 4",
+      "description": {
+        "zh": "校图标注的 4 号宿舍楼。",
+        "en": "Residence 4 on the campus map."
+      },
+      "area": "life",
+      "zone": "residences",
+      "anchor": [
+        243,
+        23,
+        84
+      ],
+      "aliases": [
+        "宿舍4栋",
+        "residence4",
+        "sidong",
+        "sihaolou",
+        "sushesidong",
+        "sushe4dong",
+        "第四学生宿舍",
+        "四栋",
+        "四号楼",
+        "4栋",
+        "4号楼",
+        "4号宿舍",
+        "宿舍4",
+        "dorm4",
+        "sd",
+        "shl",
+        "sssd"
+      ]
+    },
+    {
+      "id": "dorm-5",
+      "zh": "宿舍 5 栋",
+      "en": "Residence 5",
+      "description": {
+        "zh": "校图标注的 5 号宿舍楼。",
+        "en": "Residence 5 on the campus map."
+      },
+      "area": "life",
+      "zone": "residences",
+      "anchor": [
+        247,
+        23,
+        122
+      ],
+      "aliases": [
+        "宿舍5栋",
+        "residence5",
+        "wudong",
+        "wuhaolou",
+        "sushewudong",
+        "sushe5dong",
+        "第五学生宿舍",
+        "五栋",
+        "五号楼",
+        "5栋",
+        "5号楼",
+        "5号宿舍",
+        "宿舍5",
+        "dorm5",
+        "wd",
+        "whl",
+        "sswd"
+      ]
+    },
+    {
+      "id": "dorm-6",
+      "zh": "宿舍 6 栋",
+      "en": "Residence 6",
+      "description": {
+        "zh": "校图标注的 6 号宿舍楼。",
+        "en": "Residence 6 on the campus map."
+      },
+      "area": "life",
+      "zone": "residences",
+      "anchor": [
+        297,
+        23,
+        136
+      ],
+      "aliases": [
+        "宿舍6栋",
+        "residence6",
+        "liudong",
+        "liuhaolou",
+        "susheliudong",
+        "sushe6dong",
+        "第六学生宿舍",
+        "六栋",
+        "六号楼",
+        "6栋",
+        "6号楼",
+        "6号宿舍",
+        "宿舍6",
+        "dorm6",
+        "ld",
+        "lhl",
+        "ssld"
+      ]
+    },
+    {
+      "id": "dorm-7",
+      "zh": "宿舍 7 栋",
+      "en": "Residence 7",
+      "description": {
+        "zh": "校图标注的 7 号宿舍楼。",
+        "en": "Residence 7 on the campus map."
+      },
+      "area": "life",
+      "zone": "residences",
+      "anchor": [
+        353,
+        23,
+        145
+      ],
+      "aliases": [
+        "宿舍7栋",
+        "residence7",
+        "qidong",
+        "qihaolou",
+        "susheqidong",
+        "sushe7dong",
+        "第七学生宿舍",
+        "七栋",
+        "七号楼",
+        "7栋",
+        "7号楼",
+        "7号宿舍",
+        "宿舍7",
+        "dorm7",
+        "qd",
+        "qhl",
+        "ssqd"
+      ]
+    },
+    {
+      "id": "dorm-8",
+      "zh": "宿舍 8 栋",
+      "en": "Residence 8",
+      "description": {
+        "zh": "校图标注的 8 号宿舍楼。",
+        "en": "Residence 8 on the campus map."
+      },
+      "area": "life",
+      "zone": "residences",
+      "anchor": [
+        229,
+        23,
+        0
+      ],
+      "aliases": [
+        "宿舍8栋",
+        "residence8",
+        "badong",
+        "bahaolou",
+        "sushebadong",
+        "sushe8dong",
+        "第八学生宿舍",
+        "八栋",
+        "八号楼",
+        "8栋",
+        "8号楼",
+        "8号宿舍",
+        "宿舍8",
+        "dorm8",
+        "bd",
+        "bhl",
+        "ssbd"
+      ]
+    },
+    {
+      "id": "dorm-9",
+      "zh": "宿舍 9 栋",
+      "en": "Residence 9",
+      "description": {
+        "zh": "校图标注的 9 号宿舍楼。",
+        "en": "Residence 9 on the campus map."
+      },
+      "area": "life",
+      "zone": "residences",
+      "anchor": [
+        283,
+        23,
+        -7
+      ],
+      "aliases": [
+        "宿舍9栋",
+        "residence9",
+        "jiudong",
+        "jiuhaolou",
+        "sushejiudong",
+        "sushe9dong",
+        "第九学生宿舍",
+        "九栋",
+        "九号楼",
+        "9栋",
+        "9号楼",
+        "9号宿舍",
+        "宿舍9",
+        "dorm9",
+        "jd",
+        "jhl",
+        "ssjd"
+      ]
+    },
+    {
+      "id": "sport",
+      "zh": "体育馆与大夏体育馆",
+      "en": "Gyms & pool",
+      "description": {
+        "zh": "左侧是大夏体育馆，右侧银色屋顶下是体育馆和游泳馆。两侧外梯按大夏体育馆建成前的照片复原。",
+        "en": "Daxia Gymnasium is on the left. The silver roof on the right covers the gym and pool. The twin stairs follow a photo taken before Daxia was built."
+      },
+      "area": "west",
+      "zone": "sport",
+      "anchor": [
+        120,
+        23,
+        447
+      ],
+      "aliases": [
+        "体育馆与大夏体育馆",
+        "gymspool",
+        "tiyuguanyudaxiatiyuguan",
+        "tygydxtyg"
+      ]
+    },
+    {
+      "id": "west",
+      "zh": "大田径场",
+      "en": "Main track",
+      "description": {
+        "zh": "从大田径场向南看，三根旗杆立在跑道边，身后是大夏体育馆的红墙、蓝窗和白色竖肋。",
+        "en": "Look south from the track to see three flagpoles against the red walls, blue windows and white fins of Daxia Gymnasium."
+      },
+      "area": "west",
+      "zone": "sport",
+      "anchor": [
+        117,
+        1,
+        273
+      ],
+      "aliases": [
+        "大田径场",
+        "maintrack",
+        "datianjingchang",
+        "大操场",
+        "dacaochang",
+        "dtjc",
+        "dcc"
+      ]
+    },
+    {
+      "id": "daxia-gym",
+      "zh": "大夏体育馆",
+      "en": "Daxia Gymnasium",
+      "description": {
+        "zh": "从体育馆与大夏体育馆附近看大夏体育馆。",
+        "en": "Daxia Gymnasium near Gyms & pool."
+      },
+      "area": "west",
+      "zone": "sport",
+      "anchor": [
+        122,
+        26,
+        384
+      ],
+      "aliases": [
+        "大夏体育馆",
+        "daxiagymnasium",
+        "daxiatiyuguan",
+        "dxtyg"
+      ]
+    },
+    {
+      "id": "pool",
+      "zh": "游泳馆",
+      "en": "Swimming pool",
+      "description": {
+        "zh": "从北侧看合馆外观。游泳馆与体育馆共用银色屋顶。",
+        "en": "North exterior of the shared building. The pool and gym share the silver roof."
+      },
+      "area": "west",
+      "zone": "sport",
+      "anchor": [
+        117,
+        24,
+        469
+      ],
+      "aliases": [
+        "游泳馆",
+        "swimmingpool",
+        "youyongguan",
+        "游泳池",
+        "youyongchi",
+        "yyg",
+        "yyc"
+      ]
+    },
+    {
+      "id": "gym",
+      "zh": "体育馆",
+      "en": "Gymnasium",
+      "description": {
+        "zh": "从南侧看体育馆与游泳馆所在的合馆。",
+        "en": "South exterior of the shared gym and pool building."
+      },
+      "area": "west",
+      "zone": "sport",
+      "anchor": [
+        117,
+        24,
+        485
+      ],
+      "aliases": [
+        "体育馆",
+        "gymnasium",
+        "tiyuguan",
+        "tyg"
+      ]
+    },
+    {
+      "id": "west-flags",
+      "zh": "西场旗杆",
+      "en": "Main track flagpoles",
+      "description": {
+        "zh": "从跑道向南看校旗，背后是大夏体育馆。校徽底部的「1906」是建校年份。",
+        "en": "Look south from the track towards the school flag and Daxia Gymnasium. The crest bears the founding year, 1906."
+      },
+      "area": "west",
+      "zone": "sport",
+      "anchor": [
+        120.05,
+        7.8,
+        341.2
+      ],
+      "aliases": [
+        "西场旗杆",
+        "maintrackflagpoles",
+        "datianjingchangqigan",
+        "xichangqigan",
+        "西场校旗",
+        "校旗",
+        "xiaoqi",
+        "schoolflag",
+        "dtjcqg",
+        "xcqg",
+        "xq",
+        "sf"
+      ]
+    },
+    {
+      "id": "west-football",
+      "zh": "西足球场",
+      "en": "West football pitch",
+      "description": {
+        "zh": "从西足球场朝跑道看，橙色挑檐下是西看台，正中平台前有弧形白色护栏。",
+        "en": "Look across the running lanes to the west stand, with its orange canopy and curved white rail along the central platform."
+      },
+      "area": "west",
+      "zone": "sport",
+      "anchor": [
+        116.5,
+        1,
+        273
+      ],
+      "aliases": [
+        "西足球场",
+        "westfootballpitch",
+        "datianjingchangzuqiuchang",
+        "xizuqiuchang",
+        "soccer",
+        "dtjczqc",
+        "xzqc"
+      ]
+    },
+    {
+      "id": "shiyuan-gate",
+      "zh": "师院门",
+      "en": "Shiyuan Gate",
+      "description": {
+        "zh": "五号门按校图示意，名称、牌匾和准确位置待核实。",
+        "en": "Gate 5 is illustrative. Its name, sign and exact position remain unverified."
+      },
+      "area": "west",
+      "zone": "sport",
+      "anchor": [
+        50,
+        8,
+        476.6
+      ],
+      "aliases": [
+        "师院门",
+        "shiyuangate",
+        "shiyuanmen",
+        "5号门",
+        "五号门",
+        "wuhaomen",
+        "gate5",
+        "sym",
+        "whm"
+      ]
+    },
+    {
+      "id": "entrance",
+      "zh": "中心广场",
+      "en": "Central Square",
+      "description": {
+        "zh": "从南明门望去，「春华秋实」立在池心，两侧是蒲公英形的喷泉。走过任一座红拱桥，沿旗台旁的菱形铺地向北就到逸群楼。",
+        "en": "Dandelion fountains flank “Spring Blossoms, Autumn Fruit” in the pool by Nanming Gate. Cross either red bridge and walk north past the flagpoles and diamond paving to Yiqun Building."
+      },
+      "area": "study",
+      "zone": "plaza",
+      "anchor": [
+        289,
+        4,
+        538
+      ],
+      "aliases": [
+        "中心广场",
+        "centralsquare",
+        "zhongxinguangchang",
+        "喷泉",
+        "penquan",
+        "fountain",
+        "zxgc",
+        "pq"
+      ]
+    },
+    {
+      "id": "admin",
+      "zh": "逸群楼",
+      "en": "Yiqun Building",
+      "description": {
+        "zh": "从中心广场登上两段台阶，穿过逸群楼中央的架空通道，两侧墙上可见浅色浮雕。楼内是学校的行政办公室。",
+        "en": "Two flights of steps lead from Central Square to the passage through Yiqun Building, home to the school offices. Pale reliefs line both walls."
+      },
+      "area": "study",
+      "zone": "plaza",
+      "anchor": [
+        291,
+        15,
+        466
+      ],
+      "aliases": [
+        "逸群楼",
+        "yiqunbuilding",
+        "yiqunlou",
+        "行政楼",
+        "xingzhenglou",
+        "行政办公楼",
+        "administration",
+        "yql",
+        "xzl"
+      ]
+    },
+    {
+      "id": "dezhong",
+      "zh": "高三组团 · 德忠楼",
+      "en": "Grade 12 · Dezhong Building",
+      "description": {
+        "zh": "德忠楼在中心广场西侧。北院里，蓝色羽毛球场与楼上垂下的绿植相映。球场布局仅作示意。",
+        "en": "Dezhong stands west of Central Square. Greenery hangs from the galleries above the blue badminton courts in the north courtyard. The layout is illustrative."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        221,
+        21,
+        490
+      ],
+      "aliases": [
+        "高三组团德忠楼",
+        "grade12dezhongbuilding",
+        "高三德忠楼",
+        "g12dezhong",
+        "gaosanzutuandezhonglou",
+        "gaosandezhonglou",
+        "高三",
+        "德忠楼",
+        "gsztdzl",
+        "gsdzl"
+      ]
+    },
+    {
+      "id": "courts",
+      "zh": "高二组团 · 其毅楼",
+      "en": "Grade 11 · Qiyi Building",
+      "description": {
+        "zh": "其毅楼北院靠近科技艺术馆。羽毛球场边的庭院灯立在树荫下，球场布局仅作示意。三层玻璃连廊向东通往森璕楼。",
+        "en": "In Qiyi’s north courtyard near the Science and Arts Centre, lamps stand in the shade beside the badminton courts. The layout is illustrative. The three-storey glass walkway leads east to Senxun."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        358,
+        21,
+        498
+      ],
+      "aliases": [
+        "高二组团其毅楼",
+        "grade11qiyibuilding",
+        "高二其毅楼",
+        "g11qiyi",
+        "gaoerzutuanqiyilou",
+        "gaoerqiyilou",
+        "高二",
+        "其毅楼",
+        "geztqyl",
+        "geqyl"
+      ]
+    },
+    {
+      "id": "skybridge",
+      "zh": "玻璃连廊",
+      "en": "Glass walkway",
+      "description": {
+        "zh": "三层玻璃连廊横跨其毅楼和森璕楼之间的林荫路。玻璃窗上贴着介绍各个专业和国内外大学的白色海报。",
+        "en": "A three-storey glass walkway spans the tree-lined road between Qiyi and Senxun. White posters on the windows introduce academic majors and universities in China and abroad."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        411.5,
+        19.2,
+        472.5
+      ],
+      "aliases": [
+        "玻璃连廊",
+        "glasswalkway",
+        "bolilianlang",
+        "天桥",
+        "tianqiao",
+        "skybridge",
+        "blll",
+        "tq"
+      ]
+    },
+    {
+      "id": "senxun",
+      "zh": "高一组团 · 森璕楼",
+      "en": "Grade 10 · Senxun Building",
+      "description": {
+        "zh": "森璕楼北院的羽毛球场铺着蓝绿相间的地面，布局仅作示意。沿三层玻璃连廊向西可到其毅楼，东侧道路通往大夏门。",
+        "en": "The model shows a suggested layout of blue badminton courts on green paving in Senxun’s north courtyard. The three-storey glass walkway leads west to Qiyi and the road east to Daxia Gate."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        470,
+        21,
+        506
+      ],
+      "aliases": [
+        "高一组团森璕楼",
+        "grade10senxunbuilding",
+        "高一森璕楼",
+        "g10senxun",
+        "gaoyizutuansenxunlou",
+        "gaoyisenxunlou",
+        "高一",
+        "森璕楼",
+        "gyztsxl",
+        "gysxl"
+      ]
+    },
+    {
+      "id": "yucui",
+      "zh": "毓翠山",
+      "en": "Yucui Hill",
+      "description": {
+        "zh": "山径穿过松林和阔叶林。南麓的两座银顶属于科技艺术馆，蓝色曲顶下是音乐厅。山径走向与台阶为示意。",
+        "en": "A path winds through pines and broadleaf trees. Look for the twin silver domes of the Science and Arts Centre and the blue roof of the Concert Hall. The path and steps are illustrative."
+      },
+      "area": "study",
+      "zone": "hill",
+      "anchor": [
+        412,
+        59,
+        222
+      ],
+      "aliases": [
+        "毓翠山",
+        "yucuihill",
+        "yucuishan",
+        "后山",
+        "山径",
+        "foresttrail",
+        "ycs",
+        "ft"
+      ]
+    },
+    {
+      "id": "science",
+      "zh": "科技艺术馆",
+      "en": "Science and Arts Centre",
+      "description": {
+        "zh": "银色大穹顶下，周光召题写的馆名正对前坪。双柱门廊上刻着任可澄的题词。沿退台向东，走下长阶就到音乐厅。",
+        "en": "Below the larger dome, Zhou Guangzhao’s lettering overlooks the plaza. The gabled portico bears an inscription by Ren Kecheng. Steps to the east lead to the Concert Hall."
+      },
+      "area": "study",
+      "zone": "hill",
+      "anchor": [
+        381,
+        27,
+        393
+      ],
+      "aliases": [
+        "科技艺术馆",
+        "scienceandartscentre",
+        "sciencearts",
+        "kejiyishuguan",
+        "科技馆",
+        "kejiguan",
+        "科艺馆",
+        "keyiguan",
+        "scienceandartscenter",
+        "kjysg",
+        "kjg",
+        "kyg",
+        "saac"
+      ]
+    },
+    {
+      "id": "music",
+      "zh": "音乐厅",
+      "en": "Concert Hall",
+      "description": {
+        "zh": "青绿色玻璃沿音乐厅的弧形外墙铺开，斜拉索悬起入口上方的雨篷。",
+        "en": "Teal glass follows the curve of the Concert Hall. Angled cables suspend the canopy above the entrance."
+      },
+      "area": "study",
+      "zone": "hill",
+      "anchor": [
+        469,
+        22,
+        408
+      ],
+      "aliases": [
+        "音乐厅",
+        "concerthall",
+        "yinyueting",
+        "musichall",
+        "yyt",
+        "mh"
+      ]
+    },
+    {
+      "id": "academy",
+      "zh": "正本书院",
+      "en": "Zhengben Academy",
+      "description": {
+        "zh": "沿苾园的红栏栈道，从灰瓦方亭走到书院。半开的格扇后亮着方灯，山墙上的金字「正本書院」从右向左读。",
+        "en": "Follow the red railings from the pavilion to the academy. Lanterns glow behind the lattice doors. Read the gold inscription on the gable from right to left."
+      },
+      "area": "study",
+      "zone": "garden",
+      "anchor": [
+        311,
+        11,
+        409
+      ],
+      "aliases": [
+        "正本书院",
+        "zhengbenacademy",
+        "zhengbenshuyuan",
+        "翠山八景",
+        "cuishanbajing",
+        "eightviewsofcuishan",
+        "zbsy",
+        "csbj"
+      ]
+    },
+    {
+      "id": "library",
+      "zh": "图书馆",
+      "en": "Library",
+      "description": {
+        "zh": "「百年之娇」的银带在台阶前舒展。沿着两翼的白色竖肋向上看，红砖墙上的金色馆名下方有一扇圆窗。",
+        "en": "Silver ribbons curl above the centenary sculpture’s stone base. White fins frame the two wings, with a round window below the library’s gold lettering."
+      },
+      "area": "study",
+      "zone": "centenary",
+      "anchor": [
+        233,
+        21,
+        266
+      ],
+      "aliases": [
+        "图书馆",
+        "library",
+        "tushuguan",
+        "tsg"
+      ]
+    },
+    {
+      "id": "nanming",
+      "zh": "南明门",
+      "en": "Nanming Gate",
+      "description": {
+        "zh": "一号门位于中心广场南端。",
+        "en": "Gate 1 is at the south end of Central Square."
+      },
+      "area": "study",
+      "zone": "plaza",
+      "anchor": [
+        287.7,
+        2,
+        552.29
+      ],
+      "aliases": [
+        "南明门",
+        "nanminggate",
+        "nanmingmen",
+        "正门",
+        "zhengmen",
+        "maingate",
+        "1号门",
+        "一号门",
+        "yihaomen",
+        "gate1",
+        "nmm",
+        "zm",
+        "mg",
+        "yhm"
+      ]
+    },
+    {
+      "id": "spring-fruit",
+      "zh": "春华秋实",
+      "en": "Spring Blossoms, Autumn Fruit",
+      "description": {
+        "zh": "裂开的果壳露出一颗颗金色种子。沿水面看向两侧，红色拱桥之间各有一簇蒲公英形的水花。",
+        "en": "The split fruit reveals rows of golden seeds. Look across the water for the dandelion fountains between the two red bridges."
+      },
+      "area": "study",
+      "zone": "spring-fruit",
+      "anchor": [
+        288.33,
+        6.8,
+        534.4
+      ],
+      "aliases": [
+        "春华秋实",
+        "springblossomsautumnfruit",
+        "chunhuaqiushi",
+        "雕塑",
+        "diaosu",
+        "翠山八景",
+        "cuishanbajing",
+        "eightviewsofcuishan",
+        "chqs",
+        "ds",
+        "csbj"
+      ]
+    },
+    {
+      "id": "plaza-flags",
+      "zh": "中心广场旗台",
+      "en": "Central Square flag platform",
+      "description": {
+        "zh": "旗台位于春华秋实北侧。校徽右侧写着「貴陽第一中学」，下方是英文校名。",
+        "en": "The flag platform stands north of Spring Blossoms, Autumn Fruit. Look closer for the school crest and bilingual name."
+      },
+      "area": "study",
+      "zone": "plaza",
+      "anchor": [
+        288.56,
+        9,
+        527.57
+      ],
+      "aliases": [
+        "中心广场旗台",
+        "centralsquareflagplatform",
+        "zhongxinguangchangqitai",
+        "广场旗杆",
+        "广场校旗",
+        "校旗",
+        "xiaoqi",
+        "schoolflag",
+        "guangchangqigan",
+        "zxgcqt",
+        "xq",
+        "sf",
+        "gcqg"
+      ]
+    },
+    {
+      "id": "bi-garden",
+      "zh": "苾园桃李",
+      "en": "Blossoms at Bi Garden",
+      "description": {
+        "zh": "从逸群楼中央通道出来，隔着校道便是苾园月门。回纹圈住石台上的盆景，右手边的红栏栈道通往方亭和正本书院。",
+        "en": "Across the road from the central passage of Yiqun Building, the moon gate frames a bonsai on a stone plinth. Follow the red railings to the right for the pavilion and Zhengben Academy."
+      },
+      "area": "study",
+      "zone": "bi-garden",
+      "anchor": [
+        291,
+        6.5,
+        431.33
+      ],
+      "aliases": [
+        "苾园桃李",
+        "blossomsatbigarden",
+        "biyuan",
+        "biyuantaoli",
+        "biyuanyuemen",
+        "苾园月门",
+        "月洞门",
+        "bigardenmoongate",
+        "moongate",
+        "翠山八景",
+        "cuishanbajing",
+        "eightviewsofcuishan",
+        "by",
+        "bytl",
+        "byym",
+        "mg",
+        "csbj"
+      ]
+    },
+    {
+      "id": "centenary-roots",
+      "zh": "百年之根",
+      "en": "Roots of a Century",
+      "description": {
+        "zh": "池边树下的灰石上，四个朱红大字从上往下读作「百年之根」。右边的叠瀑从方亭前流入池中。",
+        "en": "Read the four red characters on the stone from top to bottom. They say “Roots of a Century”. To the right, water tumbles down from the pavilion into the pond."
+      },
+      "area": "study",
+      "zone": "garden",
+      "anchor": [
+        294.38,
+        4.7,
+        421.45
+      ],
+      "aliases": [
+        "百年之根",
+        "rootsofacentury",
+        "bainianzhigen",
+        "题名石",
+        "centenaryroots",
+        "bnzg",
+        "cr"
+      ]
+    },
+    {
+      "id": "li-duanfen",
+      "zh": "李端棻雕像",
+      "en": "Li Duanfen statue",
+      "description": {
+        "zh": "李端棻铜像右手斜持卷册，左臂背在身后。长须下是立领和斜襟盘扣，像座上刻着姓名与「1833–1907」。",
+        "en": "Li Duanfen holds a scroll in his right hand with his left arm behind his back. His beard reaches the high collar of his robe. The base bears his name and the dates 1833–1907."
+      },
+      "area": "study",
+      "zone": "garden",
+      "anchor": [
+        310.55,
+        8.4,
+        425.59
+      ],
+      "aliases": [
+        "李端棻雕像",
+        "liduanfenstatue",
+        "liduanfen",
+        "liduanfendiaoxiang",
+        "李端棻铜像",
+        "bronzebust",
+        "ldf",
+        "ldfdx",
+        "bb"
+      ]
+    },
+    {
+      "id": "pavilion",
+      "zh": "方亭",
+      "en": "Garden pavilion",
+      "description": {
+        "zh": "从书院一侧沿红栏木栈道望向方亭。",
+        "en": "Look along the red-railed boardwalk from the academy toward the pavilion."
+      },
+      "area": "study",
+      "zone": "garden",
+      "anchor": [
+        297.5,
+        13,
+        415.1
+      ],
+      "aliases": [
+        "方亭",
+        "gardenpavilion",
+        "fangting",
+        "ft"
+      ]
+    },
+    {
+      "id": "centenary",
+      "zh": "百年之娇",
+      "en": "Centenary sculpture",
+      "description": {
+        "zh": "迎着图书馆正门望去，「百年之娇」的银带托起金珠。",
+        "en": "Silver ribbons cradle gold beads against the backdrop of the library entrance."
+      },
+      "area": "study",
+      "zone": "centenary",
+      "anchor": [
+        195.67,
+        11.4,
+        267.81
+      ],
+      "aliases": [
+        "百年之娇",
+        "centenarysculpture",
+        "bainianzhijiao",
+        "翠山八景",
+        "cuishanbajing",
+        "eightviewsofcuishan",
+        "bnzj",
+        "csbj"
+      ]
+    },
+    {
+      "id": "zhuguang",
+      "zh": "筑光早樱",
+      "en": "Early Cherries at Zhuguang",
+      "description": {
+        "zh": "浅粉色的早樱沿石阶前的步道开放，树下是一圈圈青草，矮墙后是红花篱。暂按音乐厅以东、国际部南侧的步道示意。",
+        "en": "Pale cherry blossoms line the paved walk, with grass around each trunk and a red hedge behind the low wall. The location east of the Concert Hall and south of the International Division is approximate."
+      },
+      "area": "study",
+      "zone": "zhuguang",
+      "anchor": [
+        556.1,
+        7.5,
+        402
+      ],
+      "aliases": [
+        "筑光早樱",
+        "earlycherriesatzhuguang",
+        "zhuguangzaoying",
+        "樱花",
+        "yinghua",
+        "cherryblossoms",
+        "翠山八景",
+        "cuishanbajing",
+        "eightviewsofcuishan",
+        "zgzy",
+        "yh",
+        "cb",
+        "csbj"
+      ]
+    },
+    {
+      "id": "yiqi",
+      "zh": "逸栖晓月",
+      "en": "Dawn Moon at Yiqi Pavilion",
+      "description": {
+        "zh": "沿卵石镶边的石板路穿过树林，尽头是翘檐的逸栖亭。亭旁有石桌和石凳。亭址暂按图书馆与德忠楼之间的林地示意。",
+        "en": "A winding, pebble-edged path leads to Yiqi Pavilion and a stone table with seats. The location in the grove between the library and Dezhong Building is approximate."
+      },
+      "area": "study",
+      "zone": "yiqi",
+      "anchor": [
+        204.35,
+        5.9,
+        316.85
+      ],
+      "aliases": [
+        "逸栖晓月",
+        "dawnmoonatyiqipavilion",
+        "yiqixiaoyue",
+        "yiqiting",
+        "逸栖亭",
+        "yixixiaoyue",
+        "翠山八景",
+        "cuishanbajing",
+        "eightviewsofcuishan",
+        "yqxy",
+        "yqt",
+        "yxxy",
+        "csbj"
+      ]
+    },
+    {
+      "id": "east",
+      "zh": "小田径场",
+      "en": "East track",
+      "description": {
+        "zh": "蓝色跑道东侧是下沉篮球场。向东看，北楼向西转折，南楼呈长条形。两栋新楼的外观为推估。",
+        "en": "The basketball courts sit below the blue track. Look east to see the north block turn west and the long south block. Both designs are estimates."
+      },
+      "area": "east",
+      "zone": "east-sport",
+      "anchor": [
+        541,
+        1,
+        479
+      ],
+      "aliases": [
+        "小田径场",
+        "easttrack",
+        "xiaotianjingchang",
+        "小操场",
+        "xiaocaochang",
+        "xtjc",
+        "xcc"
+      ]
+    },
+    {
+      "id": "basketball",
+      "zh": "篮球场",
+      "en": "Basketball courts",
+      "description": {
+        "zh": "从篮下向北望，左侧挡墙上方是足球场。沿北端台阶可以走上跑道，场地高差为示意。",
+        "en": "Look north past the hoop to the steps up to the track. The pitch is above the wall on the left. The height difference is approximate."
+      },
+      "area": "east",
+      "zone": "east-sport",
+      "anchor": [
+        604,
+        -1,
+        518
+      ],
+      "aliases": [
+        "篮球场",
+        "basketballcourts",
+        "lanqiuchang",
+        "lqc"
+      ]
+    },
+    {
+      "id": "south-courts",
+      "zh": "网球场",
+      "en": "Tennis courts",
+      "description": {
+        "zh": "网球场沿小田径场南弯道排开。隔网向北看，蓝色跑道就在球场对面。",
+        "en": "The tennis courts follow the southern bend of the east track. Look north across the net to see the blue running lanes."
+      },
+      "area": "east",
+      "zone": "east-sport",
+      "anchor": [
+        534,
+        1,
+        563
+      ],
+      "aliases": [
+        "网球场",
+        "tenniscourts",
+        "wangqiuchang",
+        "wqc"
+      ]
+    },
+    {
+      "id": "east-football",
+      "zh": "东足球场",
+      "en": "East football pitch",
+      "description": {
+        "zh": "从小田径场附近看东足球场。",
+        "en": "East football pitch near East track."
+      },
+      "area": "east",
+      "zone": "east-sport",
+      "anchor": [
+        551,
+        1,
+        487
+      ],
+      "aliases": [
+        "东足球场",
+        "eastfootballpitch",
+        "xiaotianjingchangzuqiuchang",
+        "dongzuqiuchang",
+        "soccer",
+        "xtjczqc",
+        "dzqc"
+      ]
+    },
+    {
+      "id": "daxia-gate",
+      "zh": "大夏门",
+      "en": "Daxia Gate",
+      "description": {
+        "zh": "入口按校图定位，门楼外观为示意。",
+        "en": "Map-based entrance with an illustrative gatehouse."
+      },
+      "area": "east",
+      "zone": "east-sport",
+      "anchor": [
+        501.6,
+        8,
+        586
+      ],
+      "aliases": [
+        "大夏门",
+        "daxiagate",
+        "daxiamen",
+        "2号门",
+        "二号门",
+        "erhaomen",
+        "gate2",
+        "dxm",
+        "ehm"
+      ]
+    },
+    {
+      "id": "international",
+      "zh": "国际部内院",
+      "en": "International courtyard",
+      "description": {
+        "zh": "连廊上题有「中国灵魂　国际视野」「求真向善　未来领袖」。英文依照片暂拟，第二行的 integrity 尚待核实。",
+        "en": "The gold lettering speaks of Chinese identity, global vision and integrity in future leaders. The English wording is provisional, especially “integrity”."
+      },
+      "area": "intl",
+      "zone": "intl",
+      "anchor": [
+        631,
+        13,
+        342
+      ],
+      "aliases": [
+        "国际部内院",
+        "internationalcourtyard",
+        "guojibuneiyuan",
+        "国际部",
+        "internationaldepartment",
+        "gjbny",
+        "id"
+      ]
+    },
+    {
+      "id": "international-dining",
+      "zh": "五、六食堂",
+      "en": "Dining halls 5 & 6",
+      "description": {
+        "zh": "穿过门廊，左手边的外梯从地面直通二楼六食堂。校图标出了第五食堂，一层的分界尚未核实。",
+        "en": "Just inside the entrance, the stairs on the left (west) lead straight up to Hall 6 on the second floor. The map marks Hall 5 here. Ground-floor boundaries are uncertain."
+      },
+      "area": "intl",
+      "zone": "intl",
+      "anchor": [
+        568,
+        15,
+        355
+      ],
+      "aliases": [
+        "五六食堂",
+        "dininghalls56",
+        "wuliushitang",
+        "国际部食堂",
+        "guojibushitang",
+        "wlst",
+        "gjbst"
+      ]
+    },
+    {
+      "id": "intl-services",
+      "zh": "外教楼 · 超市与洗衣区",
+      "en": "Faculty flats · Shop & laundry",
+      "description": {
+        "zh": "面向五食堂北侧的外教楼，左侧是洗衣房，右侧是超市。模型按 1∶2 设置门面宽度，图标与陈设为示意。",
+        "en": "Facing the curved building north of Dining Hall 5, the laundry is on the left and the shop on the right. The model gives the shop twice the frontage. Icons and fittings are illustrative."
+      },
+      "area": "intl",
+      "zone": "intl",
+      "anchor": [
+        599,
+        21,
+        306
+      ],
+      "aliases": [
+        "外教楼超市与洗衣区",
+        "facultyflatsshoplaundry",
+        "waijiaolou",
+        "国际部超市",
+        "guojibuchaoshi",
+        "国际部洗衣区",
+        "xiyiqu",
+        "洗衣房",
+        "xiyifang",
+        "窄弧楼",
+        "supermarket",
+        "foreignteachers",
+        "wjl",
+        "gjbcs",
+        "xyq",
+        "xyf",
+        "ft"
+      ]
+    },
+    {
+      "id": "international-life",
+      "zh": "国际部宿舍",
+      "en": "International residences",
+      "description": {
+        "zh": "国际部宿舍南侧为 10 栋，北侧为 11 栋。",
+        "en": "International residence 10 is south of 11."
+      },
+      "area": "intl",
+      "zone": "intl",
+      "anchor": [
+        643,
+        19,
+        292
+      ],
+      "aliases": [
+        "国际部宿舍",
+        "internationalresidences",
+        "guojibusushe",
+        "internationaldorms",
+        "gjbss",
+        "id"
+      ]
+    },
+    {
+      "id": "intl-gate",
+      "zh": "国际部入口连廊",
+      "en": "International entrance walkway",
+      "description": {
+        "zh": "左侧食堂与右侧教学楼在车道上方相连，两端门洞位置为示意。门廊题有「贵阳一中国际部」和「International Department of Guiyang No.1 High School」。",
+        "en": "The walkway crosses from the dining hall on the left to classrooms on the right. Door positions are approximate. The sign reads “贵阳一中国际部” and “International Department of Guiyang No.1 High School”."
+      },
+      "area": "intl",
+      "zone": "intl",
+      "anchor": [
+        589.919,
+        8,
+        379.348
+      ],
+      "aliases": [
+        "国际部入口连廊",
+        "internationalentrancewalkway",
+        "guojibumenlang",
+        "国际部门廊",
+        "guojiburukoulianlang",
+        "gjbml",
+        "gjbrkll"
+      ]
+    },
+    {
+      "id": "hall-5",
+      "zh": "第五食堂",
+      "en": "Dining Hall 5",
+      "description": {
+        "zh": "按校图展示食堂楼外观，一层分界尚未核实。",
+        "en": "Exterior view based on the map. Ground-floor boundaries are unconfirmed."
+      },
+      "area": "intl",
+      "zone": "intl",
+      "anchor": [
+        568,
+        16,
+        355
+      ],
+      "aliases": [
+        "第五食堂",
+        "dininghall5",
+        "wushitang",
+        "diwushitang",
+        "五食堂",
+        "5食堂",
+        "5号食堂",
+        "canteen5",
+        "wst",
+        "dwst"
+      ]
+    },
+    {
+      "id": "hall-6",
+      "zh": "第六食堂",
+      "en": "Dining Hall 6",
+      "description": {
+        "zh": "从西侧外梯上二楼可到六食堂。",
+        "en": "The west stairs lead to Hall 6 on the second floor."
+      },
+      "area": "intl",
+      "zone": "intl",
+      "anchor": [
+        582.2,
+        13,
+        367.71
+      ],
+      "aliases": [
+        "第六食堂",
+        "dininghall6",
+        "liushitang",
+        "diliushitang",
+        "六食堂",
+        "6食堂",
+        "6号食堂",
+        "canteen6",
+        "lst",
+        "dlst"
+      ]
+    },
+    {
+      "id": "dorm-10",
+      "zh": "宿舍 10 栋",
+      "en": "Residence 10",
+      "description": {
+        "zh": "校图标注的 10 号宿舍楼。",
+        "en": "Residence 10 on the campus map."
+      },
+      "area": "intl",
+      "zone": "intl",
+      "anchor": [
+        643,
+        18,
+        298
+      ],
+      "aliases": [
+        "宿舍10栋",
+        "residence10",
+        "shidong",
+        "shihaolou",
+        "susheshidong",
+        "sushe10dong",
+        "第十学生宿舍",
+        "十栋",
+        "十号楼",
+        "10栋",
+        "10号楼",
+        "10号宿舍",
+        "宿舍10",
+        "dorm10",
+        "sd",
+        "shl",
+        "sssd"
+      ]
+    },
+    {
+      "id": "dorm-11",
+      "zh": "宿舍 11 栋",
+      "en": "Residence 11",
+      "description": {
+        "zh": "校图标注的 11 号宿舍楼。",
+        "en": "Residence 11 on the campus map."
+      },
+      "area": "intl",
+      "zone": "intl",
+      "anchor": [
+        653,
+        18,
+        256
+      ],
+      "aliases": [
+        "宿舍11栋",
+        "residence11",
+        "shiyidong",
+        "shiyihaolou",
+        "susheshiyidong",
+        "sushe11dong",
+        "第十一学生宿舍",
+        "十一栋",
+        "十一号楼",
+        "11栋",
+        "11号楼",
+        "11号宿舍",
+        "宿舍11",
+        "dorm11",
+        "syd",
+        "syhl",
+        "sssyd"
+      ]
+    }
+  ]
+}
