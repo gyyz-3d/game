@@ -38,6 +38,10 @@ export function prepareCampus(
       object.material = gilt.material();
       return;
     }
+    if (object.name.startsWith("bronze_")) {
+      object.material = gilt.bronze();
+      return;
+    }
     object.material = paint;
     if (object.name === "base") object.renderOrder = 1;
     const geometry: BufferGeometry = object.geometry;

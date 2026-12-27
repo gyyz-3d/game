@@ -66,6 +66,47 @@ export class Gilt {
     this.strength.value = 1;
   }
 
+  // The cast wall faces away from the sun for much of the day.
+  // A soft sky catches its sloped faces, with a small warm return
+  // from paving below and mottling at the millimetre scale.
+  bronze() {
+    const mat = new MeshStandardMaterial({
+      vertexColors: true,
+      flatShading: true,
+      side: DoubleSide,
+      roughness: .56,
+      metalness: .29,
+    });
+    mat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, {
+        uNoise: this.state.grain,
+        uPhase: this.state.phase,
+      });
+      shader.fragmentShader = `
+        uniform sampler2D uNoise;
+        uniform vec4 uPhase;
+      ` + shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `
+        vec3 p=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+        vec3 n=inverseTransformDirection(normal,viewMatrix);
+        vec3 ray=reflect(-normalize(cameraPosition-p),n);
+        float shine=smoothstep(-.18,.46,ray.y);
+        float edge=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.);
+        float grit=texture2D(uNoise,p.xy*2.6).r-.5;
+        float oxide=texture2D(uNoise,p.xy*vec2(.13,.052)).r;
+        float day=uPhase.z;
+        vec3 patina=mix(vec3(.96,.86,.88),vec3(1.12,1.19,1.14),oxide);
+        vec3 band=mix(vec3(.13,.072,.045),vec3(.94,.81,.62),shine);
+        outgoingLight=outgoingLight*patina*(1.09+grit*.22)
+          + (diffuseColor.rgb*band*(.72+.37*edge)+edge*vec3(.045,.022,.013))*(.09+.91*day);
+        #include <opaque_fragment>
+        `,
+      );
+    };
+    return mat;
+  }
+
   material() {
     const mat = new MeshStandardMaterial({
       vertexColors: true,

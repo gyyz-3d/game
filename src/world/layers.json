@@ -1042,8 +1042,8 @@
     {
       "path": "high/details-history.glb",
       "triangles": 32396,
-      "bytes": 265412,
-      "sha256": "f342e87570a1c26ac7582d516308fb175b3d524b491b508adade268fcda46230"
+      "bytes": 285304,
+      "sha256": "0da9a4f7e7b244b865ec2b10c0f075b677724d0ab30c3f1b95e665868a734231"
     },
     {
       "path": "high/details-north.glb",
@@ -1053,9 +1053,9 @@
     },
     {
       "path": "high/details-plaza.glb",
-      "triangles": 142981,
-      "bytes": 1064944,
-      "sha256": "8d263f19058a7d5c8c387233e6eeb542a934066a15cf9d4a344205da108e349d"
+      "triangles": 186101,
+      "bytes": 1464020,
+      "sha256": "7ba1c7400b78c45cc79afc3725448a9c885cb61329889491bf5c62ee452769dc"
     },
     {
       "path": "high/details-sport.glb",
@@ -1174,8 +1174,8 @@
     {
       "path": "medium/details-history.glb",
       "triangles": 15570,
-      "bytes": 132792,
-      "sha256": "b3a800eb9cbd46421209c823150c68d9da6e7c7d6c2f05690a25081ed466bab9"
+      "bytes": 144540,
+      "sha256": "059669acb9d875711db488976ae21cca5bc9f149ad415bd8b8dca82ee828933f"
     },
     {
       "path": "medium/details-north.glb",
@@ -1185,9 +1185,9 @@
     },
     {
       "path": "medium/details-plaza.glb",
-      "triangles": 61675,
-      "bytes": 465124,
-      "sha256": "6a042e9732d4b05102c5e0c79d496d653f07590e932ee4ae5da1c854ebff4f88"
+      "triangles": 69319,
+      "bytes": 531252,
+      "sha256": "413d6ab7ad25438924146412e5beb74466d28549da0b8221704b963dd343a98e"
     },
     {
       "path": "medium/details-sport.glb",
@@ -1258,7 +1258,7 @@
   ],
   "shade": {
     "path": "shade.zlib",
-    "bytes": 396695,
-    "sha256": "bbaf095e861a6306a7cba9f79de3b0935515790996cf409575311cec295b4576"
+    "bytes": 396703,
+    "sha256": "f4712040d6ceb48da60c628b37f994c27f3c900a88a00b1610a369dadbe14aa9"
   }
 }
