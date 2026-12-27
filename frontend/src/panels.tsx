@@ -48,7 +48,7 @@ function Continue({ label = "继续漫游" }: { label?: string }) {
     </section>
   );
 }
-function Guide(
+export function Guide(
   { english: en, label, links, ambiguous }: Extract<Panel, { mode: "tour" }>,
 ) {
   const [offline, setOffline] = useState(false);
@@ -94,7 +94,7 @@ function Guide(
     </section>
   );
 }
-function Choices(
+export function Choices(
   { label, items, initial, choose }: {
     label: string;
     items: string[];

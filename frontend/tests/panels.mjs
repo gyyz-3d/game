@@ -41,7 +41,7 @@ try {
         });
       }
     };
-    await page.goto(pathToFileURL(resolve("../dist/index.html")).href, {
+    await page.goto(pathToFileURL(resolve("../dist/classic/index.html")).href, {
       timeout: 30000,
     });
     await page.waitForSelector("html[data-ready=yes]");

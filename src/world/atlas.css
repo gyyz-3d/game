@@ -1,0 +1,66 @@
+#world #pin {
+  max-width: min(18rem, calc(100% - var(--spacing-4)));
+  padding: var(--spacing-3) var(--spacing-4);
+  white-space: normal;
+  font-weight: 600;
+  text-align: start;
+  border: thin solid var(--line);
+  border-radius: var(--radius-container);
+  background: var(--color-background-popover);
+}
+#pin p {
+  margin: var(--spacing-1) 0;
+  font-size: .8rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+#world #barScale, #world #source {
+  pointer-events: none;
+}
+#compass { anchor-name: --mini; }
+#miniSource {
+  position: absolute;
+  position-anchor: --mini;
+  left: 0;
+  bottom: 16rem;
+  bottom: calc(anchor(top) + var(--spacing-3));
+  pointer-events: auto;
+  font-size: .73rem;
+  line-height: 1.35;
+  text-align: center;
+  text-underline-offset: .15em;
+  padding: var(--spacing-1) var(--spacing-2);
+  color: var(--paper);
+  background: var(--plate);
+  border-radius: var(--radius-element);
+}
+#miniSource:hover { text-decoration: underline; }
+#miniSource:focus-visible {
+  outline: solid var(--spacing-1) var(--accent-text);
+}
+@media (pointer: fine) and (max-height: 32.5rem) {
+  #where:disabled ~ #compass:has(+ #miniSource:not([hidden])) {
+    top: 4.75rem;
+    bottom: auto;
+  }
+}
+@media (pointer: coarse), (max-height: 32.5rem) {
+  #miniSource {
+    max-width: 8rem;
+    bottom: auto;
+    top: 15rem;
+    top: calc(anchor(bottom) + var(--spacing-1));
+  }
+}
+@media (max-height: 28rem) {
+  #miniSource {
+    left: 6rem;
+    left: calc(anchor(right) + var(--spacing-1));
+    top: 5rem;
+    top: anchor(top);
+  }
+}
+@media (max-height: 32rem) {
+  #world #pin p { display:none }
+}
