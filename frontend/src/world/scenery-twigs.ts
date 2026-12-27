@@ -58,7 +58,7 @@ export function paintSpray(data: Uint8Array) {
 }
 
 // Packed offsets point inward in 32 mm steps. The high bits of the first
-// byte carry one of the three crown sizes. Keep the opaque core visible
+// byte carry the crown size or maple tip flag. Keep the opaque core visible
 // where the corresponding instance batch ends.
 export const trim = `
   if(leaf.y>0.){
@@ -67,15 +67,30 @@ export const trim = `
     if(uModels>0.){
       vec3 inward=(leaf.yzw-128.)*.032;
       vec3 eye=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;
-      float range=size>2.5?mix(62.,78.,uModels-1.):(size>1.5?mix(41.,60.,uModels-1.):12.);
-      float nearTree=1.-smoothstep(range*.42,range,length(eye+inward));
-      if(inward.y>0.)inward.y*=smoothstep(.03,.63,eye.y+cameraPosition.y);
-      transformed+=inward*nearTree*.66/vec3(length(place[0].xyz),length(place[1].xyz),length(place[2].xyz));
+      float distanceToCrown=length(eye+inward);
+      float hd=step(1.5,uModels);
+      float range=size>2.5?mix(62.,78.,hd):(size>1.5?mix(41.,60.,hd):12.);
+      float nearTree=1.-smoothstep(range*.42,range,distanceToCrown);
+      float close=hd*(1.-smoothstep(12.,20.,distanceToCrown));
+      float shrink=mix(.66,.96,close)*nearTree;
+      if(size>3.5) {
+        shrink=hd*(1.-smoothstep(10.,13.,distanceToCrown));
+      } else if(inward.y>0.) {
+        inward.y*=smoothstep(.03,.63,eye.y+cameraPosition.y);
+      }
+      transformed+=inward*shrink/vec3(length(place[0].xyz),length(place[1].xyz),length(place[2].xyz));
     }
   }
 `;
 export const twigs = `
-  if(vCoverage>=0.){
+  if(vCoverage>1.5){
+    float tile=floor(vCoverage-1.5);
+    vec2 sheet=(vLobeUV+vec2(mod(tile,2.),floor(tile*.5)))*.5;
+    vec2 spray=texture2D(uSprigs,sheet,-.45).rg;
+    float lod=smoothstep(.017,.077,length(fwidth(sheet)));
+    diffuseColor.a=smoothstep(.25,.59,spray.y+lod*.11);
+    diffuseColor.rgb*=vec3(.99,1.02,.91)*(.16+1.26*spray.x+.13*lod);
+  }else if(vCoverage>=0.){
     float leaf=texture2D(uNoise,vLobeUV,-.63).g;
     float lod=smoothstep(.021,.118,length(fwidth(vLobeUV)));
     diffuseColor.rgb*=vec3(.97,1.07,.85)*(.29+1.21*leaf+.217*lod);

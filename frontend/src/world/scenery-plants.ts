@@ -1,3 +1,4 @@
+import { mapleFan, mapleJoint } from "./scenery-maple";
 import { limbs } from "./scenery-trunk";
 import {
   BufferAttribute,
@@ -52,6 +53,7 @@ export interface Plant {
 export interface Crown extends Plant {
   size: 0 | 1 | 2; // satellite, small tuft, or full crown
   ridge: boolean;
+  mapleTip?: boolean;
 }
 
 /** GLBs are merged by zone and vertex order is optimised by Meshopt. Recover
@@ -138,6 +140,10 @@ export function crownsOf(
       }
       continue;
     }
+    if (zone === "garden" && leaf[verts[0]] === 3 && verts.length < 15) {
+      mapleFan(mesh, verts, crowns, pack);
+      continue;
+    }
     // The hillside uses a pair of five-sided cones for each conifer.
     const cone = base && verts.length === 6;
     if ((!cone && verts.length < 10) || verts.length > 22 || verts.length % 2) {
@@ -216,7 +222,9 @@ export function crownsOf(
     const trunk = (verts.length === 16 || verts.length === 10) &&
       height > 2.5 && center.y < height * 1.16 && radius < height * .567;
     const small = radius < 1.05 || height < 1.18;
-    const tiny = radius < .55 || height < .60;
+    // Upright secondary crowns have a narrow radius but extend well over
+    // a metre. Keep those visible at the same distance as the main cluster.
+    const tiny = (radius < .55 && height < .93) || height < .60;
     const scale = base ? 1.19 : small ? 1.088 : 1.13;
     const matrix = new Matrix4().makeRotationY(center.x * .32 + center.z * .89)
       .scale(new Vector3(scale * radius, scale * height, scale * radius))
@@ -230,10 +238,20 @@ export function crownsOf(
       shape: trunk ? 1 : 0,
       ridge: base && radius > 4,
     });
+    pack(verts, middle, tiny ? 1 : small ? 2 : 3, kind);
+  }
+  if (zone === "garden") {
+    for (const verts of byCrown.values()) {
+      if (verts.length === 25 && leaf[verts[0]] === 11) {
+        mapleJoint(mesh, verts, crowns);
+      }
+    }
+  }
+  function pack(verts: number[], middle: Vector3, size: number, kind: number) {
     if (!packed) packed = new Uint8Array(position.count * 4);
     for (const i of verts) {
       leaf[i] = kind;
-      packed[i * 4] = tiny ? 16 : small ? 32 : 48;
+      packed[i * 4] = size * 16;
       packed[i * 4 + 1] = byte((middle.x - position.getX(i)) * sx);
       packed[i * 4 + 2] = byte((middle.y - position.getY(i)) * sy);
       packed[i * 4 + 3] = byte((middle.z - position.getZ(i)) * sz);

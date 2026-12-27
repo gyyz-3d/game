@@ -49,6 +49,7 @@ export class WeatherUniforms {
   readonly horizon = { value: new Color() };
   readonly top = { value: new Color() };
   readonly grain = { value: noiseTile() };
+  readonly sprigs: { value: DataTexture | null } = { value: null };
   readonly contact: { value: DataTexture | null } = { value: null };
   groundShade(data: Uint8Array) {
     const texture = new DataTexture(data, 2048, 2048, RedFormat);
@@ -204,6 +205,7 @@ export function paintCampus(s: WeatherUniforms, crown = false) {
         },
       },
       uContact: s.contact,
+      uSprigs: s.sprigs,
       uMirror: s.puddles.map,
       uPoolDepth: s.puddles.depth,
       uMirrorProjection: s.puddles.projection,
@@ -241,6 +243,10 @@ export function paintCampus(s: WeatherUniforms, crown = false) {
           transformed.y=position.y*1.18+.109;
         }
         vCoverage = coverage;
+        if(coverage>=2.){
+          if(trait.y>1.5)vCoverage=5.;
+          else if(kind==3.)vCoverage=4.;
+        }
         vLobeUV=uv*.48+.5;
       #else
         float kind=leaf.x;
@@ -292,7 +298,7 @@ export function paintCampus(s: WeatherUniforms, crown = false) {
       uniform float uSnow;
       uniform vec3 uSun,uZenith,uHorizon;
       ${shelter}
-      uniform sampler2D uNoise,uContact;
+      uniform sampler2D uNoise,uContact,uSprigs;
       uniform vec2 uWet;
       float impact(vec2 q) {
         // One short-lived ring per offset cell. Fade below pixel scale.

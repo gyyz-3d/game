@@ -81,37 +81,6 @@ export function canopy() {
   }
   const medium = indices.length;
 
-  // Short leafy shoots sweep up and fold over their midribs. Every spray
-  // grows from inside the crown and can be seen edge-on or from below.
-  const tips = 57;
-  for (let i = 0; i < tips; i++) {
-    const { n, u, v } = frame(i, tips);
-    const h = coverage.length, a = i * 4.21;
-    const shade = 1.01 + .27 * n.y + .26 * Math.cos(i * 5);
-    const anchor = n.clone().multiplyScalar(.703 + .127 * Math.sin(a));
-    const width = .325 + .08 * Math.cos(i * 7);
-    const length = .437 + .128 * Math.sin(i * 11);
-    const curl = .77 + .21 * Math.sin(a * .53);
-    const slope = .255 * Math.cos(i * 3.2);
-    for (let k = 0; k < 3; k++) {
-      const t = k * .5;
-      const mid = anchor.clone().addScaledVector(n, length * t).addScaledVector(
-        v,
-        .47 * (t - .5),
-      )
-        .addScaledVector(u, slope * t);
-      mid.y -= t * t * .165;
-      for (const side of [-1, 1]) {
-        const p = mid.clone().addScaledVector(u, side * width)
-          .addScaledVector(n, .085 * Math.sin(side * curl + k));
-        point(p, shade * (.66 + .47 * t + .091 * side), 1, side, 2 * t - 1);
-      }
-      if (k) {
-        const j = h + 2 * k;
-        indices.push(j - 2, j - 1, j, j, j - 1, j + 1);
-      }
-    }
-  }
   const template = new BufferGeometry();
   template.setIndex(indices);
   template.setAttribute("position", new Float32BufferAttribute(pos, 3));
@@ -119,5 +88,5 @@ export function canopy() {
   template.setAttribute("normal", new Float32BufferAttribute(norm, 3));
   template.setAttribute("color", new Float32BufferAttribute(colors, 3));
   template.setAttribute("coverage", new Float32BufferAttribute(coverage, 1));
-  return { template, distant, medium, full: indices.length };
+  return { template, distant, medium };
 }

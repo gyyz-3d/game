@@ -1,15 +1,15 @@
 import {
-  BufferGeometry,
-  DynamicDrawUsage,
+  type BufferGeometry,
   FrontSide,
-  InstancedBufferAttribute,
-  InstancedMesh,
   Mesh,
   type MeshLambertMaterial,
   type Object3D,
   Vector3,
 } from "three";
+import { treeBatch } from "./scenery-tree-batch";
 import type { Gilt } from "./scenery-metal";
+import { sprigAtlas } from "./scenery-sprigs";
+import { boughs } from "./scenery-boughs";
 import { canopy } from "./scenery-canopy";
 import { classify } from "./scenery-finishes";
 import { paintCampus, type WeatherUniforms } from "./scenery-light";
@@ -55,63 +55,30 @@ export function prepareCampus(
     ) groupFlowers(object, leaf, state);
   });
   if (!crowns.length) return;
-  // Three canopy batches share the branch template. Only matrix/colour/trait streams
+  // Instance batches share each branch template. Only matrix/colour/trait streams
   // change, and only when the observer moves or changes winter/detail mode.
   const material = paintCampus(state, true);
   // Outward winding on the curved fans avoids shading hidden back layers.
   material.side = FrontSide;
-  const { template, distant, medium, full } = canopy();
+  const { template, distant, medium } = canopy();
 
-  function batch(source = template, size = crowns.length) {
-    const geometry = new BufferGeometry().setIndex(source.index);
-    for (const [key, attr] of Object.entries(source.attributes)) {
-      geometry.setAttribute(key, attr);
-    }
-    const traits = new InstancedBufferAttribute(new Uint8Array(size * 2), 2)
-      .setUsage(DynamicDrawUsage);
-    geometry.setAttribute("trait", traits);
-    const mesh = new InstancedMesh(geometry, material, size);
-    mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-    const colors = new InstancedBufferAttribute(new Float32Array(size * 3), 3)
-      .setUsage(DynamicDrawUsage);
-    mesh.instanceColor = colors;
-    mesh.receiveShadow = mesh.castShadow = true;
-    mesh.frustumCulled = false;
-    let limit = Infinity, visible = 0, total = 0;
-    mesh.onBeforeShadow = () => {
-      mesh.count = total;
-      geometry.setDrawRange(0, distant);
-    };
-    mesh.onBeforeRender = () => {
-      mesh.count = visible;
-      geometry.setDrawRange(0, limit);
-    };
-    root.add(mesh);
-    return {
-      mesh,
-      add(tree: Plant) {
-        const i = mesh.count++;
-        mesh.setMatrixAt(i, tree.matrix);
-        mesh.setColorAt(i, tree.color);
-        traits.setXY(i, tree.kind, tree.shape);
-      },
-      finish(indices: number, back?: Crown[]) {
-        visible = mesh.count;
-        if (back) { for (const tree of back) this.add(tree); }
-        total = mesh.count;
-        limit = indices;
-        mesh.visible = mesh.count > 0;
-        if (!mesh.visible) return;
-        for (const attr of [mesh.instanceMatrix, colors, traits]) {
-          attr.clearUpdateRanges();
-          attr.addUpdateRange(0, mesh.count * attr.itemSize);
-          attr.needsUpdate = true;
-        }
-      },
-    };
+  const batch = (source = template, size = crowns.length) =>
+    treeBatch(root, material, source, size, distant);
+  const close = batch(), outer = batch();
+  const maples = zone === "garden"
+    ? crowns.filter((c) => c.mapleTip && c.shape === 1)
+    : [];
+  function nearby() {
+    state.sprigs.value ??= sprigAtlas();
+    const { geometry, full, short, tiny, stem } = boughs(maples.length > 0);
+    const shoots = stem ? batch(stem, maples.length) : null;
+    if (shoots) shoots.mesh.castShadow = false;
+    const detail = batch(geometry),
+      small = batch(geometry),
+      tips = batch(geometry);
+    return { detail, small, tips, shoots, full, short, tiny };
   }
-  const close = batch(), outer = batch(), detail = batch();
-  detail.mesh.visible = false;
+  let hd: ReturnType<typeof nearby> | undefined;
   const bases = trunks.length ? batch(trunkGeometry(), trunks.length) : null;
   if (bases) {
     bases.mesh.castShadow = false;
@@ -162,16 +129,40 @@ export function prepareCampus(
       }
       limbs.finish(Infinity);
     }
-    close.mesh.count = outer.mesh.count = detail.mesh.count = 0;
+    if (
+      models === 2 && maples.length && !hd &&
+      maples.some((t) => t.center.distanceToSquared(eye) < 23 * 23)
+    ) hd = nearby();
+    if (hd?.shoots) {
+      hd.shoots.mesh.count = 0;
+      if (models === 2) {
+        for (const bud of maples) {
+          if (bud.center.distanceToSquared(eye) < 23 * 23) hd.shoots.add(bud);
+        }
+      }
+      hd.shoots.finish(Infinity);
+    }
+    if (hd) {
+      hd.detail.mesh.count = hd.small.mesh.count = hd.tips.mesh.count = 0;
+    }
+    close.mesh.count = outer.mesh.count = 0;
     if (!models) {
-      close.mesh.visible = outer.mesh.visible = detail.mesh.visible = false;
+      if (hd) {
+        hd.detail.mesh.visible =
+          hd.small.mesh.visible =
+          hd.tips.mesh.visible =
+            false;
+      }
+      close.mesh.visible = outer.mesh.visible = false;
       return;
     }
     const radius = 81;
     const forest = models === 2 ? 169 : 125;
     const near = models === 2 ? 32 : 19;
     for (const tree of crowns) {
-      if (winter && tree.kind >= 3) continue;
+      if ((winter && tree.kind >= 3) || (tree.mapleTip && models !== 2)) {
+        continue;
+      }
       const d2 = relative.subVectors(tree.center, eye).lengthSq();
       if (d2 > (tree.ridge ? forest * forest : radius * radius)) continue;
       if (tree.size === 1 && d2 >= (models === 2 ? 65 * 65 : 45 * 45)) continue;
@@ -181,17 +172,23 @@ export function prepareCampus(
       const padding = tree.ridge ? 21 : 9;
       if (relative.dot(forward) + padding < Math.sqrt(d2) * clip) {
         behind.push(tree);
-      } else if (models === 2 && d2 < 16 * 16 && tree.size) {
-        detail.add(tree);
+      } else if (models === 2 && d2 < 23 * 23) {
+        hd ??= nearby();
+        if (tree.size === 2 && d2 < 16 * 16) hd.detail.add(tree);
+        else if (tree.size && d2 < 19 * 19) hd.small.add(tree);
+        else hd.tips.add(tree);
       } else if (
         d2 < near * near &&
-        (tree.size === 2 || tree.size === 1 && (models === 2 || d2 < 11 * 11) ||
-          !tree.size && d2 < 6 * 6 && tree.kind !== 4 && models === 2)
+        (tree.size === 2 || tree.size === 1 && (models === 2 || d2 < 11 * 11))
       ) {
         close.add(tree);
       } else outer.add(tree);
     }
-    detail.finish(full);
+    if (hd) {
+      hd.detail.finish(hd.full);
+      hd.small.finish(hd.short);
+      hd.tips.finish(hd.tiny);
+    }
     close.finish(medium);
     outer.finish(distant, behind);
   };

@@ -230,6 +230,7 @@ export class Scenery {
     this.groves.clear();
     this.gardenSnow.clear();
     this.state.grain.value.dispose();
+    this.state.sprigs.value?.dispose();
     this.sun.shadow.map?.depthTexture?.dispose();
     this.sun.shadow.dispose();
     this.renderer.dispose();
