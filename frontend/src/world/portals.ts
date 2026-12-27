@@ -166,7 +166,7 @@ export const portals: Portal[] = [
     0,
     "原体育馆",
     "Original gymnasium",
-    point(115.424, .08, 520.772, -.036),
+    point(115.424, .90, 520.772, -.036),
     front(0, 19.334, .026),
     1.385,
   ),

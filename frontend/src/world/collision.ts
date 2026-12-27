@@ -1,3 +1,5 @@
+import type { Vec3 } from "./types";
+import { buildSport, eastTrack } from "./collision-sport";
 import { blocks, dorms, science, teaching } from "./collision-footprints";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { shore } from "./lake";
@@ -13,7 +15,7 @@ const signs = [-1, 1];
 
 // Model Frame uses a positive angle from +X towards +Z. Rapier uses the
 // right-hand rule about Y. All box dimensions here are full, not half, sizes.
-class Frame {
+export class Frame {
   constructor(
     private world: RAPIER.World,
     private x = 0,
@@ -28,6 +30,19 @@ class Frame {
 
   at(x: number, z: number, angle = 0) {
     return new Frame(this.world, ...this.point(x, z), this.angle + angle);
+  }
+
+  hull(points: Vec3[], kind: "wall" | "floor" | "deck") {
+    const vertices = points.flatMap(([x, y, z]) => {
+      const [u, v] = this.point(x, z);
+      return [u, y, v];
+    });
+    this.world.createCollider(
+      RAPIER.ColliderDesc.convexHull(Float32Array.from(vertices))!
+        .setCollisionGroups(
+          kind === "wall" ? obstacle : kind === "deck" ? deck : ground,
+        ),
+    );
   }
 
   private box(
@@ -118,6 +133,8 @@ function plaza(f: Frame) {
     for (const z of [-8.1, -3.95, 3.95, 8.1]) {
       f.wall(side * 5.65, z, .57, .76, 7.44);
     }
+    f.wall(side * 2.1, 19.28, .6, .6, 1.74, .9);
+    f.wall(side * 9.78, 18.22, 1.08, 1.08, 1.85, .9);
     f.wall(side * 3.46, 21.5, .09, 2.8, 1.8);
     f.wall(side * 17.78, 94.31, 4.9, 6.3, 3.8);
     f.wall(side * 15, 13, 10.4, 2.8, 1.1);
@@ -238,7 +255,10 @@ function buildings(site: Frame) {
   site.at(590, 378, .06).wall(0, 0, 22, 3, 7, 3.34);
   site.at(397.5, 500, .048).wall(6.7, 0, 1.3, 45, 1.4);
   site.wall(181, 129, 1.9, 1.7, 2);
-  site.wall(108, 180.46, 78, 1.04, 2, -3.2);
+  site.wall(108, 180.46, 78, 1.6, 4.15, -3.2);
+  for (const x of [79.25, 98.75, 111.75, 131.25, 144.25]) {
+    site.wall(x, 167.69, .42, .4, 3.35, -3.1);
+  }
   for (
     const [x, z, a, h] of [[500, 586, .05, 0], [54, 44, Math.PI / 2, -3.01], [
       50,
@@ -252,48 +272,11 @@ function buildings(site: Frame) {
     gate.wall(0, 0, 14, 1.87, h + 6.8, h + 5.2);
     if (x !== 58) gate.wall(9, 0, 4.2, 4.7, h + 3.3, h);
   }
-  const west = site.at(116.5, 273, -.033);
-  west.floor(0, 0, 89, 164, .18);
-  west.floor(0, 0, 64, 95, .29);
-  for (const side of signs) west.wall(side * 49.8, 0, 8, 103, 3.6);
-}
-
-function eastGallery(f: Frame) {
-  // The west-facing stair is solid. On either side pedestrians can
-  // still walk under the cantilever between the ground-floor columns.
-  f.floor(0, 9, 12, 18, .11);
-  f.ramp(0, 4.62, 11.22, 4.36, 4.435, .16, true);
-  f.wall(0, 4.69, 4.36, .14, 4);
-  f.deck(0, 2.5, 34.4, 4.24, 4.435, 4.005);
-  f.wall(0, .7, 34.4, .8, 8, 4.435);
-  for (const s of signs) {
-    f.wall(s * 2.286, 6.84, .226, 4.44, 1.95);
-    f.wall(s * 4.1, 3.94, .46, .46, 4.005);
-    for (const x of [8.84, 15.12]) f.wall(s * x, 3.19, .52, .55, 4.005);
-    f.wall(s * 8.9, 4.58, 13.24, .12, 5.47, 4.435);
-    f.wall(s * 17.2, 1.66, .12, 2.56, 5.47, 4.435);
-    // Three chords around the 1.68 m radius of each return.
-    for (let i = 0; i < 3; i++) {
-      const a = Math.PI * (i + .5) / 6;
-      f.at(s * (15.52 + 1.6 * Math.sin(a)), 2.94 + 1.6 * Math.cos(a), -s * a)
-        .wall(0, 0, .88, .12, 5.47, 4.435);
-    }
-  }
-}
-
-function eastCourt(f: Frame) {
-  f.floor(0, 0, 65, 123, .18);
-  f.floor(0, 0, 47, 70, .29);
-  f.floor(49.5, 1.25, 31, 122.5, -2.16, -2.6);
-  for (const x of [34, 65]) f.wall(x, 1.25, .2, 122.5, 1.3, -2.5);
-  f.wall(56, -60, 18, .2, 1.3, -2.5);
-  f.wall(49.5, 62.5, 31, .2, 1.3, -2.5);
-  f.ramp(40.5, -60, -55, 13, .11, -2.16, true);
 }
 
 export function buildCampus(world: RAPIER.World) {
   const site = new Frame(world);
-  const court = site.at(551, 487, .061);
+  const court = site.at(...eastTrack);
   const mesh = terrain([
     court.point(34, -60),
     court.point(65, -60),
@@ -315,38 +298,20 @@ export function buildCampus(world: RAPIER.World) {
   garden(site);
   library(site.at(216, 267, Math.PI / 2 - .04));
   buildings(site);
-  eastCourt(court);
-  eastGallery(site.at(651, 472, Math.PI / 2));
+  buildSport(site, court);
   site.floor(642.95, 535, 16.1, 12, .11);
 
-  // The silver oval arena and polygonal waterline need curved boundaries.
-  const hull = (points: readonly (readonly number[])[], top: number) => {
-    const vertices = points.flatMap(([x, z]) => [x, -.3, z, x, top, z]);
-    world.createCollider(
-      RAPIER.ColliderDesc.convexHull(Float32Array.from(vertices))!
-        .setCollisionGroups(obstacle),
-    );
-  };
-  hull(
-    Array.from(
-      { length: 32 },
-      (
-        _,
-        i,
-      ) => [
-        117 + 33 * Math.cos(i * Math.PI / 16),
-        477 + 41 * Math.sin(i * Math.PI / 16),
-      ],
-    ),
-    18,
-  );
   // Fill each west/east shore strip independently to preserve the coves.
   for (let i = 0; i < shore.length / 2; i++) {
-    hull([
+    const strip = [
       shore[i],
       shore[i + 1],
       shore[shore.length - 1 - i],
       shore[(shore.length - i) % shore.length],
-    ], 1.7);
+    ];
+    site.hull(
+      strip.flatMap(([x, z]): Vec3[] => [[x, -.3, z], [x, 1.7, z]]),
+      "wall",
+    );
   }
 }

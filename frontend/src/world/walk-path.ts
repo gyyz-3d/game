@@ -1,3 +1,4 @@
+import { sportLanes } from "./collision-sport";
 import { trail } from "./collision-terrain";
 import { type CampusPhysics, probeInterval } from "./physics";
 import type { Pose } from "./types";
@@ -84,8 +85,11 @@ const lanes: Point[][] = [
   [[398, 578], [398, 487], [398, 441], [384, 439]],
   [[185, 423], [120, 423], [55, 423], [55, 525], [115, 530], [180, 542]],
   [[55, 423], [55, 357], [55, 193], [34, 189], [34, 171], [34, 44]],
-  [[117, 350], [168, 340], [185, 275]],
-  [[55, 357], [117, 350], [116, 273], [116, 191], [183, 194]],
+  [[117, 350], [176, 340], [185, 275]],
+  [[55, 357], [55, 362], [117, 350], [108, 331], [116, 273], [108, 238], [
+    106,
+    191,
+  ], [183, 194]],
   [[117, 350], [185, 355]],
   [[34, 171], [67, 171], [120, 171], [148, 171], [183, 194]],
   [[120, 171], [120, 105], [120, 41], [145, 25], [210, 25], [309, 25], [
@@ -101,10 +105,21 @@ const lanes: Point[][] = [
     68,
   ]],
   [[319, 119], [352, 118], [375, 123], [382, 160]],
-  [[500, 575], [500, 442], [555, 414], [580, 425], [595.4, 426], [594.8, 436], [
-    604,
-    502,
-  ]],
+  [
+    [500, 575],
+    [500, 442],
+    [508, 426],
+    [523, 426],
+    [555, 414],
+    [580, 425],
+    [595.4, 426],
+    [594.8, 436],
+    [603.2, 436.5],
+    [
+      604,
+      502,
+    ],
+  ],
   [[595.4, 426], [632, 427], [636, 472], [639, 472], [646.2, 472], [
     648,
     472,
@@ -114,7 +129,16 @@ const lanes: Point[][] = [
     650,
     276,
   ]],
-  [[500, 442], [551, 488], [551, 550], [500, 575]],
+  [[523, 426], [527, 438], [523, 484], [551, 488]],
+  [
+    [523, 426],
+    [548, 437],
+    [551, 488],
+    [558, 517],
+    [551, 550],
+    [512.5, 547.65],
+    [500, 575],
+  ],
   [[580, 425], [551, 488]],
   [[180, 542], [183, 506], [191.4, 496], [225.3, 498.5], [226, 506]],
   [[213.55, 467.81], [193.55, 467], [191.4, 496]],
@@ -130,9 +154,12 @@ const lanes: Point[][] = [
   ],
   [[398, 487], [398, 515], [387.2, 510], [353.3, 507.5]],
   [[398, 515], [398, 529], [410, 529], [417.5, 512.9], [451.3, 515.5]],
-  [[485.2, 518.1], [500, 528], [500, 442]],
+  [[485.2, 518.1], [500, 528], [500, 486], [500, 442]],
+  [[487.6, 486], [500, 486]],
   [[183, 194], ...trail.slice(0, -1), [617, 276]],
+  ...sportLanes(),
 ];
+
 function range(a: Pick<Pose, "x" | "z">, b: Pick<Pose, "x" | "z">) {
   return Math.hypot(b.x - a.x, b.z - a.z);
 }
@@ -184,6 +211,10 @@ function byRoad(physics: CampusPhysics, start: Pose, target: Pose) {
   const cost = new Map([[first, range(start, first)]]);
   const previous = new Map<Junction, Junction>();
   const frontier = new Set([first]);
+  // Near the portal the two levels overlap on the map, but changing
+  // floors takes a full return around the curved external staircase.
+  const gallery = Math.abs((first.level ?? 0) - (end.level ?? 0)) > 4.5;
+  const budget = Math.max(3.7 * range(start, target) + 55, gallery ? 165 : 0);
   while (frontier.size) {
     let current = first, best = Infinity;
     for (const j of frontier) {
@@ -193,7 +224,7 @@ function byRoad(physics: CampusPhysics, start: Pose, target: Pose) {
         best = score;
       }
     }
-    if (best > 3.7 * range(start, target) + 55) return;
+    if (best > budget) return;
     if (current === end) {
       const path = [target];
       for (let j: Junction | undefined = current; j; j = previous.get(j)) {
