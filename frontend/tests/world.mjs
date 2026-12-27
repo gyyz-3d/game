@@ -80,6 +80,14 @@ async function campus() {
     roam().env.season === "winter" && !roam().reflection.active
   );
   assert.equal((await state(page)).env.sky, "clear");
+  // The weather checks above exercise high effects. On software WebGL,
+  // keep the vehicle animation running at its normal simulation step.
+  await key("t");
+  await option(page, "Snow", "Clear").click();
+  await button(page, "graphics").click();
+  await option(page, "Visual effects", "Low").click();
+  await button(page, "close").click();
+  await page.setViewportSize({ width: 640, height: 480 });
   await key("x");
   await page.waitForFunction(() => roam().player.mode === "fly");
   await page.keyboard.down("Space");
@@ -95,8 +103,10 @@ async function campus() {
   );
   await key("z");
   await button(page, "drive1").click();
-  await page.waitForFunction(() =>
-    roam().player.mode === "car" && !roam().transitioning
+  await page.waitForFunction(
+    () => roam().player.mode === "car" && !roam().transitioning,
+    undefined,
+    { timeout: 120000 },
   );
   await key("c");
   assert.ok((await state(page)).open);
@@ -104,8 +114,10 @@ async function campus() {
   await page.waitForFunction(() => roam().vehicle === "cabin");
   assert.ok((await state(page)).open);
   await key("f");
-  await page.waitForFunction(() =>
-    roam().player.mode === "walk" && !roam().transitioning
+  await page.waitForFunction(
+    () => roam().player.mode === "walk" && !roam().transitioning,
+    undefined,
+    { timeout: 120000 },
   );
   await key("i");
   await page.locator('[data-room="7"]').click();
