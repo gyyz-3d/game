@@ -50,10 +50,15 @@
         "学生宿舍",
         "studentresidences",
         "xueshengsushe",
+        "学生公寓",
+        "xueshenggongyu",
         "宿舍区",
         "dorms",
         "dormitories",
-        "xsss"
+        "studentresidence",
+        "xsss",
+        "xsgy",
+        "sr"
       ]
     },
     {
@@ -100,6 +105,33 @@
         "historywallmofangate",
         "xiaoshiqiangyumofanmen",
         "xsqymfm"
+      ]
+    },
+    {
+      "id": "lakeside-sculpture",
+      "zh": "湖畔雕塑",
+      "en": "Lakeside sculpture",
+      "description": {
+        "zh": "丫丫湖西岸的步道在这里拓宽。沿花坛往上看，恐龙雕塑的长颈从树梢间探出。",
+        "en": "The path widens on the west bank of Yaya Lake. Look above the flower beds for the long neck of the dinosaur sculpture."
+      },
+      "area": "life",
+      "zone": "north",
+      "anchor": [
+        303.8,
+        4.3,
+        55.8
+      ],
+      "aliases": [
+        "湖畔雕塑",
+        "lakesidesculpture",
+        "hupandiaosu",
+        "恐龙雕塑",
+        "konglongdiaosu",
+        "dinosaursculpture",
+        "hpds",
+        "klds",
+        "ds"
       ]
     },
     {
@@ -211,12 +243,15 @@
         "campussupermarket",
         "xiaoyuanchaoshi",
         "贵阳一中校园超市",
+        "学生超市",
+        "xueshengchaoshi",
         "三号门超市",
         "3号门超市",
         "校史墙对面",
         "gate3shop",
         "campusstore",
         "xycs",
+        "xscs",
         "cs"
       ]
     },
@@ -780,7 +815,13 @@
         "体育馆",
         "gymnasium",
         "tiyuguan",
-        "tyg"
+        "原体育馆",
+        "yuantiyuguan",
+        "银色体育馆",
+        "originalgymnasium",
+        "tyg",
+        "ytyg",
+        "og"
       ]
     },
     {
@@ -938,10 +979,15 @@
         "grade12dezhongbuilding",
         "高三德忠楼",
         "g12dezhong",
+        "dezhonglou",
         "gaosanzutuandezhonglou",
         "gaosandezhonglou",
         "高三",
         "德忠楼",
+        "西教学楼",
+        "德忠楼教室",
+        "dezhongclassroom",
+        "dzl",
         "gsztdzl",
         "gsdzl"
       ]
@@ -966,12 +1012,21 @@
         "grade11qiyibuilding",
         "高二其毅楼",
         "g11qiyi",
+        "qiyilou",
         "gaoerzutuanqiyilou",
         "gaoerqiyilou",
         "高二",
         "其毅楼",
+        "中教学楼",
+        "教学楼内庭",
+        "教学楼内院",
+        "jiaoxuelouneiting",
+        "teachingcourtyard",
+        "qyl",
         "geztqyl",
-        "geqyl"
+        "geqyl",
+        "jxlnt",
+        "tc"
       ]
     },
     {
@@ -996,8 +1051,11 @@
         "天桥",
         "tianqiao",
         "skybridge",
+        "空中连廊",
+        "kongzhonglianlang",
         "blll",
-        "tq"
+        "tq",
+        "kzll"
       ]
     },
     {
@@ -1020,10 +1078,13 @@
         "grade10senxunbuilding",
         "高一森璕楼",
         "g10senxun",
+        "senxunlou",
         "gaoyizutuansenxunlou",
         "gaoyisenxunlou",
         "高一",
         "森璕楼",
+        "东教学楼",
+        "sxl",
         "gyztsxl",
         "gysxl"
       ]
@@ -1078,11 +1139,18 @@
         "kejiguan",
         "科艺馆",
         "keyiguan",
+        "科技楼",
+        "kejilou",
+        "科创教室",
+        "美术教室",
         "scienceandartscenter",
+        "sciencebuilding",
         "kjysg",
         "kjg",
         "kyg",
-        "saac"
+        "kjl",
+        "saac",
+        "sb"
       ]
     },
     {
@@ -1120,7 +1188,7 @@
       "area": "study",
       "zone": "garden",
       "anchor": [
-        311,
+        303,
         11,
         409
       ],
@@ -1154,7 +1222,17 @@
         "图书馆",
         "library",
         "tushuguan",
-        "tsg"
+        "校史馆",
+        "xiaoshiguan",
+        "阅览室",
+        "yuelanshi",
+        "schoolhistorymuseum",
+        "readingroom",
+        "tsg",
+        "xsg",
+        "yls",
+        "shm",
+        "rr"
       ]
     },
     {
@@ -1179,6 +1257,7 @@
         "正门",
         "zhengmen",
         "maingate",
+        "校名石",
         "1号门",
         "一号门",
         "yihaomen",
@@ -1250,17 +1329,373 @@
       ]
     },
     {
+      "id": "west-bike-shed",
+      "zh": "西侧自行车棚",
+      "en": "West bicycle shelter",
+      "description": {
+        "zh": "从南明门沿横路向西走，在车棚前回望成排的自行车。棚位和车辆布置参考原版漫游，实际位置待核实。",
+        "en": "Follow the road west from Nanming Gate to the rows of bicycles. The shelter and bikes follow the original virtual tour. Their exact positions are unconfirmed."
+      },
+      "area": "study",
+      "zone": "plaza",
+      "anchor": [
+        253,
+        3,
+        550
+      ],
+      "aliases": [
+        "西侧自行车棚",
+        "westbicycleshelter",
+        "xicezixingchepeng",
+        "西车棚",
+        "西侧车棚",
+        "westbikeshed",
+        "xczxcp",
+        "wbs"
+      ]
+    },
+    {
+      "id": "east-bike-shed",
+      "zh": "东侧自行车棚",
+      "en": "East bicycle shelter",
+      "description": {
+        "zh": "从南明门沿横路向东走，在车棚前回望成排的自行车。棚位和车辆布置参考原版漫游，实际位置待核实。",
+        "en": "Follow the road east from Nanming Gate to the rows of bicycles. The shelter and bikes follow the original virtual tour. Their exact positions are unconfirmed."
+      },
+      "area": "study",
+      "zone": "plaza",
+      "anchor": [
+        323,
+        3,
+        555
+      ],
+      "aliases": [
+        "东侧自行车棚",
+        "eastbicycleshelter",
+        "dongcezixingchepeng",
+        "东车棚",
+        "东侧车棚",
+        "eastbikeshed",
+        "dczxcp",
+        "ebs"
+      ]
+    },
+    {
+      "id": "yiqun-model",
+      "zh": "逸群楼沙盘",
+      "en": "Yiqun campus model",
+      "description": {
+        "zh": "逸群楼中央通道的浮雕之间摆着校园沙盘。站在沙盘旁朝山侧看，前方是红白相间的用心雕塑和正本书院，左边是苾园月门。",
+        "en": "Stand beside the campus model between the reliefs in Yiqun’s central passage. Looking toward the hill, the red and white heart and Zhengben Academy are ahead. The moon gate is to the left."
+      },
+      "area": "study",
+      "zone": "plaza",
+      "anchor": [
+        291,
+        2.6,
+        458
+      ],
+      "aliases": [
+        "逸群楼沙盘",
+        "yiquncampusmodel",
+        "yiqunloushapan",
+        "校园沙盘",
+        "shapan",
+        "行政楼架空层",
+        "浮雕墙",
+        "scalemodel",
+        "yqlsp",
+        "sp",
+        "sm"
+      ]
+    },
+    {
+      "id": "dezhong-arcade",
+      "zh": "德忠楼 · 北楼架空层",
+      "en": "Dezhong north arcade",
+      "description": {
+        "zh": "从羽毛球场望向北楼，栏杆和绿植沿着各层走廊展开。此处展示外观，首层用途沿用原版漫游的标注。",
+        "en": "Look from the badminton courts toward the galleries and trailing plants of the north wing. This exterior view uses the original tour’s room labels."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        214.10741646715678,
+        6.6,
+        460.42857271828467
+      ],
+      "aliases": [
+        "德忠楼北楼架空层",
+        "dezhongnortharcade",
+        "北楼",
+        "northwing",
+        "dezhongloubeiloujiakongceng",
+        "beiloujiakongceng",
+        "northwingarcade",
+        "dzlbljkc",
+        "bljkc",
+        "nwa"
+      ]
+    },
+    {
+      "id": "dezhong-study",
+      "zh": "德忠楼 · 中楼自习室",
+      "en": "Dezhong middle study room",
+      "description": {
+        "zh": "从南院望向中楼，成排的教室窗户正对着庭院。此处展示外观，首层用途沿用原版漫游的标注。",
+        "en": "Rows of classroom windows overlook the south courtyard from the middle wing. This exterior view uses the original tour’s room labels."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        222.79432169627876,
+        6.6,
+        495.62843319443226
+      ],
+      "aliases": [
+        "德忠楼中楼自习室",
+        "dezhongmiddlestudyroom",
+        "中楼",
+        "middlewing",
+        "dezhonglouzhonglouzixishi",
+        "zhonglouzixishi",
+        "studyhall",
+        "dzlzlzxs",
+        "zlzxs",
+        "sh"
+      ]
+    },
+    {
+      "id": "dezhong-lab",
+      "zh": "德忠楼 · 南楼实验室",
+      "en": "Dezhong south laboratory",
+      "description": {
+        "zh": "隔着南院看南楼一层，长廊沿楼身向两侧楼梯延伸。此处展示外观，首层用途沿用原版漫游的标注。",
+        "en": "From the south courtyard, follow the ground-floor gallery toward the stairs on either side. This exterior view uses the original tour’s room labels."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        221.23953027036936,
+        6.6,
+        516.3201011702605
+      ],
+      "aliases": [
+        "德忠楼南楼实验室",
+        "dezhongsouthlaboratory",
+        "南楼",
+        "southwing",
+        "dezhonglounanloushiyanshi",
+        "southwinglab",
+        "dzlnlsys",
+        "swl"
+      ]
+    },
+    {
+      "id": "qiyi-arcade",
+      "zh": "其毅楼 · 北楼架空层",
+      "en": "Qiyi north arcade",
+      "description": {
+        "zh": "从羽毛球场望向北楼，栏杆和绿植沿着各层走廊展开。此处展示外观，首层用途沿用原版漫游的标注。",
+        "en": "Look from the badminton courts toward the galleries and trailing plants of the north wing. This exterior view uses the original tour’s room labels."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        342.1074164671568,
+        6.6,
+        469.42857271828467
+      ],
+      "aliases": [
+        "其毅楼北楼架空层",
+        "qiyinortharcade",
+        "北楼",
+        "northwing",
+        "qiyiloubeiloujiakongceng",
+        "beiloujiakongceng",
+        "northwingarcade",
+        "qylbljkc",
+        "bljkc",
+        "nwa"
+      ]
+    },
+    {
+      "id": "qiyi-study",
+      "zh": "其毅楼 · 中楼自习室",
+      "en": "Qiyi middle study room",
+      "description": {
+        "zh": "从南院望向中楼，成排的教室窗户正对着庭院。此处展示外观，首层用途沿用原版漫游的标注。",
+        "en": "Rows of classroom windows overlook the south courtyard from the middle wing. This exterior view uses the original tour’s room labels."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        350.79432169627876,
+        6.6,
+        504.62843319443226
+      ],
+      "aliases": [
+        "其毅楼中楼自习室",
+        "qiyimiddlestudyroom",
+        "中楼",
+        "middlewing",
+        "qiyilouzhonglouzixishi",
+        "zhonglouzixishi",
+        "studyhall",
+        "qylzlzxs",
+        "zlzxs",
+        "sh"
+      ]
+    },
+    {
+      "id": "qiyi-lab",
+      "zh": "其毅楼 · 南楼实验室",
+      "en": "Qiyi south laboratory",
+      "description": {
+        "zh": "隔着南院看南楼一层，长廊沿楼身向两侧楼梯延伸。此处展示外观，首层用途沿用原版漫游的标注。",
+        "en": "From the south courtyard, follow the ground-floor gallery toward the stairs on either side. This exterior view uses the original tour’s room labels."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        349.23953027036936,
+        6.6,
+        525.3201011702605
+      ],
+      "aliases": [
+        "其毅楼南楼实验室",
+        "qiyisouthlaboratory",
+        "南楼",
+        "southwing",
+        "qiyilounanloushiyanshi",
+        "southwinglab",
+        "南楼实验室",
+        "nanloushiyanshi",
+        "southwinglaboratory",
+        "qylnlsys",
+        "swl",
+        "nlsys"
+      ]
+    },
+    {
+      "id": "senxun-arcade",
+      "zh": "森璕楼 · 北楼架空层",
+      "en": "Senxun north arcade",
+      "description": {
+        "zh": "从羽毛球场望向北楼，栏杆和绿植沿着各层走廊展开。此处展示外观，首层用途沿用原版漫游的标注。",
+        "en": "Look from the badminton courts toward the galleries and trailing plants of the north wing. This exterior view uses the original tour’s room labels."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        468.02870337429863,
+        6.6,
+        479.52660452192146
+      ],
+      "aliases": [
+        "森璕楼北楼架空层",
+        "senxunnortharcade",
+        "北楼",
+        "northwing",
+        "senxunloubeiloujiakongceng",
+        "beiloujiakongceng",
+        "northwingarcade",
+        "sxlbljkc",
+        "bljkc",
+        "nwa"
+      ]
+    },
+    {
+      "id": "senxun-study",
+      "zh": "森璕楼 · 中楼自习室",
+      "en": "Senxun middle study room",
+      "description": {
+        "zh": "从南院望向中楼，成排的教室窗户正对着庭院。此处展示外观，首层用途沿用原版漫游的标注。",
+        "en": "Rows of classroom windows overlook the south courtyard from the middle wing. This exterior view uses the original tour’s room labels."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        448.79432169627876,
+        6.6,
+        512.6284331944322
+      ],
+      "aliases": [
+        "森璕楼中楼自习室",
+        "senxunmiddlestudyroom",
+        "中楼",
+        "middlewing",
+        "senxunlouzhonglouzixishi",
+        "zhonglouzixishi",
+        "studyhall",
+        "sxlzlzxs",
+        "zlzxs",
+        "sh"
+      ]
+    },
+    {
+      "id": "senxun-lab",
+      "zh": "森璕楼 · 南楼实验室",
+      "en": "Senxun south laboratory",
+      "description": {
+        "zh": "隔着南院看南楼一层，长廊沿楼身向两侧楼梯延伸。此处展示外观，首层用途沿用原版漫游的标注。",
+        "en": "From the south courtyard, follow the ground-floor gallery toward the stairs on either side. This exterior view uses the original tour’s room labels."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        447.23953027036936,
+        6.6,
+        533.3201011702605
+      ],
+      "aliases": [
+        "森璕楼南楼实验室",
+        "senxunsouthlaboratory",
+        "南楼",
+        "southwing",
+        "senxunlounanloushiyanshi",
+        "southwinglab",
+        "sxlnlsys",
+        "swl"
+      ]
+    },
+    {
+      "id": "badminton",
+      "zh": "羽毛球场",
+      "en": "Badminton courts",
+      "description": {
+        "zh": "其毅楼北院里，蓝色球场夹在两排教学楼之间。球网和场地分布为示意。",
+        "en": "Blue courts lie between the two classroom wings in Qiyi’s north courtyard. The arrangement of the courts and nets is illustrative."
+      },
+      "area": "study",
+      "zone": "courts",
+      "anchor": [
+        355.311269877273,
+        1.2,
+        480.5491956830364
+      ],
+      "aliases": [
+        "羽毛球场",
+        "badmintoncourts",
+        "yumaoqiuchang",
+        "其毅楼北院",
+        "教学楼北中庭",
+        "badminton",
+        "ymqc"
+      ]
+    },
+    {
       "id": "bi-garden",
       "zh": "苾园桃李",
       "en": "Blossoms at Bi Garden",
       "description": {
-        "zh": "从逸群楼中央通道出来，隔着校道便是苾园月门。回纹圈住石台上的盆景，右手边的红栏栈道通往方亭和正本书院。",
-        "en": "Across the road from the central passage of Yiqun Building, the moon gate frames a bonsai on a stone plinth. Follow the red railings to the right for the pavilion and Zhengben Academy."
+        "zh": "从逸群楼沙盘朝正本书院望去，苾园月门在左侧。过校道左行，透过回纹门圈能看见石台上的盆景。门外红栏栈道通往方亭和书院。",
+        "en": "Look toward Zhengben Academy from the model in Yiqun Building. Cross the road and turn left for the moon gate, which frames a bonsai on a stone plinth. The boardwalk outside leads to the pavilion and academy."
       },
       "area": "study",
       "zone": "bi-garden",
       "anchor": [
-        291,
+        276,
         6.5,
         431.33
       ],
@@ -1271,6 +1706,10 @@
         "biyuantaoli",
         "biyuanyuemen",
         "苾园月门",
+        "芯园",
+        "芯园桃李",
+        "芯园月门",
+        "xinyuantaoli",
         "月洞门",
         "bigardenmoongate",
         "moongate",
@@ -1280,6 +1719,7 @@
         "by",
         "bytl",
         "byym",
+        "xytl",
         "mg",
         "csbj"
       ]
@@ -1295,7 +1735,7 @@
       "area": "study",
       "zone": "garden",
       "anchor": [
-        294.38,
+        286.38,
         4.7,
         421.45
       ],
@@ -1320,7 +1760,7 @@
       "area": "study",
       "zone": "garden",
       "anchor": [
-        310.55,
+        295.55,
         8.4,
         425.59
       ],
@@ -1347,7 +1787,7 @@
       "area": "study",
       "zone": "garden",
       "anchor": [
-        297.5,
+        289.5,
         13,
         415.1
       ],
@@ -1356,6 +1796,34 @@
         "gardenpavilion",
         "fangting",
         "ft"
+      ]
+    },
+    {
+      "id": "yongxin",
+      "zh": "用心雕塑",
+      "en": "Yongxin heart sculpture",
+      "description": {
+        "zh": "面向正本书院，李端棻雕像左侧是红白相间的心形雕塑。透过心形轮廓可以望见池边的叠石。",
+        "en": "Facing Zhengben Academy, look left of the Li Duanfen statue for the red and white heart. Its outline frames the rocks beside the pond."
+      },
+      "area": "study",
+      "zone": "garden",
+      "anchor": [
+        292.25,
+        1.2,
+        425.55
+      ],
+      "aliases": [
+        "用心雕塑",
+        "yongxinheartsculpture",
+        "yongxindiaosu",
+        "心形雕塑",
+        "爱心雕塑",
+        "xinxingdiaosu",
+        "heartsculpture",
+        "yxds",
+        "xxds",
+        "hs"
       ]
     },
     {
@@ -1516,6 +1984,33 @@
       ]
     },
     {
+      "id": "east-extension",
+      "zh": "东区扩建",
+      "en": "East extension",
+      "description": {
+        "zh": "从篮球场一侧向东看，台阶通往北楼外廊。楼体、外廊和阅览室方位参考原版漫游，均为推估。",
+        "en": "Look east from the basketball courts toward the steps and open gallery of the north block. The building, gallery and reading-room location are inferred from the original virtual tour."
+      },
+      "area": "east",
+      "zone": "east-sport",
+      "anchor": [
+        650,
+        8,
+        472
+      ],
+      "aliases": [
+        "东区扩建",
+        "eastextension",
+        "dongqukuojian",
+        "东区新楼",
+        "球场外廊",
+        "东区阅览室",
+        "eastreadingroom",
+        "dqkj",
+        "err"
+      ]
+    },
+    {
       "id": "east-football",
       "zh": "东足球场",
       "en": "East football pitch",
@@ -1586,10 +2081,14 @@
         "国际部内院",
         "internationalcourtyard",
         "guojibuneiyuan",
-        "国际部",
-        "internationaldepartment",
+        "南中庭",
+        "nanzhongting",
+        "国际部南中庭",
+        "两排金字",
+        "southcourtyard",
         "gjbny",
-        "id"
+        "nzt",
+        "sc"
       ]
     },
     {
@@ -1694,9 +2193,14 @@
       "aliases": [
         "国际部入口连廊",
         "internationalentrancewalkway",
+        "guojibu",
+        "国际部",
+        "internationaldepartment",
         "guojibumenlang",
         "国际部门廊",
         "guojiburukoulianlang",
+        "gjb",
+        "id",
         "gjbml",
         "gjbrkll"
       ]
