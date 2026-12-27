@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const browser = await chromium.launch({ channel: "chromium" });
+const browser = await chromium.launch({
+  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+});
 try {
   for (const mobile of [false, true]) {
     const page = await browser.newPage({
@@ -15,8 +17,11 @@ try {
       colorScheme: mobile ? "dark" : "light",
       offline: true,
     });
-    page.setDefaultTimeout(6000);
+    page.setDefaultTimeout(30000);
     const errors = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") console.error(message.text());
+    });
     page.on("pageerror", (e) => {
       console.error(e);
       errors.push(e.message);
@@ -39,7 +44,7 @@ try {
     await page.goto(pathToFileURL(resolve("../dist/index.html")).href, {
       timeout: 30000,
     });
-    await page.waitForSelector("html[data-ready=yes]", { timeout: 20000 });
+    await page.waitForSelector("html[data-ready=yes]");
     await shot("hud");
     if (mobile) {
       const fast = page.locator('[data-hold="ShiftLeft"]');
