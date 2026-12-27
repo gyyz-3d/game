@@ -11,6 +11,7 @@ import {
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import type { Launch } from "./boot";
+import { ScaleModel } from "./scale-model";
 import type { Scenery } from "./scenery";
 import type { Landmark, Pose } from "./types";
 
@@ -77,6 +78,7 @@ export class Stream {
   private focus?: string;
   private recheck = 0;
   private tier = 1;
+  private modelTable?: ScaleModel;
   private lawn?: Uint8Array;
   private shade?: AbortController;
 
@@ -170,7 +172,7 @@ export class Stream {
       // A separately finished part replaces its lightweight counterpart
       // only once the new mesh is usable. The rest of the facade stays put.
       for (const piece of root.children) {
-        if (!piece.name.startsWith("brass_")) continue;
+        if (!/^(brass|fittings)_/.test(piece.name)) continue;
         const base = low?.getObjectByName(piece.name);
         if (!base) continue;
         base.visible = false;
@@ -230,6 +232,11 @@ export class Stream {
   ) {
     if (!this.outdoor.visible || (this.recheck -= dt) > 0) return;
     this.recheck = .25;
+    const plaza = this.loaded.get("plaza");
+    if (quality > 0 && plaza && !this.modelTable) {
+      this.modelTable = new ScaleModel(this.loaded.get("base")!, this.outdoor);
+    }
+    this.modelTable?.update(pose, plaza, quality);
     if (!this.shade && (this.retries.get("shade") ?? 0) < performance.now()) {
       void this.ground();
     }
@@ -280,6 +287,7 @@ export class Stream {
     this.shade?.abort();
     this.lawn = undefined;
     this.trim([]);
+    this.modelTable?.dispose();
     release(this.outdoor);
     this.loaded.clear();
   }
