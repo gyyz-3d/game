@@ -2,16 +2,20 @@
 
 ## 游戏界面
 
-先按 README 安装环境。运行 `pixi run check` 检查 TypeScript、Deno lint、ESLint 和格式，再运行 `pixi run verify` 构建并校验两个页面。使用 `pixi run browser` 安装 Chromium，运行 `pixi run test-ui` 在断网的桌面和模拟触屏环境检查菜单、画质、时间、天气、场景缩略图和按键。可设置 `UI_SHOTS` 为截图输出目录。
+先按 README 安装环境。运行 `pixi run check` 执行导览单测、TypeScript、Deno lint、ESLint 和格式检查，再运行 `pixi run verify` 构建并校验两个页面。使用 `pixi run browser` 安装 Chromium，运行 `pixi run test-ui` 在断网的桌面和模拟触屏环境检查菜单、画质、时间、天气、场景缩略图和按键。可设置 `UI_SHOTS` 为截图输出目录。
 
 - `frontend/app/page.tsx` 定义画布、加载页、常驻控件和地图。Next.js 静态导出后，`scripts/build_game.py` 提取唯一的 game-shell 和有序样式表。保留画布和引擎使用的元素 ID。修改 Next.js 版本后检查导出结构。
-- `frontend/src/panels.tsx` 通过 React 管理暂停面板，接收 `GamePanels.show` 的数据，使用 data-do 交给引擎处理动作。时间滑块和分段选择直接调用传入的回调。关闭面板时清空 React 子树，地图和游戏画布不重建。
+- `frontend/src/panels.tsx` 通过 React 管理暂停面板，使用 `Panel` 的判别联合约束调用与渲染。时间、天气、画质和场景卡使用类型化回调。菜单指令通过 data-do 传给输入模块。关闭面板时清空 React 子树，地图和游戏画布不重建。
 - `frontend/app/base.css` 加载 Astryx 与 StyleX 样式。校色主题源与生成的 CSS 和主页同路径维护，跟随系统或同源的 campus-theme 偏好。更新时一并同步两份主题文件。离线使用系统字体。触摸区域、画布尺寸和安全边距由 `src/game/style.css` 控制。
-- `frontend/bundle.mjs` 单独打包交互组件。最终只分发 `dist/` 下的成品。不要分发中间目录 `frontend/out/`，无需 Next.js 运行服务。更换构建环境后要重新核对游戏清单与主页固定摘要。
+- `frontend/bundle.mjs` 从 `src/runtime/main.ts` 打包运行时和交互组件。最终只分发 `dist/` 下的成品。不要分发中间目录 `frontend/out/`，无需 Next.js 运行服务。更换构建环境后要重新核对游戏清单与主页固定摘要。
 
 ## 引擎和展示页
 
-游戏的 JS 文件共享作用域。执行顺序见 scripts/build_game.py 的 SCRIPTS。engine 负责 WASM 接口，resources 加载资源，renderer 渲染场景，audio 管理声音，map 和 ui 绘制地图与界面，tour 处理观山湖导览定位与返回，main 启动主循环。
+游戏运行时在 `frontend/src/runtime/`。修改动作编号或玩家帧字段请查 `model.ts`。WASM 实例、资源解码和图形声音接口在 `engine.ts`。地图、输入、面板与导航分别由 map、input、ui、tour 管理。主循环直接刷新 HUD 和画布。原生图形、资源及音频代码按 `scripts/build_game.py` 的顺序封入 `graphics.tpl` 的闭包。浏览器验收通过 `window.roam()` 读取快照。
+
+从菜单进入设置，Tab 与 Shift+Tab 应在面板内循环。Esc 逐层返回，焦点回到原按钮。继续漫游后画布接收输入。用 `pixi run test-ui` 检查离线桌面和模拟触屏，在线导览卡使用主页联调任务验证。
+
+Astryx Doctor 的 `themes` 与 `theme-unmigrated-copies` 来自 CLI 缺少托管主题描述文件。这里保留与主页共享的 Stone 派生源和生成样式，由 base.css 引入，离线页面在根元素指定 site 主题。主页联调逐字比较两份文件并检查浏览器计算出的明暗模式。请在主页生成后同步两份文件，避免单仓升级改变配色。
 
 展示页来自压缩后的脚本。vendor.js 与 main.js 共享同一个闭包，构建时按顺序拼接。两段不能作为独立模块加载。原工程的变量名和模块边界无法完整恢复。
 
@@ -21,9 +25,9 @@
 
 网站负责稳定 ID 和双语名称。将网站 `frontend/scripts/export-tour.mjs` 的输出保存到 `src/game/tour-v1.json`。游戏的 `tourMarkers` 维护对应的地图编号和游戏内名称。校验脚本加载真实 WASM 和导航数据，逐站验证名称、传送、视角与回程地址。部署时先发布游戏，再将 `dist/game-support.json` 同步给网站。两个项目独立构建，不请求对方的仓库或资源。
 
-- 在网页打开 `/game/?lang=zh#landmark=entrance` 可从中心广场以第一人称出发。另支持南明门 `nanming`、图书馆 `library`、丫丫湖 `lake`。语言参数仅决定互通界面和返回地址。直接打开游戏沿用原出生点和视角，无效地标会提示从地图选择。
+- 在网页打开 `/game/?lang=zh#landmark=entrance` 可从中心广场以第一人称出发。另支持南明门 `nanming`、图书馆 `library`、丫丫湖 `lake`。语言参数仅决定互通界面和返回地址。首页通用入口与直接打开游戏均从一号门外以第三人称出发，不记录出发地，无效地标会提示从地图选择。
 - 点击左上角地点牌，或从暂停菜单、地图标题栏打开校园导览。地图上的单击传送和触屏首次选中、再次传送保持不变。地图传送后可查看当前位置，回到出发地始终使用首次进入的地标。没有出发记录时仍能返回全景。关闭导览卡可接着玩。
-- 位置使用游戏地图平面单位。距明确选择的站点小于 3 时优先保留该站。否则只在 24 内有唯一试点，且比其他地图点至少近 2 时直接推荐。室内、校外或难以区分的地点显示候选列表。南明门站位在一号门外，丫丫湖对应网站的丫丫湖光。
+- 位置使用游戏地图平面单位。距明确选择的站点小于 3 时优先保留该站。否则只在 24 内有唯一试点，且比其他地图点至少近 2 时直接推荐。室内、校外或难以区分的地点显示候选列表。南明门定点与默认出生点相距约 3.5 个地图单位，丫丫湖对应网站的丫丫湖光。
 - 网页与导览部署在同一域名的固定路径下。游戏不接受外部返回地址。以 `file:` 打开独立 HTML 时隐藏在线导览入口，不依赖在线资源。
 
 ### 互通验收
