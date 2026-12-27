@@ -3,8 +3,8 @@
   "models": [
     {
       "path": "/campus-preview/guiyang-yizhong.glb",
-      "bytes": 702020,
-      "sha256": "bfd5c96e13417fe28ba6706ffc31755758c114ff3e6c68a86ae01c7e278c31a3"
+      "bytes": 701648,
+      "sha256": "fb5bae11f370bb976b522de475cdd47953ff940e99dc3fe0457dc7b75cd82372"
     },
     {
       "path": "/campus-preview/guiyang-north.glb",
@@ -48,8 +48,8 @@
     },
     {
       "path": "/campus-preview/guiyang-hill.glb",
-      "bytes": 298060,
-      "sha256": "b3ea7d3cc1e3152537c3c6bd444f3128c0a1fac2ae8cd82e27bfe7d192361687"
+      "bytes": 296408,
+      "sha256": "3f0fba4a950ec8f3c8c164b588a1dc2d62bd44a31b97a3406fbfbb08550453bd"
     },
     {
       "path": "/campus-preview/guiyang-garden.glb",
