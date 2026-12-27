@@ -1,39 +1,39 @@
 # 本地开发
 
-## 游戏界面
+## 运行检查
 
-先按 README 安装环境。运行 `pixi run check` 执行导览单测、TypeScript、Deno lint、ESLint 和格式检查，再运行 `pixi run verify` 构建并校验两个页面。使用 `pixi run browser` 安装 Chromium，运行 `pixi run test-ui` 在断网的桌面和模拟触屏环境检查菜单、画质、时间、天气、场景缩略图和按键。可设置 `UI_SHOTS` 为截图输出目录。
+按 README 安装项目环境。运行 `pixi run check` 执行单元测试、TypeScript、Deno lint、ESLint 和格式检查。`pixi run verify` 重新生成三个发行目录或文件、模型展示页和对照版，并校验模型、清单、脚本及旧版导航数据。工作流使用 `pixi run package` 另查高清压缩包。无需访问其他仓库。
 
-- `frontend/app/page.tsx` 定义画布、加载页、常驻控件和地图。Next.js 静态导出后，`scripts/build_game.py` 提取唯一的 game-shell 和有序样式表。保留画布和引擎使用的元素 ID。修改 Next.js 版本后检查导出结构。
-- `frontend/src/panels.tsx` 通过 React 管理暂停面板，使用 `Panel` 的判别联合约束调用与渲染。时间、天气、画质和场景卡使用类型化回调。菜单指令通过 data-do 传给输入模块。关闭面板时清空 React 子树，地图和游戏画布不重建。
-- `frontend/app/base.css` 加载 Astryx 与 StyleX 样式。校色主题源与生成的 CSS 和主页同路径维护，跟随系统或同源的 campus-theme 偏好。更新时一并同步两份主题文件。离线使用系统字体。触摸区域、画布尺寸和安全边距由 `src/game/style.css` 控制。
-- `frontend/bundle.mjs` 从 `src/runtime/main.ts` 打包运行时和交互组件。最终只分发 `dist/` 下的成品。不要分发中间目录 `frontend/out/`，无需 Next.js 运行服务。更换构建环境后要重新核对游戏清单与主页固定摘要。
+首次使用 Playwright 前运行 `pixi run browser`。在完成构建和校验后运行以下任务。
 
-## 引擎和展示页
+- `pixi run test-world` 在本地服务器和断网的浏览器里测试新版，包含桌面和模拟触屏。
+- `pixi run test-ui` 对照 4210 的离线菜单、输入、地图和画质。设置 `UI_SHOTS` 可导出截图。
+- `pixi run benchmark-world` 对比原版、按区加载版和高清离线版。按[性能复测](performance.md)选择画幅。测量时不要同时运行其他浏览器测试。
 
-游戏运行时在 `frontend/src/runtime/`。修改动作编号或玩家帧字段请查 `model.ts`。WASM 实例、资源解码和图形声音接口在 `engine.ts`。地图、输入、面板与导航分别由 map、input、ui、tour 管理。主循环直接刷新 HUD 和画布。原生图形、资源及音频代码按 `scripts/build_game.py` 的顺序封入 `graphics.tpl` 的闭包。浏览器验收通过 `window.roam()` 读取快照。
+## 运行时
 
-从菜单进入设置，Tab 与 Shift+Tab 应在面板内循环。Esc 逐层返回，焦点回到原按钮。继续漫游后画布接收输入。用 `pixi run test-ui` 检查离线桌面和模拟触屏，在线导览卡使用主页联调任务验证。
+`frontend/app/page.tsx` 定义画布、加载页和常驻控件。Next.js 导出后，`scripts/build_game.py` 提取 game-shell 与有序样式表。`frontend/bundle.mjs` 分开构建启动脚本和游戏模块。`scripts/build_world.py` 封装正式产物。不要分发 `frontend/out/` 或整个 `dist/`。
 
-Astryx Doctor 的 `themes` 与 `theme-unmigrated-copies` 来自 CLI 缺少托管主题描述文件。这里保留与主页共享的 Stone 派生源和生成样式，由 base.css 引入，离线页面在根元素指定 site 主题。主页联调逐字比较两份文件并检查浏览器计算出的明暗模式。请在主页生成后同步两份文件，避免单仓升级改变配色。
+新版源码在 `frontend/src/world/`。
 
-展示页来自压缩后的脚本。vendor.js 与 main.js 共享同一个闭包，构建时按顺序拼接。两段不能作为独立模块加载。原工程的变量名和模块边界无法完整恢复。
+- `boot.ts` 并行准备运行时、全景和首个区域。`source.ts` 对文件长度和 SHA-256 作校验，网页按内容指纹缓存，便携版读取内联数据，高清版读取相邻脚本。`stream.ts` 管理近景、运动前向预取、区域卸载和缩略模型替换。模型来源及同步步骤见[资源与模型](assets.md)。
+- `game.ts` 管理场景切换、输入与帧循环。地图、地标和分享分别见 `atlas.ts`、`directory.ts` 和 `district-stops.ts`。Three.js 更新相机、动态角色和[环境](scenery.md)，[广场水洼](puddles.md)独立控制反射预算。Rapier 负责[地形、移动和碰撞](physics.md)。浏览器验收通过 `window.roam()` 读取快照。
+- `dialogs.tsx` 只在面板打开或交互时更新 React。面板打开后，Tab 与 Shift+Tab 在面板内循环，Esc 返回上一级，关闭时焦点回到画布。`frontend/app/base.css` 引入 Astryx 和 StyleX，`src/world/` 下的 CSS 调整地图、触控和安全边距。双语文案按页面语言显示。
+- `conditions.ts` 管理季节、时间、天气和画质。模型决定场景层级，特效控制光影、植被和分辨率。暂停或切到后台后不累加帧间隔。音频默认关闭，每次访问需主动开启。地标到访记录和路线进度只在当前游戏中保留。
 
-运行 `pixi run verify`，构建两个页面，检查内联脚本语法、模型文件头、压缩数据和 WASM。推送 dev-lintao 和创建 PR 时也会执行这些检查。修改交互后还应在支持 WebGL 2 的浏览器中测试。
+Stone 主题与主页共享源文件和生成样式，跟随系统或同源的 campus-theme 偏好。Astryx Doctor 的 `themes` 与 `theme-unmigrated-copies` 提醒 CLI 缺少托管主题描述文件。请在主页生成后同步两份文件。联调逐字比较文件，并检查明暗模式的计算样式。
 
-## 观山湖导览互通
+## 导览互通
 
-网站负责稳定 ID 和双语名称。将网站 `frontend/scripts/export-tour.mjs` 的输出保存到 `src/game/tour-v1.json`。游戏的 `tourMarkers` 维护对应的地图编号和游戏内名称。校验脚本加载真实 WASM 和导航数据，逐站验证名称、传送、视角与回程地址。部署时先发布游戏，再将 `dist/game-support.json` 同步给网站。两个项目独立构建，不请求对方的仓库或资源。
+主页维护四个稳定互通 ID 和双语名称。`frontend/scripts/export-tour.mjs` 从主页导出 `src/game/tour-v1.json` 所需内容。用于搜索的完整版地标另行同步，新增图志不会自动开放新的主页游戏入口。
 
-- 在网页打开 `/game/?lang=zh#landmark=entrance` 可从中心广场以第一人称出发。另支持南明门 `nanming`、图书馆 `library`、丫丫湖 `lake`。语言参数仅决定互通界面和返回地址。首页通用入口与直接打开游戏均从一号门外以第三人称出发，不记录出发地，无效地标会提示从地图选择。
-- 点击左上角地点牌，或从暂停菜单、地图标题栏打开校园导览。地图上的单击传送和触屏首次选中、再次传送保持不变。地图传送后可查看当前位置，回到出发地始终使用首次进入的地标。没有出发记录时仍能返回全景。关闭导览卡可接着玩。
-- 位置使用游戏地图平面单位。距明确选择的站点小于 3 时优先保留该站。否则只在 24 内有唯一试点，且比其他地图点至少近 2 时直接推荐。室内、校外或难以区分的地点显示候选列表。南明门定点与默认出生点相距约 3.5 个地图单位，丫丫湖对应网站的丫丫湖光。
-- 网页与导览部署在同一域名的固定路径下。游戏不接受外部返回地址。以 `file:` 打开独立 HTML 时隐藏在线导览入口，不依赖在线资源。
+- `/game/?lang=zh#landmark=entrance` 从中心广场以第一人称出发。其余三站为南明门 `nanming`、图书馆 `library` 和丫丫湖 `lake`。通用入口从一号门外以第三人称出发，不记录出发地。
+- 在地标图志搜索春华秋实或逸群楼沙盘。选择「隔桥望方亭」时门洞内可见亭顶，苾园月门和书院被挡住。选择「楼前望书院」可同时看到方亭和书院一角。两个机位为实景照片对位的近似值，镜头窄于普通步行。移动或按 G 收起，完整场景链接保留取景和转头角度。
+- 点击地点牌，或从暂停菜单、地图标题栏打开校园导览。地图支持鼠标单击传送，触屏先选中再传送。当前位置有歧义、在室内或离开校区时显示候选列表。移动和传送不覆盖出发地。关闭面板可继续游玩。离线版隐藏在线导览和分享。
+- 修改或清空地标片段按新地址初始化，清空时恢复默认落点。前进后退遵循浏览器历史，重载时按地址初始化。分享链接使用 `place` 表示地点，可附加 `scene` 等字段记录镜头、时间、季节和天气，打开后由访客主动恢复自动变化。链接不保存游戏进度。
+- 游戏和主页部署在同源固定路径。网页支持清单 v2 在 `dist/online/game-support.json`，其中 `bytes` 与 `sha256` 对应启动 HTML，`startupBytes` 是各入口的冷启动文件字节之和。缓存命中、传输编码和后续分区下载都会影响实际网络流量。
+- 更换构建环境或游戏产物后，按主页 `frontend/src/scenes/SPEC.md` 固定新版摘要并验证两个方向。使用整套 `dist/` 供跨仓测试定位网页和单文件。在生产环境先更新游戏，再更新主页清单。两个项目各自构建。
 
-### 互通验收
+## 旧版对照
 
-构建脚本把最终 HTML 的字节数和 SHA-256 写入 `dist/game-support.json`。交付网站时使用同一次构建的清单和 HTML。网站校验通过才会打开游戏。单独运行游戏不读取这份清单。
-
-- 从带地标的地址进入，首个可见帧应为对应站点的第一人称视角。走动或地图传送后，「查看此处导览」使用当前位置，「回到出发地」仍使用地址中的站点，「导览全景」清除地标。继续漫游保留当前状态。
-- 刷新或修改地址片段会按地址重新启动。清空片段恢复默认出生点与视角，不再显示出发地。无效地标或语言使用默认位置并提示打开地图。前进后退遵循浏览器历史，浏览器可能恢复缓存页面，重新载入则按网址初始化。离开页面不写入存档。
-- 用 `pixi run verify` 校验两个单文件及真实地图传送、图书馆与百年之娇之间的歧义、校外和室内回退。在网站仓库按 `frontend/src/scenes/SPEC.md` 运行跨仓测试。断网打开本仓的 `dist/index.html` 应仍能操作，在线导览按钮隐藏。
+`frontend/src/runtime/` 与 `src/game/` 保留旧引擎回归路径。地图点与动作编号见 `model.ts` 和 `tour.ts`。校验任务使用真实的 WASM 和导航数据。独立模型展示页的 vendor.js 与 main.js 共用闭包，原始模块边界无法完整恢复。旧游戏不进入新版发布和部署目录。

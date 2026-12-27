@@ -1,0 +1,1264 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "path": "district/city_-1_-1.glb",
+      "triangles": 35980,
+      "bytes": 400300,
+      "sha256": "705dea9ce31df3c0871d4e4dc4ae86e1683e7e6b7e2f1483b02fd965d50b88dc"
+    },
+    {
+      "path": "district/city_-1_-2.glb",
+      "triangles": 26703,
+      "bytes": 255384,
+      "sha256": "7aff978bf0cfe69f14845930b56865736a283a72cf5ea8d05ecb7806c1b738c9"
+    },
+    {
+      "path": "district/city_-1_-3.glb",
+      "triangles": 28346,
+      "bytes": 321636,
+      "sha256": "37c9d36596f193943ab8fa2dafb48ad6760c67440b02f38e827063d4748d93ba"
+    },
+    {
+      "path": "district/city_-1_-4.glb",
+      "triangles": 35906,
+      "bytes": 354524,
+      "sha256": "e654cbb293b5b0bdea5d0a786b4a6af7f538e4b04e64fd042d76ba456e8b4233"
+    },
+    {
+      "path": "district/city_-1_-5-downtown--6--22.glb",
+      "triangles": 7032,
+      "bytes": 101064,
+      "sha256": "5a2da9d06dff5b6cfba9e3fd32b9f75a786194f2fba4ae5a92bfce85607a35b1"
+    },
+    {
+      "path": "district/city_-1_-5-downtown--7--22.glb",
+      "triangles": 10680,
+      "bytes": 145832,
+      "sha256": "6c992a3c60ea79bb077d3c61366446de18d1f580b40c522bd8f24bdc3bc2377b"
+    },
+    {
+      "path": "district/city_-1_-5.glb",
+      "triangles": 59150,
+      "bytes": 639096,
+      "sha256": "f2659990f3f34c8a75eb35bfac64eccb5c59fcf6ba2a1884294780826d4bf3fc"
+    },
+    {
+      "path": "district/city_-1_-6.glb",
+      "triangles": 18970,
+      "bytes": 219908,
+      "sha256": "bc1a12ff9de9519c10088e31034b50f043b1724ee94175e9771f793bfd712e80"
+    },
+    {
+      "path": "district/city_-1_-7.glb",
+      "triangles": 11400,
+      "bytes": 126120,
+      "sha256": "e7e7a8b81f50e1a5e8878b3c9dbf39b9756e35721d817ad38785ee8523dba3cf"
+    },
+    {
+      "path": "district/city_-1_-8.glb",
+      "triangles": 12437,
+      "bytes": 136596,
+      "sha256": "63d9983a21f48e60dfbab9b98bea7ae6cc62bb0e077772e6462a92e3cf6d4a48"
+    },
+    {
+      "path": "district/city_-1_0.glb",
+      "triangles": 32597,
+      "bytes": 362992,
+      "sha256": "a45c21f8803675596348a3e66aa3bdb4555cd757f3f668bfeb20ba31c592029e"
+    },
+    {
+      "path": "district/city_-1_1-mixc--6-9-lod2.glb",
+      "triangles": 6518,
+      "bytes": 75324,
+      "sha256": "7b06d4ad091dcf0d1e5259ece30b41a890e79bd47ab401531a2992de76959720"
+    },
+    {
+      "path": "district/city_-1_1-mixc--7-10-lod1.glb",
+      "triangles": 6078,
+      "bytes": 74800,
+      "sha256": "5866c73c86d5ed3401c97272d45e1df843f484b595248ecf3606a78204f59f20"
+    },
+    {
+      "path": "district/city_-1_1-mixc--7-10-lod2.glb",
+      "triangles": 6883,
+      "bytes": 83644,
+      "sha256": "304a37554a448c6a24b2c4f5286fd016f0c4a7c265572884c4db81f7e029040a"
+    },
+    {
+      "path": "district/city_-1_1-mixc--7-10.glb",
+      "triangles": 6944,
+      "bytes": 95440,
+      "sha256": "cbd9eaa3ae052a08da3959bce4ab56003472c8c93f753fcfe1775094fb7bb355"
+    },
+    {
+      "path": "district/city_-1_1-mixc--7-7.glb",
+      "triangles": 4341,
+      "bytes": 60672,
+      "sha256": "39dc81e8e6efe7477a5c1f41b81c5fb545468d5deebb6506564ab3bf75132556"
+    },
+    {
+      "path": "district/city_-1_1-mixc--7-8-lod1.glb",
+      "triangles": 13576,
+      "bytes": 162192,
+      "sha256": "5522fe486fe99e849ead7d968d799375661301a148f00ae782e1022b68287141"
+    },
+    {
+      "path": "district/city_-1_1-mixc--7-8-lod2.glb",
+      "triangles": 13996,
+      "bytes": 176380,
+      "sha256": "85e2b787a730ec068f30906b621442df9dcfb506226c69f3f7f11871fb82b772"
+    },
+    {
+      "path": "district/city_-1_1-mixc--7-8.glb",
+      "triangles": 10670,
+      "bytes": 143880,
+      "sha256": "2602e1c670ba51694e1c9feebc81bbbc05e375f29686363eb514d6682163028b"
+    },
+    {
+      "path": "district/city_-1_1-mixc--7-9-lod1.glb",
+      "triangles": 31329,
+      "bytes": 391776,
+      "sha256": "a8cdd7134986c9273a4bddffeca5388321bafa450e4946e62ee660672ff27986"
+    },
+    {
+      "path": "district/city_-1_1-mixc--7-9-lod2.glb",
+      "triangles": 27675,
+      "bytes": 314740,
+      "sha256": "6b7d7afe3f2c40c21338b14b9d22de49c6478663330576484cd726294f3a424e"
+    },
+    {
+      "path": "district/city_-1_1-mixc--7-9.glb",
+      "triangles": 21383,
+      "bytes": 278772,
+      "sha256": "2618444b1a33fa44abb205471096f14604d0e64bbea1b9e4ce516de3eddbb2ec"
+    },
+    {
+      "path": "district/city_-1_1-mixc--8-10.glb",
+      "triangles": 4617,
+      "bytes": 65256,
+      "sha256": "e490b9ab4e003a726eac727711f20aea1af6099ba99e27256476a4ec70554a0e"
+    },
+    {
+      "path": "district/city_-1_1-mixc--8-7-lod1.glb",
+      "triangles": 24020,
+      "bytes": 303704,
+      "sha256": "0e080cb3ebe48fdcbed0f72b488df7d92ba629a6b0ec9dd478d56aae7401a2d4"
+    },
+    {
+      "path": "district/city_-1_1-mixc--8-7-lod2.glb",
+      "triangles": 21026,
+      "bytes": 237976,
+      "sha256": "952d727b8534b3e5f20300b115cc766496de404a83b3f1a3662456a4d0fd7cdc"
+    },
+    {
+      "path": "district/city_-1_1-mixc--8-7.glb",
+      "triangles": 17125,
+      "bytes": 227000,
+      "sha256": "2c82a1ef9bea36623ae94d31df94996cde0869a8f5723839424cf73a650a5f34"
+    },
+    {
+      "path": "district/city_-1_1-mixc--8-8-lod1.glb",
+      "triangles": 28768,
+      "bytes": 349828,
+      "sha256": "31eb0318142dd91fc95d4f9883f445ac3188dd9f7a68b56838962e18f0bf1c1a"
+    },
+    {
+      "path": "district/city_-1_1-mixc--8-8-lod2.glb",
+      "triangles": 22551,
+      "bytes": 264248,
+      "sha256": "dcf24b1f609e13e540f2c7ba5fb84af6885e5ac0d4758638b79ee6a20c70abd3"
+    },
+    {
+      "path": "district/city_-1_1-mixc--8-8.glb",
+      "triangles": 21907,
+      "bytes": 282240,
+      "sha256": "13983568bed64749c58f368cb455f009d299adb936fa5a0ec1ae68154db2f4cd"
+    },
+    {
+      "path": "district/city_-1_1-mixc--8-9-lod1.glb",
+      "triangles": 30229,
+      "bytes": 380204,
+      "sha256": "4f67ae2a4ddf4561579425d3070b7bef75686fa0b3b192e884a1a0cf7a5fddef"
+    },
+    {
+      "path": "district/city_-1_1-mixc--8-9-lod2.glb",
+      "triangles": 25821,
+      "bytes": 290488,
+      "sha256": "556511cc22101503be46b15e0db8527fe7b685cbb31c0ecbc84902f8e3b9316c"
+    },
+    {
+      "path": "district/city_-1_1-mixc--8-9.glb",
+      "triangles": 16977,
+      "bytes": 224540,
+      "sha256": "9a2daafbb0f459bf47bbb6829092b02a20fbee06a7b4dcaa59b9799629495fb7"
+    },
+    {
+      "path": "district/city_-1_1.glb",
+      "triangles": 148145,
+      "bytes": 1675688,
+      "sha256": "02e1f8d91ca52f14b955d2431b9f06deccb736496076f2d55710ec06419c46ef"
+    },
+    {
+      "path": "district/city_-1_2.glb",
+      "triangles": 7102,
+      "bytes": 88592,
+      "sha256": "107f81690deb69f2a4df9bcdae74a1adadb86b4c6f00cff30165edcae48aa208"
+    },
+    {
+      "path": "district/city_-2_-1.glb",
+      "triangles": 22718,
+      "bytes": 247452,
+      "sha256": "6d31f90630e9b400d2f33fc0795e095915f39799012b2df5d6f7f0ea4c23284d"
+    },
+    {
+      "path": "district/city_-2_-2.glb",
+      "triangles": 20287,
+      "bytes": 214704,
+      "sha256": "c0b8ff8d8980e53cd3535e62e31d659cab690d4c60608d2272ec9bc2c7571a46"
+    },
+    {
+      "path": "district/city_-2_-3.glb",
+      "triangles": 30448,
+      "bytes": 371008,
+      "sha256": "0694e0ce67e82bdfa930e5c25bbf66f487f33d68a600b3c836d1b8217e07c91e"
+    },
+    {
+      "path": "district/city_-2_-4.glb",
+      "triangles": 30227,
+      "bytes": 310540,
+      "sha256": "68ee68931b8de4f913e588b882b4f4882ec2bbdf0b9d45efc06d3a557f2a9781"
+    },
+    {
+      "path": "district/city_-2_-5-downtown--8--22.glb",
+      "triangles": 16102,
+      "bytes": 224548,
+      "sha256": "420e0e0b40f4e95f40a1928816e01d30f52e6a41c0bfda376c9ca43cca02fe9e"
+    },
+    {
+      "path": "district/city_-2_-5-downtown--8--24.glb",
+      "triangles": 5568,
+      "bytes": 79320,
+      "sha256": "e311e89e4f0a78d276e909d47b0b72f43d5a96b9b8df34dc0bd43d5634caf773"
+    },
+    {
+      "path": "district/city_-2_-5.glb",
+      "triangles": 33132,
+      "bytes": 380544,
+      "sha256": "524844d0847d0c01e47809024ecbd3ceca5d7fdb902f5312f8bf97ecbc511f1d"
+    },
+    {
+      "path": "district/city_-2_-6.glb",
+      "triangles": 13052,
+      "bytes": 153640,
+      "sha256": "32b13bdfcb4e466273caa434b356d9696bb7039e67ade0556d23c5125999229e"
+    },
+    {
+      "path": "district/city_-2_-7.glb",
+      "triangles": 12512,
+      "bytes": 154864,
+      "sha256": "53a90a0fbd65855729c1c136a7f8dafe4c2965cf30bbb66402cbae219affd21d"
+    },
+    {
+      "path": "district/city_-2_-8.glb",
+      "triangles": 7913,
+      "bytes": 77164,
+      "sha256": "bf8c9b881b52e13ef9e199a72b7d1c27b0da9c78afdfdbe571c4d5044a5915e4"
+    },
+    {
+      "path": "district/city_-2_0.glb",
+      "triangles": 20609,
+      "bytes": 259208,
+      "sha256": "5e34b6fa880cc923e984de685eaeec48d73ff7ac5d64b4b00f48f913b1721804"
+    },
+    {
+      "path": "district/city_-2_1.glb",
+      "triangles": 19573,
+      "bytes": 206292,
+      "sha256": "79d1a9ff8e027fe616d66b79dec6b0832db6ac67174733d6e6bff6d20f71eb53"
+    },
+    {
+      "path": "district/city_-2_2.glb",
+      "triangles": 3918,
+      "bytes": 51356,
+      "sha256": "a57b371c45edffccf34f8cb2722666c4d7c5c407ea50a96fa238230bee8bbfd2"
+    },
+    {
+      "path": "district/city_-3_-1.glb",
+      "triangles": 7736,
+      "bytes": 74524,
+      "sha256": "e59122bd5549a22c7b71809d6d297f60520889b39c38dc2bda193bccd0155403"
+    },
+    {
+      "path": "district/city_-3_-2.glb",
+      "triangles": 8500,
+      "bytes": 84508,
+      "sha256": "9d72105c4aa7dd3132fd9502f495983aa8b7631fab813760afa9e3fee8a3aff9"
+    },
+    {
+      "path": "district/city_-3_-3.glb",
+      "triangles": 11405,
+      "bytes": 135764,
+      "sha256": "74d6b604c5167793acf6c37eb2184b55a5ca24e75e7738a63f2a17ea59ad4b5f"
+    },
+    {
+      "path": "district/city_-3_-4.glb",
+      "triangles": 10149,
+      "bytes": 110384,
+      "sha256": "e9c4e9be1ed7d12961096acb4b55b3f300b3d0b6747f1248d286088458931644"
+    },
+    {
+      "path": "district/city_-3_-5.glb",
+      "triangles": 6549,
+      "bytes": 65660,
+      "sha256": "e4ed0343e2cdbe034f911c97c2f76def47603b79f251269849ac939b419d17cb"
+    },
+    {
+      "path": "district/city_-3_-6.glb",
+      "triangles": 8445,
+      "bytes": 87776,
+      "sha256": "d86cd2ac710de46536495b275eb11f588292f659a9015408947d68016ea1649e"
+    },
+    {
+      "path": "district/city_-3_-7.glb",
+      "triangles": 9694,
+      "bytes": 131940,
+      "sha256": "3e2b81f311588bf84140f576b7bb56e04d1554b0d35895c69a255a45a08ed337"
+    },
+    {
+      "path": "district/city_-3_-8.glb",
+      "triangles": 2700,
+      "bytes": 35624,
+      "sha256": "c8617dc7db9c0cbbff429de01c2b0f3e325212af2d1b66925600b61dc4a8504e"
+    },
+    {
+      "path": "district/city_-3_0.glb",
+      "triangles": 5018,
+      "bytes": 58380,
+      "sha256": "bfb7e8e0095b3b7d70552af9a0de4ed4c1f6289f7cd5411541bb96c5e451f044"
+    },
+    {
+      "path": "district/city_-3_1.glb",
+      "triangles": 9630,
+      "bytes": 92960,
+      "sha256": "2d80285b8d2554606eb63af73e590e7c0c637eb6211e58d4f63ca84efa1212e8"
+    },
+    {
+      "path": "district/city_-3_2.glb",
+      "triangles": 1951,
+      "bytes": 27016,
+      "sha256": "e776a406d99946d1868487698bd805348d2a0236e8e34f61c23093f1c4e5f7bc"
+    },
+    {
+      "path": "district/city_0_-1.glb",
+      "triangles": 30406,
+      "bytes": 326392,
+      "sha256": "fb8c79cc5ce2389966d24633d12d82d002fe49ed62dbfc923c35d02ec195b848"
+    },
+    {
+      "path": "district/city_0_-2.glb",
+      "triangles": 43808,
+      "bytes": 462416,
+      "sha256": "b5616323426245315a8b82965b83e516ab5eb79aced797e89616b7fff2a57ac2"
+    },
+    {
+      "path": "district/city_0_-3.glb",
+      "triangles": 130507,
+      "bytes": 1214992,
+      "sha256": "fadd2dd4a5fc301e73ac6fd8e96dabdf9f4fde0b385931976f0c902d52be2c7a"
+    },
+    {
+      "path": "district/city_0_-4.glb",
+      "triangles": 100729,
+      "bytes": 687680,
+      "sha256": "3f9fec25af99f87ccdead89e2cc846dd8e7b71cc8b592a348945ca0c4ea593f2"
+    },
+    {
+      "path": "district/city_0_-5.glb",
+      "triangles": 27393,
+      "bytes": 276692,
+      "sha256": "7b28b7d121b4b66dc0323863c5d4c4a314eb5b7326946244a8a3d8df88adcc1e"
+    },
+    {
+      "path": "district/city_0_-6.glb",
+      "triangles": 18782,
+      "bytes": 208312,
+      "sha256": "37fa3bc312003b8cae60f15729570aa88aeec1f195c556441a441f05359f2917"
+    },
+    {
+      "path": "district/city_0_-7.glb",
+      "triangles": 9704,
+      "bytes": 100280,
+      "sha256": "5a6eb92f01470baca1b1492a1806f465878b577834d9ba3e9fd9806372f9a9f9"
+    },
+    {
+      "path": "district/city_0_-8.glb",
+      "triangles": 11108,
+      "bytes": 130844,
+      "sha256": "5523535430592f2a834e8b8f2ce822a4f5d5f64554932ddf6f4f28e49772e35c"
+    },
+    {
+      "path": "district/city_0_0.glb",
+      "triangles": 3947,
+      "bytes": 37028,
+      "sha256": "d522aea2631f2d808b9cae17e09cc9fe60d7b668eeb15e48f93fdce2ae08726a"
+    },
+    {
+      "path": "district/city_0_1-street--1-2-lod1.glb",
+      "triangles": 12296,
+      "bytes": 105844,
+      "sha256": "f81a8ecee228b1184895fc42fd6b9d18efcafe43ec0041c139b5c836e910e828"
+    },
+    {
+      "path": "district/city_0_1-street--1-3-lod1.glb",
+      "triangles": 15584,
+      "bytes": 152672,
+      "sha256": "dbe5f1b1fc7824bbe23ee3361f13f0fec17a4253943a53b85b22939fa475d503"
+    },
+    {
+      "path": "district/city_0_1-street-0-3-lod1.glb",
+      "triangles": 4928,
+      "bytes": 50744,
+      "sha256": "5c78628d8f0fef893855b25492e656d660abfe55ac75f96174e38b07d5c083b6"
+    },
+    {
+      "path": "district/city_0_1.glb",
+      "triangles": 91914,
+      "bytes": 1122812,
+      "sha256": "afdc191860c55cfcf6fa6b0f257b2fdcdd31ba63872b8a10db50fc1aff863641"
+    },
+    {
+      "path": "district/city_0_2.glb",
+      "triangles": 7198,
+      "bytes": 88000,
+      "sha256": "b410eae75c5657d8e632c9f3c3771ec078da14d565cf0fd7fde72aed518a0638"
+    },
+    {
+      "path": "district/city_1_-1.glb",
+      "triangles": 71485,
+      "bytes": 524196,
+      "sha256": "6f7d0bdc3377e7cc66cd155fd22f1fe6a43c0dff57584064aa9e8d0335d0bd6f"
+    },
+    {
+      "path": "district/city_1_-2.glb",
+      "triangles": 97980,
+      "bytes": 844400,
+      "sha256": "b0a815b3ee46efe2d80dd442fd9e66272f7a3393496c19e3f2f3150644cfbdf9"
+    },
+    {
+      "path": "district/city_1_-3.glb",
+      "triangles": 40173,
+      "bytes": 402528,
+      "sha256": "bbdc43820972628c08502ef183d6301bd00c7e729a64a5fc206495e3b1aa562f"
+    },
+    {
+      "path": "district/city_1_-4.glb",
+      "triangles": 38115,
+      "bytes": 421416,
+      "sha256": "44bde5d6df15b8acd7460cfbb3d33a0f70fb85ede0c74bb95fa17165777da5f3"
+    },
+    {
+      "path": "district/city_1_-5.glb",
+      "triangles": 34165,
+      "bytes": 388468,
+      "sha256": "17e3e445a608cbab1f97720bf56beac07f452b2418b184059b616840df8796d6"
+    },
+    {
+      "path": "district/city_1_-6-downtown-5--27.glb",
+      "triangles": 6015,
+      "bytes": 84584,
+      "sha256": "b69828884f844ae202109b68166d03895333f90888b7f0a245e78c88139e5fbd"
+    },
+    {
+      "path": "district/city_1_-6-downtown-6--27-lod2.glb",
+      "triangles": 4062,
+      "bytes": 48776,
+      "sha256": "71cdf72d26e7bc15627e2fa5cde7a9dffbab01c6933040a824c6220a457b4403"
+    },
+    {
+      "path": "district/city_1_-6-downtown-6--27.glb",
+      "triangles": 8844,
+      "bytes": 119936,
+      "sha256": "aa666809c48095326ef8c476abcb63fef7dcd64725bfcbc2278b08ae1cbbf7cd"
+    },
+    {
+      "path": "district/city_1_-6.glb",
+      "triangles": 35250,
+      "bytes": 354768,
+      "sha256": "9cc0e000f59777bb8984780833f87b3b3903d0ad2e4088f592a6e8b9677ba476"
+    },
+    {
+      "path": "district/city_1_-7.glb",
+      "triangles": 14461,
+      "bytes": 163740,
+      "sha256": "f01b65b785dfa6dd50ea833b9fbf56948a1aff10cf7f8401bb33f652edd6a913"
+    },
+    {
+      "path": "district/city_1_-8.glb",
+      "triangles": 13887,
+      "bytes": 167064,
+      "sha256": "9484e81be70600194a2ba7b21e356599d1e5da3d9f03ce4bfc7cbab221ff2992"
+    },
+    {
+      "path": "district/city_1_0.glb",
+      "triangles": 29621,
+      "bytes": 329504,
+      "sha256": "e4fd94a2f7158cb3621fbf080e12b672bee0a52ce55f04588e9d0b377ab444fb"
+    },
+    {
+      "path": "district/city_1_1.glb",
+      "triangles": 35720,
+      "bytes": 397824,
+      "sha256": "720a5c0998897d6af3dd23b5cc77d35617e8dee5d732d37931d88d708b97328e"
+    },
+    {
+      "path": "district/city_1_2.glb",
+      "triangles": 2614,
+      "bytes": 34024,
+      "sha256": "638f512ab638a866dba1ee1d97378e68850b3ee813b96f1ce63916125d309a56"
+    },
+    {
+      "path": "district/city_2_-1.glb",
+      "triangles": 22905,
+      "bytes": 257644,
+      "sha256": "8364a8c2d9ccf6c085e5bd3416a9722921ccf6cfcf86e2709c96ca74e771bc1c"
+    },
+    {
+      "path": "district/city_2_-2.glb",
+      "triangles": 15885,
+      "bytes": 203916,
+      "sha256": "bfa3a30f876b44b1510a64aec25dc69fb4517003717b0dba4d2e65206480141d"
+    },
+    {
+      "path": "district/city_2_-3.glb",
+      "triangles": 30589,
+      "bytes": 322876,
+      "sha256": "e8dac8dab8b29456a017b564e6b468e2c6924e9b5cdd1b251294826b9757afb4"
+    },
+    {
+      "path": "district/city_2_-4.glb",
+      "triangles": 31215,
+      "bytes": 398052,
+      "sha256": "a9b71729aaa0635bd17894af7baf67bdc511c46f3713b125dad146575d311a4d"
+    },
+    {
+      "path": "district/city_2_-5.glb",
+      "triangles": 89751,
+      "bytes": 1082604,
+      "sha256": "b6fa1aed5691ed922f217cce2d90f51910448e4c9f5532066f70c79989ff6f26"
+    },
+    {
+      "path": "district/city_2_-6-downtown-10--26-lod1.glb",
+      "triangles": 5102,
+      "bytes": 46096,
+      "sha256": "870c8ad094255e5e85d12858aaa33c44eee3d148d2f7ba7048d141d999ebd744"
+    },
+    {
+      "path": "district/city_2_-6-downtown-10--26-lod2.glb",
+      "triangles": 4237,
+      "bytes": 51332,
+      "sha256": "5cd49359c5b6720a537c72322689836f8da8e9e5ced5a1bf063a1c0179171a0b"
+    },
+    {
+      "path": "district/city_2_-6-downtown-10--26.glb",
+      "triangles": 5205,
+      "bytes": 69052,
+      "sha256": "f15347b62eb020043edc4537bfd00f31c5cdbbbe7d178a87071125a326426835"
+    },
+    {
+      "path": "district/city_2_-6-downtown-10--28-lod1.glb",
+      "triangles": 3974,
+      "bytes": 46640,
+      "sha256": "3922feff27ff8a77b9afb8d2e0708e626fc9069b4b7baea38740a18289e21406"
+    },
+    {
+      "path": "district/city_2_-6-downtown-10--28.glb",
+      "triangles": 5554,
+      "bytes": 75596,
+      "sha256": "f7f38575d803ccc3b78c8b2050d5c95df31d0d3be2fa0e732661d68ba753abca"
+    },
+    {
+      "path": "district/city_2_-6-downtown-10--29.glb",
+      "triangles": 4341,
+      "bytes": 57304,
+      "sha256": "31f94bde9f9f3e276bdae6528ca9a96c2fe1a0056f7f9c5e2f4408e9c9e4202b"
+    },
+    {
+      "path": "district/city_2_-6-downtown-9--26-lod1.glb",
+      "triangles": 4177,
+      "bytes": 38216,
+      "sha256": "ea6f56bd8cbb6b43fc606e7692e89c443c29da28567cd9e717ef163e6adbef29"
+    },
+    {
+      "path": "district/city_2_-6-downtown-9--28-lod1.glb",
+      "triangles": 6186,
+      "bytes": 72560,
+      "sha256": "c71e6f8a2741e8812876753c13aabd59d2a2b745fc9d5b26527d7039cf35ac85"
+    },
+    {
+      "path": "district/city_2_-6-downtown-9--28.glb",
+      "triangles": 6748,
+      "bytes": 86528,
+      "sha256": "fa7e17adb4222b2e37f985f8e788c13e94fc3025f05f0595fe82c07cd0e99dc4"
+    },
+    {
+      "path": "district/city_2_-6-downtown-9--29.glb",
+      "triangles": 4162,
+      "bytes": 52352,
+      "sha256": "1b6b2225683bad91ef4715c16bc919d292c5387879fa8c91760517eb610f2682"
+    },
+    {
+      "path": "district/city_2_-6.glb",
+      "triangles": 103830,
+      "bytes": 1164564,
+      "sha256": "09252c48dab9781ee4f912dcaa612251c416ca66a06fd94701786eedaba0b11b"
+    },
+    {
+      "path": "district/city_2_-7-downtown-lod2.glb",
+      "triangles": 4180,
+      "bytes": 50480,
+      "sha256": "33ef900e2a27ed668035b17db4e1b59e82a1a2892dfae33b6c8c5951e87aad89"
+    },
+    {
+      "path": "district/city_2_-7.glb",
+      "triangles": 26191,
+      "bytes": 260156,
+      "sha256": "c29811e66b7c141fc86eed42ebac01898a822c289ef4bdef237a66cf4f1ce52b"
+    },
+    {
+      "path": "district/city_2_-8.glb",
+      "triangles": 13474,
+      "bytes": 136512,
+      "sha256": "be20880b4ce4b022f61ee68a8629705b1fc686850c83b9cca075841773cded0e"
+    },
+    {
+      "path": "district/city_2_0.glb",
+      "triangles": 14096,
+      "bytes": 157784,
+      "sha256": "9b504f4397ec6385d023906d666753629fbd9f67f3e349217380dca17af43cd6"
+    },
+    {
+      "path": "district/city_2_1.glb",
+      "triangles": 27189,
+      "bytes": 313380,
+      "sha256": "0f4d7ca0715221e217c80e6da99bed2a3e805a4e727bfe6d4a92b9c12dfd31f6"
+    },
+    {
+      "path": "district/city_2_2.glb",
+      "triangles": 5663,
+      "bytes": 78428,
+      "sha256": "97315d1ff6bb45bfa1b66df069e086e87f6f6e28b41ea23e627150971b1b43b0"
+    },
+    {
+      "path": "district/city_3_-1.glb",
+      "triangles": 35395,
+      "bytes": 399164,
+      "sha256": "3b1de2b2e6efb1ce8cb699d777054b52dda9d7c15f741d7e45870e694a16f969"
+    },
+    {
+      "path": "district/city_3_-2.glb",
+      "triangles": 23659,
+      "bytes": 213720,
+      "sha256": "d134ffee5cb5de5972a7d05ea1d5104b0ca1131d098fe70540f047866b2ce0c7"
+    },
+    {
+      "path": "district/city_3_-3.glb",
+      "triangles": 32065,
+      "bytes": 353784,
+      "sha256": "5b55daf9fb934ffaceed677296eee814804ad7732e30f525a49fbae001fa8826"
+    },
+    {
+      "path": "district/city_3_-4.glb",
+      "triangles": 30200,
+      "bytes": 294740,
+      "sha256": "e46a4cabaf313e22538b2b034465ba22001aaf3c9330010ac0ad77302420912e"
+    },
+    {
+      "path": "district/city_3_-5.glb",
+      "triangles": 24280,
+      "bytes": 238844,
+      "sha256": "5e7fa099ef2984a847eac6c99966b12f4ec6bca5429866e23f224342d2ccfd85"
+    },
+    {
+      "path": "district/city_3_-6-downtown-12--27.glb",
+      "triangles": 9322,
+      "bytes": 119572,
+      "sha256": "be8b0a26a1ac65f1124428593b64fd314ce457a4a9e55b98ac7235beae01fa7a"
+    },
+    {
+      "path": "district/city_3_-6-downtown-12--28-lod1.glb",
+      "triangles": 5323,
+      "bytes": 59160,
+      "sha256": "cf9cb52f9d67f2c13c0962aefe34f38fef0ff154b09d25b2479290f794d22632"
+    },
+    {
+      "path": "district/city_3_-6-downtown-12--29-lod1.glb",
+      "triangles": 4403,
+      "bytes": 52276,
+      "sha256": "739656cad4bb53518df9d0f48af6ab0a7778a5eeb2e63621cb4963280a0e37cb"
+    },
+    {
+      "path": "district/city_3_-6-downtown-12--30.glb",
+      "triangles": 6226,
+      "bytes": 89084,
+      "sha256": "eb812da5a245d385a4da42368bd8192eedd1e7c2bd21780b7aec6843632953ff"
+    },
+    {
+      "path": "district/city_3_-6-downtown-13--27-lod1.glb",
+      "triangles": 8245,
+      "bytes": 91944,
+      "sha256": "e47355a1413b0504258ab5565a6317796c0468e1c01f0cbc14b84fddc5a820aa"
+    },
+    {
+      "path": "district/city_3_-6-downtown-13--27.glb",
+      "triangles": 13016,
+      "bytes": 168036,
+      "sha256": "3d56a89df3fec8db2cd5cd7996570041e73f9b650e23928308151254e0f1f2fa"
+    },
+    {
+      "path": "district/city_3_-6-downtown-13--28.glb",
+      "triangles": 3995,
+      "bytes": 50428,
+      "sha256": "b890d1e9cc7c48f277e076a8953a327f254e0c7875d6dcdfad0202c25fe86b22"
+    },
+    {
+      "path": "district/city_3_-6-downtown-13--29-lod1.glb",
+      "triangles": 8340,
+      "bytes": 91220,
+      "sha256": "ebfb4a1e7bea8176779ea2b05a77205ed2e2beef9911fa0cf45fa1cd04c18620"
+    },
+    {
+      "path": "district/city_3_-6-downtown-13--29.glb",
+      "triangles": 15474,
+      "bytes": 205140,
+      "sha256": "0905ffcb25269aaac04e57a0bd8c581623c9ef8e5043c0cd9f1d3ebcb101afd0"
+    },
+    {
+      "path": "district/city_3_-6-downtown-14--27-lod1.glb",
+      "triangles": 4785,
+      "bytes": 55144,
+      "sha256": "d61a1ab8e0efcfaa6acfe8e90e717a23c2bc7829b7511827f62034157c07cab8"
+    },
+    {
+      "path": "district/city_3_-6-downtown-14--27.glb",
+      "triangles": 3898,
+      "bytes": 52116,
+      "sha256": "9050796daee691d82e69569adbd449bac94ca25b6662dd2a38ba5a81c403a69c"
+    },
+    {
+      "path": "district/city_3_-6-downtown-14--28.glb",
+      "triangles": 8380,
+      "bytes": 109200,
+      "sha256": "ca4abfa80b396a0de85487b3564c4be9d44038a4e14bb471c2ab28e9c2bdf308"
+    },
+    {
+      "path": "district/city_3_-6-downtown-14--29-lod1.glb",
+      "triangles": 7430,
+      "bytes": 82776,
+      "sha256": "a919db449218c13e8e6fdd3835b85fa828b4569bbc607375dc81012d720d8fb7"
+    },
+    {
+      "path": "district/city_3_-6-downtown-14--29.glb",
+      "triangles": 13693,
+      "bytes": 176200,
+      "sha256": "aa361fc51bcd86a044ff93a72c5759b2b2c9fbea8befee84442f825e58e308a5"
+    },
+    {
+      "path": "district/city_3_-6-downtown-15--27-lod1.glb",
+      "triangles": 4947,
+      "bytes": 56516,
+      "sha256": "c250334224d10ce8d262bd77b6aa6c2c754d610eb3ddd364cfa3f5217bd902f6"
+    },
+    {
+      "path": "district/city_3_-6-downtown-15--27.glb",
+      "triangles": 9885,
+      "bytes": 134892,
+      "sha256": "64bd34074308d97b46725c38c56498394a5629bce48859b9bc65bb24e9ef40e5"
+    },
+    {
+      "path": "district/city_3_-6-downtown-15--29-lod1.glb",
+      "triangles": 6955,
+      "bytes": 75992,
+      "sha256": "1cbfccf6c39e5a07f74e2fe27c92105e4cc3a62f0dfad45d2fb6c2232599808c"
+    },
+    {
+      "path": "district/city_3_-6-downtown-15--29.glb",
+      "triangles": 15446,
+      "bytes": 197736,
+      "sha256": "489a8130e6db1434937a245b025698c6fdfc481f12e1d56243b4bb58e92c4850"
+    },
+    {
+      "path": "district/city_3_-6.glb",
+      "triangles": 115690,
+      "bytes": 1170276,
+      "sha256": "e4b1a4e9a8e5046db2d501f9c0b42f1fb40fa8c77850ab69949483f503539360"
+    },
+    {
+      "path": "district/city_3_-7.glb",
+      "triangles": 21572,
+      "bytes": 244968,
+      "sha256": "5c45d15d430832a67e83bc82b80653e09870a509d6526392f34c2f8f9cb295fd"
+    },
+    {
+      "path": "district/city_3_-8.glb",
+      "triangles": 16730,
+      "bytes": 190052,
+      "sha256": "95542265ffa489fd5c69c176f85faf57af5ced3005b1051da238ab33da13f1a5"
+    },
+    {
+      "path": "district/city_3_0.glb",
+      "triangles": 20383,
+      "bytes": 232520,
+      "sha256": "37950cef0bee1458d9cf3688d5566525b1dc64670426cc0346e61df43ad85a27"
+    },
+    {
+      "path": "district/city_3_1.glb",
+      "triangles": 32066,
+      "bytes": 344452,
+      "sha256": "a39883b7b519518b6cfcdf01228ebab3ded488871ac39222e2fccc16133f3da9"
+    },
+    {
+      "path": "district/city_3_2.glb",
+      "triangles": 5799,
+      "bytes": 77788,
+      "sha256": "6918eed8c26a72fd88b752be2932c52a63fd23524a35741d297c91c285def5d2"
+    },
+    {
+      "path": "district/city_4_-1.glb",
+      "triangles": 29072,
+      "bytes": 305480,
+      "sha256": "1cd9ea76a3a140cbc795c6051824b9fdec48d437c521acead38a4c56448336a0"
+    },
+    {
+      "path": "district/city_4_-2.glb",
+      "triangles": 13652,
+      "bytes": 184000,
+      "sha256": "6025218efb54878b4ea1146d50f0aba1f78e20ad03f5c335d935726d84ffd0c3"
+    },
+    {
+      "path": "district/city_4_-3.glb",
+      "triangles": 22398,
+      "bytes": 299540,
+      "sha256": "6b86422efb1c459aa030937c2ad1fc8bb2ac93749dc49ea9c0a151fffa55c6ae"
+    },
+    {
+      "path": "district/city_4_-4.glb",
+      "triangles": 24656,
+      "bytes": 261624,
+      "sha256": "ead3f003826b9184625e3e3edc41c764fa11b9766d42d2357687def3e3301d5d"
+    },
+    {
+      "path": "district/city_4_-5.glb",
+      "triangles": 28697,
+      "bytes": 398412,
+      "sha256": "21f0a4c21d6900a504b456ca3ba4086d8e936bf6e42dd00b7f407a6f75bc91ec"
+    },
+    {
+      "path": "district/city_4_-6-downtown-16--28-lod1.glb",
+      "triangles": 5431,
+      "bytes": 62152,
+      "sha256": "b6d003d6cab74273284e1c8c65627823a596a4a0cdb031e9d799711f14a1ca37"
+    },
+    {
+      "path": "district/city_4_-6-downtown-16--28-lod2.glb",
+      "triangles": 4723,
+      "bytes": 54216,
+      "sha256": "494873931b5c08c16a72696add468356ca0ed37444c1da40a09a6590f4aee0bc"
+    },
+    {
+      "path": "district/city_4_-6-downtown-16--28.glb",
+      "triangles": 13159,
+      "bytes": 168680,
+      "sha256": "55f4e0dbeec99504de1bfedad17ffb9b76ff855ea532cd5cba395bb4653d4e63"
+    },
+    {
+      "path": "district/city_4_-6-downtown-16--29-lod1.glb",
+      "triangles": 7839,
+      "bytes": 83120,
+      "sha256": "78d171395cf4a3136fe198b74e32c571c7f14ba717d0d4b1842b334a1943034c"
+    },
+    {
+      "path": "district/city_4_-6-downtown-16--30-lod1.glb",
+      "triangles": 5596,
+      "bytes": 60784,
+      "sha256": "987a6c4c774f9d7a8d9799c4772dfd4ec22977e8229150d3bf66ffbdc3930083"
+    },
+    {
+      "path": "district/city_4_-6-downtown-16--30.glb",
+      "triangles": 8159,
+      "bytes": 106612,
+      "sha256": "7297dd9a00933e13959cd5c6fd820b83a655ddb8e60eaf59641465035c73ac84"
+    },
+    {
+      "path": "district/city_4_-6.glb",
+      "triangles": 48179,
+      "bytes": 484176,
+      "sha256": "f405bc238ed1ba8a4aa7f34e0d0a328f0a5a5b115910131ab578777bf6a87f2b"
+    },
+    {
+      "path": "district/city_4_-7.glb",
+      "triangles": 10845,
+      "bytes": 125460,
+      "sha256": "51605a7203425a675f0c4832c56876ef0579353e088df9cec785ae7d5b71a8e1"
+    },
+    {
+      "path": "district/city_4_-8.glb",
+      "triangles": 5327,
+      "bytes": 71704,
+      "sha256": "0d66ca2bd62637f8c7be5a71ac8617e258f5c67db3d2765d2a91b73eeebc8204"
+    },
+    {
+      "path": "district/city_4_0.glb",
+      "triangles": 24575,
+      "bytes": 281884,
+      "sha256": "f08cd7aa146e1c04a371d63995e2144b1e6b765639afa0d1a36dfea0ad5a1f26"
+    },
+    {
+      "path": "district/city_4_1.glb",
+      "triangles": 27029,
+      "bytes": 268248,
+      "sha256": "75cd528cd8d018b9cd0c6d51fcb94a6e0012a520297fa29664539c86c81a54e2"
+    },
+    {
+      "path": "district/city_4_2.glb",
+      "triangles": 7850,
+      "bytes": 88440,
+      "sha256": "f4d25ac19087a0c9d1a42fa962f80d7d42921e9e023191ebbb330d144ffdb711"
+    },
+    {
+      "path": "district/city_5_-1.glb",
+      "triangles": 9069,
+      "bytes": 101160,
+      "sha256": "a2a974be4f76c16dbbad383597b0fb5e0c5e0bceeda04fe748b6c4c7647ae4eb"
+    },
+    {
+      "path": "district/city_5_-2.glb",
+      "triangles": 4743,
+      "bytes": 71404,
+      "sha256": "d0f54b3dde515028870f4c690813b87c2a6e0f1050e56603bda9d4b184132aaf"
+    },
+    {
+      "path": "district/city_5_-3.glb",
+      "triangles": 1966,
+      "bytes": 32352,
+      "sha256": "fccc03ed0dd31adc2ad0a07994efae8733f1cd920b6fce90e453e85368dc7dfa"
+    },
+    {
+      "path": "district/city_5_-4.glb",
+      "triangles": 4988,
+      "bytes": 54876,
+      "sha256": "bcc2b5570f58ab90055311066c847b5663da689564d4440ab8c23f9018dc4d06"
+    },
+    {
+      "path": "district/city_5_-5.glb",
+      "triangles": 1754,
+      "bytes": 30316,
+      "sha256": "cabe01a71022446f93a83f0d779030dcac23afb44eb1d261c7eee1ee7c1f74ce"
+    },
+    {
+      "path": "district/city_5_-6.glb",
+      "triangles": 4937,
+      "bytes": 54224,
+      "sha256": "32cacb31706983bd15e0cdaefd759807c9974ea7bc6db19a2ad8837f26e9dfb5"
+    },
+    {
+      "path": "district/city_5_-7.glb",
+      "triangles": 2674,
+      "bytes": 40020,
+      "sha256": "e8e526bfcf66a6882c998f6f4de2084b409d01bc0c1852781198db15dd9be12e"
+    },
+    {
+      "path": "district/city_5_-8.glb",
+      "triangles": 1672,
+      "bytes": 27900,
+      "sha256": "c1c19ee52f01aec7e05a57e217d4b4188cfd8189deb2f5ea8fd7a2aee8099a78"
+    },
+    {
+      "path": "district/city_5_0.glb",
+      "triangles": 6566,
+      "bytes": 86660,
+      "sha256": "bdc88842d462f0a146e0dbf6d51114cfcc629df01b165ecd942c38deaaa9b449"
+    },
+    {
+      "path": "district/city_5_1.glb",
+      "triangles": 10876,
+      "bytes": 127064,
+      "sha256": "3f1719d9fdcb49bbf52b9aa1589909143ab48c3199564e21f2d103ab43df32c3"
+    },
+    {
+      "path": "district/city_5_2.glb",
+      "triangles": 2639,
+      "bytes": 40984,
+      "sha256": "7aa10040efced669ecd0071259cc619dacfc99b5d143d5b0ea6b651702ce1437"
+    },
+    {
+      "path": "high/Bicycle.glb",
+      "triangles": 14046,
+      "bytes": 61264,
+      "sha256": "f850e30278fda0fe8ea4a6e92d51caeb29d436da7f4047294e13c71af1d720ac"
+    },
+    {
+      "path": "high/Orbiter.glb",
+      "triangles": 36722,
+      "bytes": 850324,
+      "sha256": "8cb5cfa13f37e1c688ef5a1c6c0dd737da0871fac111a2b070a52e903fe5ac32"
+    },
+    {
+      "path": "high/YU7.glb",
+      "triangles": 286766,
+      "bytes": 1097760,
+      "sha256": "f77ec643079b1b8c933a57a5be454a7338e2b25da6c955029d7747336c67de50"
+    },
+    {
+      "path": "high/cabin.glb",
+      "triangles": 1357774,
+      "bytes": 4349308,
+      "sha256": "b1724767eabc372d2f862cbe49b11ad531931348347abae9ce37caf196deaea5"
+    },
+    {
+      "path": "high/details-bi-garden.glb",
+      "triangles": 12444,
+      "bytes": 86116,
+      "sha256": "6b3340eebcdd444b7a87e6f69cdcf3efbd10c77099bb9fb1628b031c21f6c0bc"
+    },
+    {
+      "path": "high/details-centenary.glb",
+      "triangles": 13396,
+      "bytes": 125068,
+      "sha256": "855ed29d46544bf9832d0fec330fa5fad1b8c794f6e7d33ea9456435bd966d43"
+    },
+    {
+      "path": "high/details-east-sport.glb",
+      "triangles": 18288,
+      "bytes": 101552,
+      "sha256": "33484802d6fc742c155c0b030982c6d85bbee24e0b9f64072289e4a30856800d"
+    },
+    {
+      "path": "high/details-garden.glb",
+      "triangles": 19572,
+      "bytes": 178096,
+      "sha256": "342401ccae6291c753eb294b6c12f665909d951050432344e41697dabf8b51cd"
+    },
+    {
+      "path": "high/details-history.glb",
+      "triangles": 32396,
+      "bytes": 285304,
+      "sha256": "0da9a4f7e7b244b865ec2b10c0f075b677724d0ab30c3f1b95e665868a734231"
+    },
+    {
+      "path": "high/details-north.glb",
+      "triangles": 12066,
+      "bytes": 131284,
+      "sha256": "79432066318d753c27672e02db0ef5c5eca39f64201e3359c42cb2436cd3e5e7"
+    },
+    {
+      "path": "high/details-plaza.glb",
+      "triangles": 186101,
+      "bytes": 1464020,
+      "sha256": "7ba1c7400b78c45cc79afc3725448a9c885cb61329889491bf5c62ee452769dc"
+    },
+    {
+      "path": "high/details-sport.glb",
+      "triangles": 75958,
+      "bytes": 472144,
+      "sha256": "eadc27aaa47ffe6d3c7731b60b59873c658bfd4e3427bd0055785c2870b9990b"
+    },
+    {
+      "path": "high/room-bridge.glb",
+      "triangles": 1441458,
+      "bytes": 9874400,
+      "sha256": "7d0804133db53965ddc629fbd85cc551229fd7edf2a6fe757b38693318b57e2c"
+    },
+    {
+      "path": "high/room-class.glb",
+      "triangles": 504400,
+      "bytes": 3393924,
+      "sha256": "417f7453fa24a09226a7c92c8c28d67ffaf7a625cbfb4f581bd02150a346aeac"
+    },
+    {
+      "path": "high/room-concert.glb",
+      "triangles": 209547,
+      "bytes": 1399448,
+      "sha256": "2bd35a5ed7b9794e3d7323e643feb48228566a076be4b1abdb69fe2488acdabf"
+    },
+    {
+      "path": "high/room-dining.glb",
+      "triangles": 143484,
+      "bytes": 1082020,
+      "sha256": "83fe5ac775db5bfd8983c04baa0882e263c85206483dc372df1180470fdd1fad"
+    },
+    {
+      "path": "high/room-dorm.glb",
+      "triangles": 75662,
+      "bytes": 489916,
+      "sha256": "7ace33840ebec73374320cbab5ec84eeebacf45dff3a8e9aa9cf3ec8065252f7"
+    },
+    {
+      "path": "high/room-gym.glb",
+      "triangles": 198178,
+      "bytes": 1335700,
+      "sha256": "829d9a4906bfdf89976de7061c866e30f4c3125c47405731c4f16d8f1589bae6"
+    },
+    {
+      "path": "high/room-library.glb",
+      "triangles": 119532,
+      "bytes": 920552,
+      "sha256": "b56c33947f428883e5ece6aa1e270808f2dfa131f939746519e57f6852e787de"
+    },
+    {
+      "path": "high/room-science.glb",
+      "triangles": 99596,
+      "bytes": 689544,
+      "sha256": "1b38f8e38f1c415008e04d912ca69844422ff2405fd6f13328c11a8f011275ad"
+    },
+    {
+      "path": "high/room-store.glb",
+      "triangles": 52576,
+      "bytes": 489860,
+      "sha256": "6ab6b5397e3757d301157992ce16c8e796a9e30598aabe9442873122b3056d7e"
+    },
+    {
+      "path": "high/walker.glb",
+      "triangles": 198262,
+      "bytes": 1075372,
+      "sha256": "bf9b7acd01bfbfec3e2eef599ca9f15ff976c9cb18be3a246f546e66d4e94d81"
+    },
+    {
+      "path": "medium/Bicycle.glb",
+      "triangles": 14046,
+      "bytes": 56300,
+      "sha256": "4f65b7b6228e2f0a0a0a84c720310ae5a8aa6dbea1156ae81071132cab351978"
+    },
+    {
+      "path": "medium/Orbiter.glb",
+      "triangles": 36722,
+      "bytes": 870228,
+      "sha256": "4a58e7138db02a9243ef144f3084fa9b1de5b16d31e642209303f03c15b04b47"
+    },
+    {
+      "path": "medium/YU7.glb",
+      "triangles": 181511,
+      "bytes": 684024,
+      "sha256": "f7b076c07c49cdf375bbfdf3fbe239683e26b0aa2cda59ee563a8ab74860c874"
+    },
+    {
+      "path": "medium/cabin.glb",
+      "triangles": 849427,
+      "bytes": 2622988,
+      "sha256": "1d7a0016e658103dadd9500191fa729aaab341d14844c15e324157648e6d6972"
+    },
+    {
+      "path": "medium/details-bi-garden.glb",
+      "triangles": 4668,
+      "bytes": 33180,
+      "sha256": "dcb9def491a4037df242fad6896247c61655aa957ab54ae9c920dd29c428218a"
+    },
+    {
+      "path": "medium/details-centenary.glb",
+      "triangles": 4284,
+      "bytes": 42516,
+      "sha256": "1d7c4a72efce9baefd19de6ac8d54f7db6da0421bf5b344c28d1cb69e45984c4"
+    },
+    {
+      "path": "medium/details-east-sport.glb",
+      "triangles": 5252,
+      "bytes": 36324,
+      "sha256": "f9056dbd63a0f9150d6da7d1ee065094742142f0eef11bdfe926f07b0788fbc9"
+    },
+    {
+      "path": "medium/details-garden.glb",
+      "triangles": 6148,
+      "bytes": 56560,
+      "sha256": "c540954018adb0a2df846ffc71ca3d56347c624463d46cf2e2a2109a7d6d07c7"
+    },
+    {
+      "path": "medium/details-history.glb",
+      "triangles": 15570,
+      "bytes": 144540,
+      "sha256": "059669acb9d875711db488976ae21cca5bc9f149ad415bd8b8dca82ee828933f"
+    },
+    {
+      "path": "medium/details-north.glb",
+      "triangles": 5448,
+      "bytes": 56380,
+      "sha256": "f5f92b268eb96232dca7d715eca45fbeeab55a6fe71921294cae4025b6064c35"
+    },
+    {
+      "path": "medium/details-plaza.glb",
+      "triangles": 69319,
+      "bytes": 531252,
+      "sha256": "413d6ab7ad25438924146412e5beb74466d28549da0b8221704b963dd343a98e"
+    },
+    {
+      "path": "medium/details-sport.glb",
+      "triangles": 36088,
+      "bytes": 238444,
+      "sha256": "87963ca9c9e99f1e62046c248104fbd0208abdd45dcee437362ddf2826640f5a"
+    },
+    {
+      "path": "medium/room-bridge.glb",
+      "triangles": 692137,
+      "bytes": 6771160,
+      "sha256": "1fc7afad94c58207fbcdfc1f08bdc18bd139c957f4e8f070a46e6c329a81759b"
+    },
+    {
+      "path": "medium/room-class.glb",
+      "triangles": 236794,
+      "bytes": 2453528,
+      "sha256": "c11d50ccc660f7130ade3dcfa807680638e862e3deff654888b35e86b124298f"
+    },
+    {
+      "path": "medium/room-concert.glb",
+      "triangles": 105387,
+      "bytes": 1049140,
+      "sha256": "4635a24173303d5afe4d3a559d2a6e7be37ea463e415bf067839ed60316e5861"
+    },
+    {
+      "path": "medium/room-dining.glb",
+      "triangles": 65604,
+      "bytes": 763060,
+      "sha256": "b3d25ecf13cdd9283d7c4d5fd903e7b3babe1cc855c7a9f2ab0c72b22b6df8e9"
+    },
+    {
+      "path": "medium/room-dorm.glb",
+      "triangles": 35759,
+      "bytes": 387188,
+      "sha256": "6158b9fea899d55ad21e65183147b43e36135c8f4bb5164f2c37f3961dfe5447"
+    },
+    {
+      "path": "medium/room-gym.glb",
+      "triangles": 112363,
+      "bytes": 970760,
+      "sha256": "ef86e44e8021e7e22fe8bf7f1c88ed0fc2503ab0dc1afac282855721c19f0f8e"
+    },
+    {
+      "path": "medium/room-library.glb",
+      "triangles": 65128,
+      "bytes": 798428,
+      "sha256": "1604b281be54b1211f1e9caac50ce2a324ebb792daf56b84de7a36235101422b"
+    },
+    {
+      "path": "medium/room-science.glb",
+      "triangles": 47334,
+      "bytes": 532052,
+      "sha256": "706290772a3f62f9f3e2893b849efc4dd4d5d8aabbd6c87d149fc8087bb241eb"
+    },
+    {
+      "path": "medium/room-store.glb",
+      "triangles": 29216,
+      "bytes": 377276,
+      "sha256": "5f3feacef28a427a92431220ff672d7eb6da7aa7498e47cd8e356bdebf155f41"
+    },
+    {
+      "path": "medium/walker.glb",
+      "triangles": 198262,
+      "bytes": 1067212,
+      "sha256": "ca5641f0a7ce781497e7f4523132728a042a8d7124dc6eeefe8f8d3b83571ade"
+    }
+  ],
+  "shade": {
+    "path": "shade.zlib",
+    "bytes": 396703,
+    "sha256": "f4712040d6ceb48da60c628b37f994c27f3c900a88a00b1610a369dadbe14aa9"
+  }
+}

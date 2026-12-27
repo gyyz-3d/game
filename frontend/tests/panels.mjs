@@ -41,7 +41,7 @@ try {
         });
       }
     };
-    await page.goto(pathToFileURL(resolve("../dist/index.html")).href, {
+    await page.goto(pathToFileURL(resolve("../dist/classic/index.html")).href, {
       timeout: 30000,
     });
     await page.waitForSelector("html[data-ready=yes]");
@@ -110,7 +110,10 @@ try {
       await page.tap('[data-do="menu"]');
       await page.tap('#body [data-do="cars"]');
       await page.locator(".cards button").first().tap();
-      await page.waitForFunction(() => roam().player.mode === 1);
+      // 4210 exposes driving mode only after the full boarding animation.
+      await page.waitForFunction(() => roam().player.mode === 1, undefined, {
+        timeout: 120000,
+      });
     } else {
       await page.keyboard.press("i");
       await page.keyboard.press("1");

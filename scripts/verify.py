@@ -6,6 +6,7 @@ import zlib
 
 import build_game
 import build_viewer
+import verify_world
 
 
 def release_notes(tag):
@@ -22,8 +23,9 @@ def release_notes(tag):
 
 
 notes = release_notes(*sys.argv[1:]) if sys.argv[1:] else None
-build_game.build()
+build_game.build(reference=True)
 build_viewer.build()
+verify_world.check()
 for output in (build_game.OUTPUT, build_viewer.OUTPUT):
     html = output.read_bytes()
     if not html.rstrip().endswith(b"</html>") or re.search(rb"\{\{[A-Z]+\}\}", html):

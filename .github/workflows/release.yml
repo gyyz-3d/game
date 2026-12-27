@@ -25,13 +25,15 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           pixi run verify "$TAG"
-          cp dist/index.html "gyyz-game-$TAG.html"
+          pixi run python scripts/build_world.py
+          cp dist/offline.html "gyyz-game-$TAG.html"
+          cp dist/gyyz-high.zip "gyyz-high-$TAG.zip"
           cp dist/model/index.html "gyyz-viewer-$TAG.html"
-          sha256sum "gyyz-game-$TAG.html" "gyyz-viewer-$TAG.html" > SHA256SUMS.txt
+          sha256sum "gyyz-game-$TAG.html" "gyyz-high-$TAG.zip" "gyyz-viewer-$TAG.html" > SHA256SUMS.txt
       - name: 创建 Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" "gyyz-game-$TAG.html" "gyyz-viewer-$TAG.html" SHA256SUMS.txt \
+          gh release create "$TAG" "gyyz-game-$TAG.html" "gyyz-high-$TAG.zip" "gyyz-viewer-$TAG.html" SHA256SUMS.txt \
             --verify-tag --title "漫游贵阳一中 · $TAG" --notes-file dist/release-notes.md

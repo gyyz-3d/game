@@ -37,9 +37,13 @@ jobs:
       - run: pixi run setup
 
       - run: pixi run verify
+      - name: 仅收集分包网页版与独立模型展示页
+        run: |
+          cp -R dist/online dist/pages
+          cp -R dist/model dist/pages/model
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: dist
+          path: dist/pages
         if: github.ref == 'refs/heads/main'
 
   deploy:

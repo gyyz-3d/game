@@ -1,0 +1,93 @@
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .625rem;
+}
+.action-grid button {
+  justify-content: space-between;
+  min-width: 0;
+  white-space: normal;
+  height: auto;
+  min-height: 46px;
+  line-height: 1.35;
+  padding-block: .65rem;
+}
+#sheet[data-mode="search"] { width: min(650px,94vw); }
+.directory { display: grid; gap: 1rem; }
+.directory-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .25rem;
+  max-height: min(37vh, 26rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .125rem;
+}
+.directory-list button {
+  justify-content: space-between;
+  height: auto;
+  min-height: 44px;
+  text-align: start;
+  white-space: normal;
+  line-height: 1.35;
+  padding-block: .5rem;
+}
+.landmark {
+  background: var(--card);
+  border-radius: var(--radius-md, 14px);
+  padding: 1.1rem 1.2rem;
+}
+#body .landmark h3 { margin: .15rem 0; font-size: 1.28rem; }
+#body .landmark p { margin: .3rem 0 .8rem; font-size: .94rem; color: var(--paper); }
+#sheet[data-mode=share] input {
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: .75rem;
+  border-radius: .65rem;
+  color: var(--paper);
+  width: 100%;
+}
+#sheet header button, #mapTour, #mobileKeys button { min-height: 44px; min-width: 44px; }
+#sheet h2 { line-height: 1.25; }
+#loading,#loading main,#loading footer { color: #f3f9fa; --accent-text: #adebdf; --gray:#e1e8eb; }
+#game-shell [hidden] { display: none !important; }
+#toast { top: 15%; }
+#where { max-width: min(36vw, 310px); overflow: hidden; }
+#where small,#where #guideLabel { letter-spacing: .08em; }
+#place { min-width: 0; }
+#where { grid-template-columns: minmax(0,1fr); }
+#touch button { font-size: 13px; }
+@media (max-width: 650px) {
+  #where { max-width: 42vw; padding-right: .6rem; }
+  #where small { letter-spacing: .02em; }
+  #where #guideLabel { font-size: 10px; }
+  .cluster { --btn: 42px; gap: 5px; }
+  #day { padding-inline: .64rem; }
+  #period,#weather { display:none; }
+  .action-grid { gap: .45rem; }
+  .action-grid button { padding-inline: .65rem; }
+  .action-grid kbd { display: none; }
+  .directory-list { grid-template-columns: 1fr; }
+  #body .landmark p { font-size: .87rem; line-height: 1.52; }
+  #toast { top: 28%; }
+}
+@media(max-height:520px){
+  #where:enabled ~ #compass { top: 70px; }
+  #toast { top: 29%; }
+  #sheet header { flex-shrink: 0; }
+}
+@media(max-width:360px){#where{max-width:38vw}#where small{font-size:9px}.cluster{--btn:40px}}
+
+/* Keep the segment labels readable at 320 px without shrinking tap targets. */
+#sheet button.astryx-segmented-control-item { min-height: 44px; }
+#sheet .landmark button { min-height: 44px; }
+@media(max-width: 470px) {
+  #sheet .astryx-segmented-control-item { padding-inline: 3px; font-size: .85rem; }
+  #sheet [data-astryx-segment-title] { white-space: normal; line-height: 1.15; text-overflow: clip; }
+  #sheet .action-grid button { justify-content: flex-start; gap: .55rem; text-align: start; }
+  #sheet .action-grid button svg { flex-shrink: 0; }
+}
+@media(max-width: 365px) {
+  #sheet .action-grid button { padding-inline: .48rem; gap: .4rem; font-size: .85rem; }
+  #sheet .action-grid button svg { width: 18px; }
+}
