@@ -38,6 +38,7 @@ export function destinationAt(
 export class Motion {
   speed = 0;
   odometer = 0;
+  steering = 0;
   drive = 0;
   landing = false;
   altitude = 0;
@@ -46,7 +47,11 @@ export class Motion {
   private eye = NaN;
   private readonly forward = new Vector3();
   reset() {
-    this.drive = this.speed = this.altitude = 0;
+    this.steering =
+      this.drive =
+      this.speed =
+      this.altitude =
+        0;
     this.landing = false;
     this.eye = NaN;
     this.mode = "walk";
@@ -78,6 +83,7 @@ export class Motion {
       velocity = [-Math.sin(toward) * speed, 0, -Math.cos(toward) * speed];
     } else if (riding) {
       const car = this.mode === "car";
+      this.steering = clamp(side, -1, 1);
       const throttle = clamp(forward, -1, 1);
       const max = car ? (fast ? 31 : 18) : (fast ? 9 : 5.6);
       const target = held("Space")
@@ -91,7 +97,7 @@ export class Motion {
         ? 6
         : 4;
       this.drive += clamp(target - this.drive, -rate * dt, rate * dt);
-      bearing -= clamp(this.drive, -1, 1) * clamp(side, -1, 1) * dt *
+      bearing -= clamp(this.drive, -1, 1) * this.steering * dt *
         (car ? 1.2 : 1.85);
       velocity = [
         -Math.sin(bearing) * this.drive,

@@ -13,6 +13,9 @@ import {
   Vector3,
 } from "three";
 import { Activities } from "./activities";
+import { plateOrbiter } from "./orbiter";
+import type { Motion } from "./motion";
+import { VehicleRig } from "./vehicle-rig";
 import { RoomLife } from "./room-life";
 import { RoomPeople } from "./room-people";
 import { rooms } from "./directory";
@@ -70,6 +73,11 @@ export class Interior {
           side: 2,
           flatShading: true,
         });
+        const label = root.getObjectByName("drinkLabel") as Mesh | undefined;
+        if (label) {
+          label.material = print.material;
+          root.getObjectByName("interactive207")!.add(label);
+        }
       } catch (error) {
         release(root);
         throw error;
@@ -132,8 +140,7 @@ type CarCue = "sopenCar" | "scloseCar" | "signite";
 
 export class Fleet {
   readonly root = new Group();
-  private wheels: Group[] = [];
-  private pedals: Group[] = [];
+  private rig?: VehicleRig;
   private doors: Group[] = [];
   private mask = 0;
   private readonly swings = new Float32Array(4);
@@ -163,8 +170,7 @@ export class Fleet {
 
   private detach() {
     for (const group of [...this.root.children]) release(group);
-    this.wheels = [];
-    this.pedals = [];
+    this.rig = undefined;
     this.doors = [];
     this.key = this.model = "";
   }
@@ -228,6 +234,7 @@ export class Fleet {
     }
     const key = stream.model(name);
     const root = await stream.parse(key);
+    if (craft) await plateOrbiter(root, stream);
     this.clear();
     this.craft = craft;
     this.paint = paint;
@@ -240,6 +247,7 @@ export class Fleet {
     if (key === this.model) return;
     const previous = this.root.children[0];
     const model = await stream.parse(key);
+    if (name === "Orbiter") await plateOrbiter(model, stream);
     if (previous !== this.root.children[0] || key !== stream.model(name)) {
       release(model);
       return;
@@ -275,15 +283,6 @@ export class Fleet {
       }
       const tag = Number(mesh.name.match(/\d+/)?.[0]);
       let joint: Group | undefined;
-      if (mesh.name.startsWith("wheel")) {
-        const centre = bike
-          ? new Vector3(0, .343, tag === 1 ? .534 : -.534)
-          : new Vector3((tag % 2 ? -1 : 1) * .85, .377, tag <= 2 ? -1.5 : 1.5);
-        joint = pivot(centre, this.wheels);
-      }
-      if (mesh.name.startsWith("pedal")) {
-        joint = pivot(new Vector3(0, .316, .094), this.pedals);
-      }
       if (mesh.name.startsWith("door") || mesh.name.startsWith("pane")) {
         joint = this.doors[tag - 10];
       }
@@ -291,6 +290,9 @@ export class Fleet {
         mesh.position.sub(joint.position);
         joint.add(mesh);
       }
+    }
+    if (this.craft || model.getObjectByName("wheel1")) {
+      this.rig = new VehicleRig(model, bike, this.craft);
     }
     if (car || bike) {
       const shade = new Mesh(
@@ -394,6 +396,8 @@ export class Fleet {
     camera: PerspectiveCamera,
     avatar: Avatar,
     body: CampusPhysics,
+    motion: Motion,
+    hour: number,
   ) {
     if (!this.key) return;
     const car = this.transfer?.car ?? this.parked?.pose ?? pose;
@@ -417,11 +421,16 @@ export class Fleet {
       ? this.animate(dt, camera, avatar, body)
       : undefined;
     if (!this.parked) {
-      for (const wheel of this.wheels) {
-        wheel.rotation.x = -metres / (this.key === "Bicycle" ? .343 : .377);
-      }
+      this.rig?.update(
+        dt,
+        metres,
+        crank,
+        motion.steering,
+        motion.drive < 0 ? -motion.speed : motion.speed,
+        motion.altitude,
+        hour,
+      );
     }
-    for (const pedal of this.pedals) pedal.rotation.x = -crank + Math.PI / 2;
     for (let i = 0; i < this.doors.length; i++) {
       const door = this.doors[i];
       const open = !!(this.mask & (1 << i));

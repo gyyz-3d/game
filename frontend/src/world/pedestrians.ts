@@ -1,4 +1,5 @@
 import { Group } from "three";
+import type { Wardrobe } from "./walker";
 import { Avatar, type Suit } from "./avatar";
 import { Greeting } from "./room-people";
 import type { CampusPhysics } from "./physics";
@@ -48,7 +49,13 @@ const routes: [string, number, number, number?, number?][] = [
   ["senxun", 25, 34, 2, 32],
   ["sport", 18, 6, 18, 27],
 ];
-type Lane = { from: Pose; to: Pose; length: number; checked?: boolean };
+type Lane = {
+  from: Pose;
+  to: Pose;
+  length: number;
+  visitor: number;
+  checked?: boolean;
+};
 const range = (a: Pose, b: Pose) => Math.hypot(a.x - b.x, a.z - b.z);
 const bearing = (a: Pose, b: Pose) => Math.atan2(a.x - b.x, a.z - b.z);
 
@@ -135,7 +142,17 @@ export class Pedestrians {
       const to = { ...origin, x: origin.x + u, z: origin.z + v };
       const length = range(from, to);
       from.yaw = bearing(from, length ? to : origin);
-      return { from, to, length };
+      // 4.2 also showed visitors in everyday clothes mixed in among
+      // students. Give a handful of the existing paths those appearances.
+      const guests: Record<string, number> = {
+        admin: 4,
+        lake: 5,
+        nanming: 6,
+        library: 7,
+        science: 8,
+      };
+      const visitor = length ? 0 : guests[id] ?? 0;
+      return { from, to, length, visitor };
     });
   }
   // Check only the nearby routes, once per route. A changed collision model
@@ -172,7 +189,13 @@ export class Pedestrians {
       student.place(lane);
     }
   }
-  update(dt: number, pose: Pose, enabled: boolean, env: Environment) {
+  update(
+    dt: number,
+    pose: Pose,
+    enabled: boolean,
+    env: Environment,
+    models?: Wardrobe,
+  ) {
     this.greeting.update(dt);
     this.root.visible = enabled;
     this.peer = undefined;
@@ -188,6 +211,7 @@ export class Pedestrians {
       s.update(dt, pose, suit);
       const { x, y, z } = s.pose;
       const d = Math.hypot(x - pose.x, y - pose.y, z - pose.z);
+      s.avatar.detail(d < 9 ? models : undefined, s.lane.visitor);
       if (
         d < radius && s.avatar.root.visible &&
         this.campus.cameraDistance([pose.x, pose.y + 1.5, pose.z], [

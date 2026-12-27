@@ -7,6 +7,7 @@ import {
   Matrix4,
   MeshStandardMaterial,
 } from "three";
+import type { Wardrobe } from "./walker";
 import { release } from "./stream";
 import type { Pose, TextPair } from "./types";
 
@@ -230,6 +231,9 @@ function lunchTray() {
 export class RoomLife {
   private readonly locations: Point[];
   private serving = false;
+  get carrying() {
+    return this.serving;
+  }
   private tray?: Group;
   constructor(key: string, private root: Group, private backpack = false) {
     this.locations = points[key] ?? [];
@@ -254,14 +258,14 @@ export class RoomLife {
     return nearest;
   }
 
-  interact(pose: Pose): RoomAction | undefined {
+  interact(pose: Pose, models?: Wardrobe): RoomAction | undefined {
     const action = this.near(pose);
     if (!action) return;
     if (action.backpack !== undefined) this.backpack = action.backpack;
     if (action.cue === "smeal") {
       this.serving = action === meal;
       if (action.seat) {
-        this.tray = lunchTray();
+        this.tray = models?.lunch() ?? lunchTray();
         this.tray.position.set(action.seat.x, .938, action.seat.z - .427);
         this.root.add(this.tray);
       }

@@ -12,6 +12,8 @@ import {
   TorusGeometry,
   Vector3,
 } from "three";
+import type { Stream } from "./stream";
+import { ParkedDetail } from "./parked-detail";
 import type { CampusPhysics } from "./physics";
 import type { Mode, Pose, Vec3 } from "./types";
 
@@ -353,7 +355,10 @@ export class Parking {
   private closest?: Vehicle;
   private detailed?: Vehicle;
 
-  constructor(private scene: Scene) {}
+  private preview?: ParkedDetail;
+  constructor(private scene: Scene, stream?: Stream) {
+    if (stream) this.preview = new ParkedDetail(scene, stream, colours);
+  }
 
   parked(mode: Mode, paint = 0) {
     return this.fixed.find((v) => v.mode === mode && v.paint === paint);
@@ -494,7 +499,7 @@ export class Parking {
     const { x, y, z, yaw } = v.pose;
     const d = distance(viewer, v.pose);
     if (d > 100) return;
-    if (v !== this.detailed) {
+    if (v !== this.detailed && !this.preview?.shows(v)) {
       this.draw(v.mode === "car" ? v.paint : v.mode, x, y, z, yaw);
     }
     const reach = v.craft ? 7 : v.mode === "car" ? 5.5 : 2.25;
@@ -513,6 +518,13 @@ export class Parking {
     detailed?: Vehicle,
   ) {
     this.detailed = detailed;
+    this.preview?.update(
+      this.fixed,
+      body.pose,
+      city,
+      !indoors && mode === "walk",
+      detailed,
+    );
     this.closest = undefined;
     if (mode === "walk") this.occupied = undefined;
     for (const batch of this.batches.values()) batch.count = 0;
@@ -537,6 +549,7 @@ export class Parking {
   }
 
   dispose() {
+    this.preview?.clear();
     for (const key of this.batches.keys()) this.remove(key);
     this.reset();
   }

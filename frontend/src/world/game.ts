@@ -7,6 +7,7 @@ import { Parking, type Vehicle } from "./parking";
 import { Pedestrians } from "./pedestrians";
 import { seatNear } from "./rest";
 import { Avatar } from "./avatar";
+import { Cast } from "./walker";
 import type { Launch } from "./boot";
 import {
   Conditions,
@@ -40,6 +41,7 @@ export class Game {
   readonly conditions: Conditions;
   readonly sound: Soundscape;
   private readonly people: Pedestrians;
+  private readonly cast: Cast;
   private readonly cat: CampusCat;
   private readonly parking: Parking;
   private readonly wings: Pose[];
@@ -170,7 +172,14 @@ export class Game {
     this.tier = this.stream.models = this.conditions.env.models;
     this.first = !!launch.request.origin;
     this.wings = wingPoints(campus);
-    this.parking = new Parking(scene.scene);
+    this.parking = new Parking(scene.scene, this.stream);
+    this.cast = new Cast(
+      this.stream,
+      () =>
+        this.toast(
+          this.t("人物细节暂时无法加载", "Character detail unavailable"),
+        ),
+    );
     this.atlas = new Atlas(
       this.catalog.landmarks,
       points,
@@ -310,7 +319,7 @@ export class Game {
         return {
           label: next.label[this.lang],
           run: () => {
-            const action = room.life.interact(this.pose);
+            const action = room.life.interact(this.pose, this.cast.current);
             if (!action) return;
             this.stopWalking();
             if (action.seat) {
@@ -1059,6 +1068,8 @@ export class Game {
       this.scene.camera,
       this.avatar,
       this.body,
+      this.motion,
+      this.conditions.env.hour,
     );
     if (cue) this.sound.cue(cue);
     const env = this.conditions.update(dt, !!this.floor);
@@ -1081,8 +1092,14 @@ export class Game {
       this.fleet.parked,
     );
     env.district = this.district;
-    this.people.update(dt, pose, !this.floor && !this.city, env);
-    this.floor?.people.update(dt, pose);
+    const nearby = this.floor?.people.nearby ??
+      (!this.city && this.people.nearby);
+    const models = this.cast.models(
+      env.models > 0 && dt > 0 && (this.avatar.root.visible || nearby),
+    );
+    this.avatar.detail(models, 0, this.floor?.life.carrying);
+    this.people.update(dt, pose, !this.floor && !this.city, env, models);
+    this.floor?.people.update(dt, pose, models);
     this.floor?.life.update(dt);
     if (this.floor?.activity.update(dt)) this.sound.cue("sswish");
     this.scene.update(dt, env);
@@ -1299,6 +1316,7 @@ export class Game {
     this.people.dispose();
     this.cat.dispose();
     this.avatar.dispose();
+    this.cast.dispose();
     this.scene.dispose();
   }
 }

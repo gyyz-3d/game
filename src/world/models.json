@@ -3,8 +3,8 @@
   "models": [
     {
       "path": "/campus-preview/guiyang-yizhong.glb",
-      "bytes": 707580,
-      "sha256": "5050b5384e59bb017fb0b8ab625fe21df6e2a243985b7c1dadafb5d8832a14c6"
+      "bytes": 707764,
+      "sha256": "571f31f5f8e62869b584fdecf342020ffc3b3af44234c22a52480f9f83dbf626"
     },
     {
       "path": "/campus-preview/guiyang-north.glb",
@@ -23,8 +23,8 @@
     },
     {
       "path": "/campus-preview/guiyang-history.glb",
-      "bytes": 88716,
-      "sha256": "26c2157b2bc7103919dff38da9799a6f765ba04fcd9b52b4006193228596cab2"
+      "bytes": 337448,
+      "sha256": "8fbd82ec33c69bcedc11913321b28bd3abfb2c568c74c852590076d43964dbd6"
     },
     {
       "path": "/campus-preview/guiyang-boya.glb",
@@ -38,8 +38,8 @@
     },
     {
       "path": "/campus-preview/guiyang-plaza.glb",
-      "bytes": 510160,
-      "sha256": "a94d6be3619f4935ae68c473323740449690fbc3d973e63eda2fdf935a52aeef"
+      "bytes": 575808,
+      "sha256": "b0c769f377bf6854f9268ebefa8366ac1e648c2b5d7b992b06120a7643d5a876"
     },
     {
       "path": "/campus-preview/guiyang-courts.glb",

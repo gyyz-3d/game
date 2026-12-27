@@ -22,9 +22,14 @@ def digest(data):
 
 def sources(high=False):
     yield "runtime", BUNDLE / "world.js"
+    yield "thread", GAME / "assets/images/imgthread.png"
     yield "print", GAME / "assets/images/imgschoolprint.png"
     yield "land", GAME / "assets/images/land.webp"
     yield "surround", GAME / "assets/images/imgsurround.png"
+    yield "orbiter", GAME / "assets/images/imgOrbiter.jpg"
+    yield "orbiterLights", GAME / "assets/images/imgLights.jpg"
+    yield "hull", GAME / "assets/images/hull.webp"
+    yield "hullA", GAME / "assets/data/hullA.zlib"
     for group, items in (("car", (9, 10, 1)), ("card", range(9)), ("cardwing", range(9))):
         for index, number in enumerate(items):
             yield f"{group}{index}", GAME / f"assets/images/img{group}{number}.webp"
@@ -143,7 +148,7 @@ def build(shell, css, stops):
     # Include each actual model, texture and collision mesh, once per physical file.
     # Exclude UI previews, map, transport encoding and the future Electron runtime.
     model_bytes = sum(v["bytes"] for key, v in detailed.items() if
-                      v["path"].endswith(".glb.js") or key in ("land", "shade") or key.lower().endswith("print"))
+                      v["path"].endswith(".glb.js") or key in ("land", "shade", "orbiter", "orbiterLights", "hull", "hullA", "thread") or key.lower().endswith("print"))
     sizes = {"web": total_bytes(site), "singleHtml": len(offline), "highModels": model_bytes,
              "highDirectory": total_bytes(desktop)}
     for name, limit in [("web", ONLINE_LIMIT), ("highModels", MODEL_LIMIT)]:

@@ -11,6 +11,7 @@ import {
   RingGeometry,
   Vector3,
 } from "three";
+import { Figure, type Wardrobe } from "./walker";
 import type { Mode, Vec3 } from "./types";
 
 const red = 0xbd2035, gold = 0xffba32, white = 0xf9f8f3, trim = 0x8f1427;
@@ -549,8 +550,12 @@ function free(pelvis: Group) {
   });
 }
 
+export type Costume = ReturnType<typeof costume>;
+
 /** Feet are the origin. The controller owns heading, location and visibility. */
 export class Avatar {
+  private figure?: Figure;
+  private roll = 0;
   readonly root = new Group();
   posture: "standing" | "swimming" | "seated" = "standing";
   private readonly material = new MeshLambertMaterial({
@@ -681,7 +686,7 @@ export class Avatar {
       this.stride =
         (this.stride + dt * Math.min(speed * stance / (2 * reach), 2.65)) % 1;
     }
-    const roll = Math.sin(this.stride * 2 * Math.PI) * moving;
+    const roll = this.roll = Math.sin(this.stride * 2 * Math.PI) * moving;
     const crouch = mode === "walk" && !seated && grounded ? this.crouch : 0;
     const lean = seated
       ? -.075
@@ -779,7 +784,26 @@ export class Avatar {
       }
     }
   }
+  detail(models?: Wardrobe, visitor = 0, meal = false) {
+    if (this.figure?.models !== models) {
+      this.figure?.dispose();
+      this.figure = models ? new Figure(models) : undefined;
+      if (this.figure) this.root.add(this.figure.root);
+    }
+    this.figure?.sync(
+      this.rig,
+      this.time,
+      this.roll,
+      this.wave,
+      this.girl,
+      this.suit,
+      !!this.bag?.visible,
+      meal,
+      visitor,
+    );
+  }
   dispose() {
+    this.figure?.dispose();
     free(this.rig.pelvis);
     this.material.dispose();
     this.glow.dispose();

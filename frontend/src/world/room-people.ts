@@ -10,6 +10,7 @@ import {
   Vector3,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import type { Wardrobe } from "./walker";
 import { Avatar, shadow, type Suit } from "./avatar";
 import type { CampusPhysics } from "./physics";
 import { type Occupant, occupants } from "./room-people-data";
@@ -179,9 +180,11 @@ export class RoomPeople {
     }
     return model;
   }
-  update(dt: number, player: Pose) {
+  update(dt: number, player: Pose, models?: Wardrobe) {
     this.greeting.update(dt);
     if (this.waving && (this.remaining -= dt) <= 0) this.waving = undefined;
+    // Only the student in conversation range leaves the instanced crowd.
+    const featured = models && (this.waving ?? this.peer);
     this.peer = undefined;
     this.count = 0;
     let radius = 5;
@@ -198,20 +201,21 @@ export class RoomPeople {
       const horizontal = dx * dx + dz * dz;
       const visible = Math.abs(player.y - s.floor) < 3.25 &&
         horizontal <= 24 * 24 && horizontal >= .48 * .48;
-      const batched = visible && !s.path && !waving;
+      const batched = visible && !s.path && !waving && s !== featured;
       if (s.batched !== batched) {
         s.batched = batched;
         changed = true;
       }
       if (!visible) continue;
       this.count++;
-      if (s.path || waving) {
+      if (!batched) {
         const model = this.rig(s);
         model.root.visible = true;
         model.root.scale.setScalar(s.scale);
         model.root.position.set(x, y, z);
         model.root.rotation.y = yaw;
         model.update(dt, speed, "walk", true);
+        model.detail(s === featured ? models : undefined, s.path ? 2 : 1);
       }
       const eye = player.y + 1.5, head = y + (s.seat ? .78 : 1.56) * s.scale;
       const d = Math.hypot(dx, head - eye, dz);

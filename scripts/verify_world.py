@@ -106,6 +106,8 @@ def check_models(web, desktop):
     require(tiers["medium"] and tiers["medium"] == tiers["high"] and tiers["district"],
             "Incomplete medium, high or street layers")
     expected["shade"] = layers["shade"]
+    alpha = (ROOT / "src/game/assets/data/hullA.zlib").read_bytes()
+    expected["hullA"] = {"path": "hullA.zlib", "bytes": len(alpha), "sha256": sha256(alpha).hexdigest()}
     for key, item in expected.items():
         source = Path(item["path"])
         digest = item["sha256"]
@@ -159,7 +161,7 @@ def check():
         "startupBytes": startup,
     }, "Incorrect game-support v2 or startup budget")
     models = sum(ref["bytes"] for key, ref in desktop.items()
-                 if ref["path"].endswith(".glb.js") or key in ("land", "shade")
+                 if ref["path"].endswith(".glb.js") or key in ("land", "shade", "orbiter", "orbiterLights", "hull", "hullA", "thread")
                  or key.lower().endswith("print"))
     sizes = {"web": check_files(WEB, web), "singleHtml": single.stat().st_size,
              "highModels": models, "highDirectory": check_files(DESKTOP, desktop)}
