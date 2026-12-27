@@ -16,6 +16,9 @@ async function client(url, touch = false) {
     viewport: touch ? { width: 375, height: 812 } : { width: 960, height: 600 },
     isMobile: touch,
     hasTouch: touch,
+    // Limit software rasterization in CI without changing the CSS viewport,
+    // asset tier or simulation. Performance runs use the full drawing buffer.
+    deviceScaleFactor: Deno.env.get("CI") ? .5 : 1,
     colorScheme: touch ? "dark" : "light",
   });
   page.setDefaultTimeout(45000);
@@ -195,6 +198,9 @@ async function offline(file, edition, touch) {
   await page.waitForFunction(
     (key) => roam().assets.loaded.includes(key),
     high ? "hd-details-garden" : "details-garden",
+    // The stream schedules one zone per simulation tick, including all
+    // intervening base meshes before the target detail can be installed.
+    { timeout: 180000 },
   );
   const r = await state(page);
   assert.equal(r.edition, edition);
