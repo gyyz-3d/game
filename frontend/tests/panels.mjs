@@ -72,6 +72,8 @@ try {
       "1",
     );
     assert.equal(await page.evaluate(() => roam().quality), 2);
+    // 软件渲染下恢复移动端默认画质，避免车辆切换等待高分辨率阴影。
+    if (mobile) await page.getByText("流畅", { exact: true }).tap();
     await page.keyboard.press("Escape");
     assert.ok(await page.locator('#body [data-do="light"]:focus').count());
     await page.keyboard.press("m");
