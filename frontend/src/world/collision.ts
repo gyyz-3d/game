@@ -112,7 +112,12 @@ function plaza(f: Frame) {
   f.ramp(0, 20, 23, 24, .9, .16);
   for (const side of signs) {
     f.wall(side * 19.5, 0, 27, 18.6, 19.3);
-    for (const z of [-6, 0, 6]) f.wall(side * 5.7, z, .65, .78, 7.45);
+    // Relief between the four masonry piers, with a clear aisle on
+    // either side of the scale model.
+    f.wall(side * 5.35, -.077, 1.3, 6.955, 7.44);
+    for (const z of [-8.1, -3.95, 3.95, 8.1]) {
+      f.wall(side * 5.65, z, .57, .76, 7.44);
+    }
     f.wall(side * 3.46, 21.5, .09, 2.8, 1.8);
     f.wall(side * 17.78, 94.31, 4.9, 6.3, 3.8);
     f.wall(side * 15, 13, 10.4, 2.8, 1.1);

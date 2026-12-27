@@ -9,6 +9,7 @@ import {
   type Object3D,
   Vector3,
 } from "three";
+import type { Gilt } from "./scenery-metal";
 import { canopy } from "./scenery-canopy";
 import { classify } from "./scenery-finishes";
 import { paintCampus, type WeatherUniforms } from "./scenery-light";
@@ -25,14 +26,19 @@ export function prepareCampus(
   paint: MeshLambertMaterial,
   zone: string,
   state: WeatherUniforms,
+  gilt: Gilt,
 ) {
   const crowns: Crown[] = [], trunks: Plant[] = [], branches: Plant[] = [];
   root.updateMatrixWorld(true);
   root.traverse((object) => {
     if (!(object instanceof Mesh)) return;
     if (object.name.startsWith("archive_")) return;
-    object.material = paint;
     object.castShadow = object.receiveShadow = true;
+    if (object.name.startsWith("brass_")) {
+      object.material = gilt.material();
+      return;
+    }
+    object.material = paint;
     if (object.name === "base") object.renderOrder = 1;
     const geometry: BufferGeometry = object.geometry;
     const tags = classify(geometry, zone);

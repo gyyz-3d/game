@@ -275,10 +275,22 @@ export class PlazaPuddles {
     mirror.projectionMatrixInverse.copy(projection).invert();
   }
 
+  captureSquare(
+    renderer: WebGLRenderer,
+    scene: Scene,
+    camera: PerspectiveCamera,
+    target: WebGLRenderTarget,
+  ) {
+    camera.layers.enable(skyline);
+    camera.layers.enable(proxy);
+    this.render(renderer, scene, target, camera);
+  }
+
   private render(
     renderer: WebGLRenderer,
     scene: Scene,
     target: WebGLRenderTarget,
+    camera = this.mirror,
   ) {
     const previous = renderer.getRenderTarget();
     const cube = renderer.getActiveCubeFace(),
@@ -301,9 +313,11 @@ export class PlazaPuddles {
       renderer.autoClear = true;
       info.autoReset = false;
       renderer.setRenderTarget(target);
-      renderer.render(scene, this.mirror);
-      this.stats.calls = info.render.calls - calls;
-      this.stats.triangles = info.render.triangles - triangles;
+      renderer.render(scene, camera);
+      if (camera === this.mirror) {
+        this.stats.calls = info.render.calls - calls;
+        this.stats.triangles = info.render.triangles - triangles;
+      }
     } finally {
       for (let i = 0; i < previews.length; i++) {
         previews[i].model.visible = previews[i].visible;

@@ -19,6 +19,7 @@ import {
   WeatherUniforms,
 } from "./scenery-light";
 import { fineLayer, type PlazaPuddles } from "./scenery-puddles";
+import { Gilt } from "./scenery-metal";
 import { horizon } from "./scenery-horizon";
 import { winterGarden } from "./scenery-garden";
 import { prepareCampus } from "./scenery-foliage";
@@ -37,6 +38,7 @@ export class Scenery {
   readonly reflectionStats: Readonly<PlazaPuddles["stats"]> =
     this.state.puddles.stats;
   private readonly sky = makeSky(this.state);
+  private readonly gilt = new Gilt(this.state);
   private readonly hills = horizon(this.state);
   private readonly air = new Atmosphere(this.state);
   private readonly groves = new Set<
@@ -97,7 +99,7 @@ export class Scenery {
 
   prepare(zone: string, root: Object3D) {
     const paint = paintCampus(this.state);
-    const grove = prepareCampus(root, paint, zone, this.state);
+    const grove = prepareCampus(root, paint, zone, this.state, this.gilt);
     if (grove) {
       this.groves.add(grove);
       root.addEventListener("removed", () => this.groves.delete(grove));
@@ -202,6 +204,7 @@ export class Scenery {
     }
     for (const snow of this.gardenSnow) snow.visible = env.weather !== "clear";
     this.air.update(dt, env, this.camera);
+    this.gilt.update(this.renderer, this.scene, this.camera, env);
     this.state.puddles.update(
       this.renderer,
       this.scene,
@@ -218,6 +221,7 @@ export class Scenery {
   dispose() {
     this.state.contact.value?.dispose();
     this.state.puddles.dispose();
+    this.gilt.dispose();
     this.hills.geometry.dispose();
     this.hills.material.dispose();
     this.sky.geometry.dispose();

@@ -165,7 +165,21 @@ export class Stream {
     this.scene.prepare(zone.replace(/^hd-/, ""), root);
     this.outdoor.add(root);
     this.loaded.set(zone, root);
-    if (zone.includes("details-")) return;
+    if (zone.includes("details-")) {
+      const low = this.loaded.get(zone.replace(/^(hd-)?details-/, ""));
+      // A separately finished part replaces its lightweight counterpart
+      // only once the new mesh is usable. The rest of the facade stays put.
+      for (const piece of root.children) {
+        if (!piece.name.startsWith("brass_")) continue;
+        const base = low?.getObjectByName(piece.name);
+        if (!base) continue;
+        base.visible = false;
+        root.addEventListener("removed", () => {
+          base.visible = true;
+        });
+      }
+      return;
+    }
     if (zone === "base") {
       for (const key of this.loaded.keys()) this.preview(key, false);
     } else this.preview(zone, false);
