@@ -128,7 +128,7 @@ export function wingPoints(campus: CampusPhysics): Pose[] {
   const angle = .075, c = Math.cos(angle), s = Math.sin(angle);
   return teaching.flatMap(([cx, cz], i) => {
     const north = i === 2 ? 14 : -14;
-    return [[north, -20.2], [-2.7, 13.5], [-2.7, 21.5]].map(([a, b], wing) => {
+    return [[north, -20.2], [-7, 13.5], [-2.7, 21.5]].map(([a, b], wing) => {
       const x = cx + a * c - b * s, z = cz + a * s + b * c;
       const y = campus.standing(x, z);
       if (y === undefined) {

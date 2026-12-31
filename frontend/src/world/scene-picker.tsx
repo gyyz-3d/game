@@ -63,10 +63,15 @@ export function ScenePicker({ game: g, mode }: { game: Game; mode: Mode }) {
   return (
     <Stack gap={3}>
       <section className="cards">
-        {cards.map(({ id, title, note, props }) => (
+        {cards.map(({ id, title, note, props }, index) => (
           <Card key={id} padding={0} elevation="low">
-            <button type="button" {...props}>
+            <button
+              type="button"
+              {...props}
+              aria-keyshortcuts={String(index + 1)}
+            >
               <Preview source={g.launch.source} id={id} />
+              <kbd aria-hidden>{index + 1}</kbd>
               <Stack gap={1} padding={2}>
                 <Text weight="semibold">{title}</Text>
                 <Text type="supporting" color="secondary">{note}</Text>

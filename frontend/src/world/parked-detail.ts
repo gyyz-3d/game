@@ -69,12 +69,19 @@ export class ParkedDetail {
     let next: Vehicle | undefined;
     let best = Infinity;
     if (enabled) {
+      // The opposite undercroft is 16–20 m from the bays. Keep a loaded
+      // car a little longer so a step across the boundary won't reload it.
+      const carRange = !city && this.stream.model("YU7") === "hd-YU7" ? 22 : 14;
       for (const v of fixed) {
         if (v === occupied || v.city !== city) continue;
         const { x, y, z } = v.pose;
         const d = (x - viewer.x) ** 2 + (y - viewer.y) ** 2 +
           (z - viewer.z) ** 2;
-        const limit = v.craft ? 38 : v.mode === "car" ? 14 : 7;
+        const limit = v.craft
+          ? 38
+          : v.mode === "car"
+          ? carRange + (v === this.wanted ? 3 : 0)
+          : 7;
         if (d < limit * limit && d < best) {
           next = v;
           best = d;

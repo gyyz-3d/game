@@ -1,13 +1,8 @@
-import {
-  BoxGeometry,
-  Color,
-  CylinderGeometry,
-  Group,
-  InstancedMesh,
-  Matrix4,
-  MeshStandardMaterial,
-} from "three";
-import type { Wardrobe } from "./walker";
+import type { Group } from "three";
+import type { Avatar } from "./avatar";
+import { Kitchen } from "./dining-chefs";
+import { counterX, menu } from "./dining-menu";
+import { Tray } from "./dining-tray";
 import { release } from "./stream";
 import type { Pose, TextPair } from "./types";
 
@@ -18,6 +13,7 @@ export interface RoomAction {
   cue?: "sbell" | "smeal" | "spiano";
   backpack?: boolean;
   greet?: boolean;
+  dish?: number;
 }
 
 const text = (zh: string, en: string): TextPair => ({ zh, en });
@@ -31,25 +27,36 @@ const putBack = {
   note: text("书包已放回寝室", "Backpack returned to the dorm"),
   backpack: false,
 };
-const meal: RoomAction = {
-  label: text("打一份三食堂烫菜", "Order tangcai"),
-  note: text("打好烫菜了，找个座位吧", "Your tangcai is ready. Find a seat."),
+const orders = menu.map(({ zh, en }, dish): RoomAction => ({
+  dish,
+  label: dish === 0
+    ? text("打一份三食堂烫菜", "Order tangcai")
+    : text(`${dish + 1} 号窗口 · ${zh}`, `Window ${dish + 1} · ${en}`),
+  note: text(`${zh}好了，端到空座享用吧`, `${en} is ready. Find a seat.`),
   cue: "smeal",
-};
+}));
 const returnTray: RoomAction = {
   label: text("放回餐盘", "Return tray"),
   note: text("餐盘已放回", "Tray returned"),
   cue: "smeal",
 };
 const lunch = text("在餐桌旁坐下", "Sit at the table");
-const eat: RoomAction = {
-  label: text("坐下吃烫菜", "Sit down to eat"),
-  note: text(
-    "烫菜、米饭和蘸水，开饭了",
-    "Tangcai, rice and dipping sauce. Enjoy!",
-  ),
+const meals = menu.map(({ zh, en }, i): RoomAction => ({
+  label: i === 0
+    ? text("坐下吃烫菜", "Sit down to eat")
+    : text("坐下吃" + zh, "Sit down for " + en.toLowerCase()),
+  note: i === 0
+    ? text(
+      "烫菜、米饭和蘸水，开饭了",
+      "Tangcai, rice and dipping sauce. Enjoy!",
+    )
+    : text(`${zh}配米饭，开饭了`, `${en} with rice. Enjoy!`),
   cue: "smeal",
-};
+}));
+const finished = text(
+  "吃完啦，起身后请把餐盘送回任一窗口",
+  "All done! Stand up and return your tray at any window.",
+);
 
 // 4210 nav.zlib → rooms[].points. Retain the horizontal radius and floor
 // height. In GLB space (x, y, z) = (x, height, -north), yaw = -heading.
@@ -144,12 +151,18 @@ const stillLife = text(
   "静物写生 · 观察明暗与投影",
   "Still life · Study light, shade and cast shadows",
 );
+export const diningSeats: [number, number][] = [
+  [-5.842, -3.594],
+  [5.315, -3.594],
+  [-8.504, -8.868],
+  [2.396, -8.868],
+];
 const points: Record<string, Point[]> = {
   class: classroom,
   bridge: [...classroom, ...deskPoints(-.98, -3.05, 105.38), ...gallery()],
   dining: [
-    [9.033, 0, -4.737, 1.277, meal],
-    ...[[-5.842, -3.594], [5.315, -3.594], [-8.504, -8.868], [2.396, -8.868]]
+    ...menu.map(({ z }, i): Point => [counterX, 0, z, 1.277, orders[i]]),
+    ...diningSeats
       .map((
         [x, z],
       ): Point => [x, 0, z, 1.394, {
@@ -193,50 +206,29 @@ const points: Record<string, Point[]> = {
   ],
 };
 
-// A meal uses two instanced draws on the existing 79 cm tabletop.
-function lunchTray() {
-  const tray = new Group();
-  const material = new MeshStandardMaterial({ roughness: .6 });
-  const parts = (shape: BoxGeometry | CylinderGeometry, rows: number[][]) => {
-    const mesh = new InstancedMesh(shape, material, rows.length);
-    for (const [index, [x, y, z, w, h, d, color]] of rows.entries()) {
-      mesh.setMatrixAt(
-        index,
-        new Matrix4().makeScale(w, h, d).setPosition(x, y, z),
-      );
-      mesh.setColorAt(index, new Color(color));
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.instanceColor!.needsUpdate = true;
-    tray.add(mesh);
-  };
-  parts(new BoxGeometry(), [
-    [0, .006, 0, .36, .012, .237, 0x8babb5],
-    [.148, .017, 0, .005, .007, .214, 0x693a1f],
-    [.159, .017, 0, .005, .007, .214, 0x693a1f],
-  ]);
-  parts(new CylinderGeometry(.5, .38, 1, 16), [
-    [-.072, .048, 0, .177, .072, .177, 0xeeeeea],
-    [-.072, .084, 0, .156, .005, .156, 0x996032],
-    [-.092, .09, -.018, .069, .013, .044, 0x598238],
-    [-.044, .089, .026, .052, .013, .046, 0xe49849],
-    [.077, .043, -.045, .115, .062, .115, 0x476f99],
-    [.077, .074, -.045, .101, .016, .101, 0xfff6de],
-    [.076, .032, .065, .075, .039, .075, 0xeceee7],
-    [.076, .051, .065, .062, .005, .062, 0x96351c],
-  ]);
-  return tray;
-}
+type Phase = "idle" | "carrying" | "eating" | "finished" | "returning";
 
 export class RoomLife {
   private readonly locations: Point[];
-  private serving = false;
-  get carrying() {
-    return this.serving;
+  private readonly kitchen?: Kitchen;
+  private tray?: Tray;
+  private elapsed = 0;
+  private stage: Phase = "idle";
+  get phase() {
+    return this.stage;
   }
-  private tray?: Group;
+  get dish() {
+    return this.tray?.index;
+  }
+  get carrying() {
+    return this.stage === "carrying" || this.stage === "returning";
+  }
   constructor(key: string, private root: Group, private backpack = false) {
     this.locations = points[key] ?? [];
+    if (key === "dining" && root.getObjectByName("shell")) {
+      this.kitchen = new Kitchen();
+      root.add(this.kitchen.root);
+    }
   }
 
   near(pose: Pose): RoomAction | undefined {
@@ -250,41 +242,70 @@ export class RoomLife {
         range = distance;
       }
     }
+    if (this.stage === "eating" || this.stage === "finished") return;
     if (nearest === pickup && this.backpack) return putBack;
-    if (nearest === meal && this.serving) return returnTray;
-    if (nearest?.label === lunch && this.serving) {
-      return { ...eat, seat: nearest.seat };
+    if (nearest?.dish !== undefined && this.carrying) return returnTray;
+    if (nearest?.label === lunch && this.tray) {
+      if (this.stage === "carrying") {
+        return { ...meals[this.tray.index], seat: nearest.seat };
+      }
+      if (this.stage === "returning") return;
     }
     return nearest;
   }
 
-  interact(pose: Pose, models?: Wardrobe): RoomAction | undefined {
+  interact(pose: Pose): RoomAction | undefined {
     const action = this.near(pose);
     if (!action) return;
     if (action.backpack !== undefined) this.backpack = action.backpack;
-    if (action.cue === "smeal") {
-      this.serving = action === meal;
-      if (action.seat) {
-        this.tray = models?.lunch() ?? lunchTray();
-        this.tray.position.set(action.seat.x, .938, action.seat.z - .427);
-        this.root.add(this.tray);
-      }
+    if (action === returnTray) this.clear();
+    else if (action.dish !== undefined) {
+      this.kitchen?.order(action.dish);
+      this.tray = new Tray(action.dish);
+      this.stage = "carrying";
+    } else if (action.seat && this.tray) {
+      this.stage = "eating";
+      this.elapsed = 0;
+      this.tray.place(action.seat);
+      this.root.add(this.tray.root);
     }
     return action;
   }
 
-  update(dt: number) {
-    if (this.tray) {
-      this.tray.position.y = Math.max(.793, this.tray.position.y - dt * .45);
+  update(dt: number, avatar?: Avatar, detailed = false): TextPair | undefined {
+    this.kitchen?.update(dt);
+    if (!this.tray) return;
+    if (this.carrying && avatar) {
+      if (!this.tray.root.parent) this.root.add(this.tray.root);
+      this.tray.carry(avatar, detailed);
+    } else if (this.stage === "eating") {
+      this.elapsed += dt;
+      this.tray.eat(this.elapsed, avatar, detailed);
+      if (this.elapsed >= 6) {
+        this.stage = "finished";
+        return finished;
+      }
     }
   }
 
   stand() {
-    if (this.tray) release(this.tray);
+    if (!this.tray || this.carrying) return;
+    // Backing out during placement cancels the meal as before. After the
+    // first bite, standing always brings the empty crockery along.
+    if (this.elapsed < .65) return this.clear();
+    this.tray.finish();
+    this.tray.root.removeFromParent();
+    this.stage = "returning";
+  }
+
+  private clear() {
+    this.tray?.dispose();
     this.tray = undefined;
+    this.stage = "idle";
   }
 
   dispose() {
-    this.stand();
+    this.clear();
+    if (this.kitchen) release(this.kitchen.root);
   }
 }

@@ -6,9 +6,15 @@ import { chromium } from "playwright";
 import { serveWorld } from "./world-server.mjs";
 
 const server = serveWorld();
+// Use Mesa on the Linux runner's virtual display. The headless shell can
+// starve browser input during shader compilation on software WebGL.
+const mesa = Deno.env.get("WORLD_MESA") === "1";
 const browser = await chromium.launch({
-  channel: Deno.env.get("CI") ? undefined : "chromium",
-  args: ["--enable-unsafe-swiftshader"],
+  channel: "chromium",
+  headless: !mesa,
+  args: mesa
+    ? ["--use-gl=angle", "--use-angle=gl", "--ignore-gpu-blocklist"]
+    : ["--enable-unsafe-swiftshader"],
 });
 const failures = [];
 async function client(url, touch = false) {
@@ -21,9 +27,13 @@ async function client(url, touch = false) {
     deviceScaleFactor: Deno.env.get("CI") ? .5 : 1,
     colorScheme: touch ? "dark" : "light",
   });
-  page.setDefaultTimeout(45000);
+  // Software WebGL can stall input while compiling the first HD frame.
+  page.setDefaultTimeout(Deno.env.get("CI") ? 120000 : 45000);
   const traffic = [];
-  page.on("pageerror", (e) => failures.push(e.message));
+  page.on("pageerror", (e) => {
+    console.error(e.message);
+    failures.push(e.message);
+  });
   page.on("console", (m) => {
     if (m.type() === "error") failures.push(m.text().slice(0, 200));
   });
@@ -31,9 +41,23 @@ async function client(url, touch = false) {
     if (/^https?:/.test(r.url())) traffic.push(r.url());
   });
   if (url.startsWith("file:")) await page.context().setOffline(true);
+  const start = performance.now();
+  console.log("Loading", url.slice(-72));
   await page.goto(url, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("html[data-ready],html[data-error]");
+  // Read the startup signal without waiting for a layout pass on software WebGL.
+  await page.locator("html[data-ready],html[data-error]").waitFor({
+    state: "attached",
+  });
+  console.log("Startup (ms)", Math.round(performance.now() - start));
   assert.equal(await page.locator("html").getAttribute("data-ready"), "yes");
+  if (mesa) {
+    const renderer = await page.evaluate(() => {
+      const gl = document.querySelector("#game").getContext("webgl2");
+      const info = gl?.getExtension("WEBGL_debug_renderer_info");
+      return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown";
+    });
+    console.log("WebGL", renderer);
+  }
   return { page, traffic };
 }
 const button = (page, action) =>
@@ -224,9 +248,150 @@ async function offline(file, edition, touch) {
   await page.getByRole("searchbox").fill("district-69");
   await hit(page.locator('[data-travel="district-69"]'));
   await page.waitForFunction(() => roam().player.outside);
+  if (high) {
+    await page.setViewportSize({ width: 636, height: 788 });
+    await travel(page, "district-60");
+    await page.keyboard.press("v");
+    await page.keyboard.press("Escape");
+    await page.locator(".action-grid").waitFor();
+    const offsets = await page.locator(".action-grid button").evaluateAll(
+      (buttons) =>
+        buttons.map((button) => {
+          const range = document.createRange();
+          const label = document.createTreeWalker(button, NodeFilter.SHOW_TEXT)
+            .nextNode();
+          range.selectNodeContents(label);
+          return range.getBoundingClientRect().left -
+            button.getBoundingClientRect().left;
+        }),
+    );
+    assert.ok(
+      Math.max(...offsets) - Math.min(...offsets) < 2,
+      JSON.stringify(offsets),
+    );
+    await page.keyboard.press("Escape");
+    await page.keyboard.down("w");
+    await page.waitForFunction(() => {
+      const p = roam().player;
+      return !p.outside && p.z < 546 && p.grounded;
+    });
+    await page.keyboard.up("w");
+    await page.goto(
+      target + "?place=dezhong&scene=223.8,.12,509,-.075,-.06,0,660,1,0",
+    );
+    await page.waitForSelector("html[data-ready]");
+    const idle = (await state(page)).player;
+    await page.mouse.move(480, 350);
+    await page.mouse.down();
+    await page.mouse.move(190, 350, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForFunction(
+      (yaw) => Math.abs(roam().player.yaw - yaw) > 1,
+      idle.yaw,
+    );
+    assert.equal((await state(page)).player.bodyYaw, idle.bodyYaw);
+    await page.keyboard.down("d");
+    await page.waitForFunction(() => {
+      const p = roam().player;
+      return p.speed > 1 && Math.cos(p.bodyYaw - p.yaw + Math.PI / 2) > .99;
+    });
+    await page.keyboard.up("d");
+    // Walk directly into the passenger side of the Dezhong YU7.
+    await page.goto(
+      target + "?place=dezhong&scene=226,.12,508,-1.6458,-.22,0,660,1,0",
+    );
+    await page.waitForSelector("html[data-ready]");
+    await page.keyboard.down("Shift");
+    await page.keyboard.down("w");
+    await page.waitForFunction(() => {
+      const p = roam().player;
+      return p.x > 228.4 && p.speed < .1;
+    });
+    await page.keyboard.up("w");
+    await page.keyboard.up("Shift");
+    const blocked = (await state(page)).player;
+    assert.ok(blocked.x < 228.65 && blocked.grounded);
+    await page.keyboard.press("f");
+    await page.waitForFunction(() =>
+      roam().player.mode === "car" && !roam().transitioning
+    );
+    await page.keyboard.press("f");
+    await page.waitForFunction(() =>
+      roam().player.mode === "walk" && !roam().transitioning
+    );
+    const foot = (await state(page)).player;
+    assert.ok(Math.hypot(foot.x - 230, foot.z - 508) > 1.45 && foot.grounded);
+    await page.goto(
+      target + "?place=dezhong&inside=class&scene=-1,.02,0,1.57,-.12,1,660,1,0",
+    );
+    await page.waitForFunction(() => window.roam?.().player.room === 0);
+    await page.keyboard.down("w");
+    await page.waitForFunction(() => roam().player.room === -1);
+    await page.keyboard.up("w");
+    const exit = (await state(page)).player;
+    assert.ok(exit.z > 496 && Math.abs(exit.x - 218.4) < 1);
+  }
+  // A physical walk to a free table exercises the serving state across
+  // real collisions, changes of perspective, and both offline editions.
+  await page.goto(
+    target +
+      "?lang=en&place=hall-3&inside=dining&scene=8.48,.02,-4.737,-1.570796,0,1,730,1,0",
+  );
+  await page.waitForFunction(() =>
+    window.roam?.().player.room === 1 &&
+    document.querySelector("#action").textContent === "Order tangcai"
+  );
+  const interact = async (phase) => {
+    await hit(page.locator("#action"));
+    await page.waitForFunction(
+      (expected) => roam().meal.phase === expected,
+      phase,
+    );
+  };
+  await interact("carrying");
+  assert.equal((await state(page)).meal.dish, 0);
+  if (high) {
+    const stepUntil = async (key, check) => {
+      await page.keyboard.down(key);
+      try {
+        await page.waitForFunction(check);
+      } finally {
+        await page.keyboard.up(key);
+      }
+    };
+    await stepUntil("d", () => roam().player.z > -2.76);
+    await stepUntil("s", () => roam().player.x < 5.7);
+    await page.waitForFunction(() =>
+      document.querySelector("#action").textContent === "Sit down to eat"
+    );
+    // A held approach key should not immediately cancel the meal.
+    await page.keyboard.down("s");
+    await page.keyboard.press("g");
+    await page.waitForFunction(() =>
+      roam().meal.phase === "eating" && !roam().keys.includes("KeyS")
+    );
+    await page.keyboard.up("s");
+    assert.ok((await state(page)).player.seated);
+    await page.keyboard.press("u");
+    await page.waitForFunction(() => {
+      const p = roam().player;
+      return !p.firstPerson && p.seated && p.pitch > -.2;
+    });
+    await page.waitForFunction(() => roam().meal.phase === "finished");
+    await interact("returning");
+    await page.waitForFunction(() => !document.querySelector("#dial").hidden);
+    await stepUntil("w", () => roam().player.x > 8.38);
+    await stepUntil("a", () => roam().player.z < -4.54);
+  }
+  await page.waitForFunction(() =>
+    document.querySelector("#action").textContent === "Return tray"
+  );
+  await interact("idle");
+  await page.waitForFunction(() => document.querySelector("#dial").hidden);
   assert.deepEqual(traffic, []);
   console.log(
-    edition + ": offline launch, independent quality, Yiqun and district",
+    edition +
+      ": offline launch, independent quality, Yiqun, district and dining",
   );
   await page.close();
 }

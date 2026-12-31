@@ -1023,9 +1023,15 @@
     },
     {
       "path": "high/details-centenary.glb",
-      "triangles": 13396,
-      "bytes": 125068,
-      "sha256": "855ed29d46544bf9832d0fec330fa5fad1b8c794f6e7d33ea9456435bd966d43"
+      "triangles": 24648,
+      "bytes": 187908,
+      "sha256": "3fa7ffaffa454367fcb858bcc264582f9a950dcbd71fd08e8f1f5a5385664f79"
+    },
+    {
+      "path": "high/details-courts.glb",
+      "triangles": 62790,
+      "bytes": 330240,
+      "sha256": "e1481ec8c27a68552c469d04704532878b18015dff13b4d695ceb6b195d016e4"
     },
     {
       "path": "high/details-east-sport.glb",
@@ -1040,10 +1046,22 @@
       "sha256": "342401ccae6291c753eb294b6c12f665909d951050432344e41697dabf8b51cd"
     },
     {
+      "path": "high/details-hill.glb",
+      "triangles": 40308,
+      "bytes": 238212,
+      "sha256": "be48b09200589d3d3607e159f0a09f21f27e622733a25d91904df0ef7d07d5b6"
+    },
+    {
       "path": "high/details-history.glb",
       "triangles": 32396,
       "bytes": 285304,
       "sha256": "0da9a4f7e7b244b865ec2b10c0f075b677724d0ab30c3f1b95e665868a734231"
+    },
+    {
+      "path": "high/details-intl.glb",
+      "triangles": 35508,
+      "bytes": 195860,
+      "sha256": "b51ae7025ffde9a097f121f98cd6b3d27e3968e412a1d92fd45059c73ec2bf45"
     },
     {
       "path": "high/details-north.glb",
@@ -1053,15 +1071,27 @@
     },
     {
       "path": "high/details-plaza.glb",
-      "triangles": 186101,
-      "bytes": 1464020,
-      "sha256": "7ba1c7400b78c45cc79afc3725448a9c885cb61329889491bf5c62ee452769dc"
+      "triangles": 201019,
+      "bytes": 1526024,
+      "sha256": "007e15b3c2c62ee34a83d7a075e347f22c795d549ad9c46fa6fe945e17954e61"
+    },
+    {
+      "path": "high/details-residences.glb",
+      "triangles": 74824,
+      "bytes": 441228,
+      "sha256": "48e0d57c522dd136152fb7b1c2981548149302bdd277b78cd96ec9ffe5f8949b"
+    },
+    {
+      "path": "high/details-services.glb",
+      "triangles": 8920,
+      "bytes": 49296,
+      "sha256": "2415c21f7d00b927a18cca031ae803460d1397bfb7dbfabbb07aa0b891d9fe3f"
     },
     {
       "path": "high/details-sport.glb",
-      "triangles": 75958,
-      "bytes": 472144,
-      "sha256": "eadc27aaa47ffe6d3c7731b60b59873c658bfd4e3427bd0055785c2870b9990b"
+      "triangles": 77662,
+      "bytes": 483256,
+      "sha256": "31043bc4b6c3878fc5551b5fd8dc705cfd681ce4d27711158607a04a8ed03ba8"
     },
     {
       "path": "high/room-bridge.glb",
@@ -1119,9 +1149,9 @@
     },
     {
       "path": "high/walker.glb",
-      "triangles": 198262,
-      "bytes": 1075372,
-      "sha256": "bf9b7acd01bfbfec3e2eef599ca9f15ff976c9cb18be3a246f546e66d4e94d81"
+      "triangles": 186614,
+      "bytes": 1010688,
+      "sha256": "869cc90e24ac9a4064267a31df12e0023d861ff9d92550521c42762baa8b5205"
     },
     {
       "path": "medium/Bicycle.glb",
@@ -1160,6 +1190,12 @@
       "sha256": "1d7c4a72efce9baefd19de6ac8d54f7db6da0421bf5b344c28d1cb69e45984c4"
     },
     {
+      "path": "medium/details-courts.glb",
+      "triangles": 6912,
+      "bytes": 36488,
+      "sha256": "45f37217e480c9bc6d2e9af6fa6b1fda70fb195a53990ba313b7b5e7a3c61881"
+    },
+    {
       "path": "medium/details-east-sport.glb",
       "triangles": 5252,
       "bytes": 36324,
@@ -1172,10 +1208,22 @@
       "sha256": "c540954018adb0a2df846ffc71ca3d56347c624463d46cf2e2a2109a7d6d07c7"
     },
     {
+      "path": "medium/details-hill.glb",
+      "triangles": 9844,
+      "bytes": 56872,
+      "sha256": "2539e5473dcd210d62bcc644c8d3e1e91420488030a62ba74b18c5cda1b2d2ad"
+    },
+    {
       "path": "medium/details-history.glb",
       "triangles": 15570,
       "bytes": 144540,
       "sha256": "059669acb9d875711db488976ae21cca5bc9f149ad415bd8b8dca82ee828933f"
+    },
+    {
+      "path": "medium/details-intl.glb",
+      "triangles": 3952,
+      "bytes": 29220,
+      "sha256": "af5ab99bbdf35d80eec8e5b4fd245a779a8d70a0361330b1bac0988176e3d3b8"
     },
     {
       "path": "medium/details-north.glb",
@@ -1185,15 +1233,27 @@
     },
     {
       "path": "medium/details-plaza.glb",
-      "triangles": 69319,
-      "bytes": 531252,
-      "sha256": "413d6ab7ad25438924146412e5beb74466d28549da0b8221704b963dd343a98e"
+      "triangles": 65919,
+      "bytes": 500552,
+      "sha256": "1032516a727b10396b3a6de47fdf534cda020771a0511253935d6752cd70e1b0"
+    },
+    {
+      "path": "medium/details-residences.glb",
+      "triangles": 8424,
+      "bytes": 80944,
+      "sha256": "796b70a1bc56a1a783684f39ec57c456edc91fb3310c0cb1808975b074908fb7"
+    },
+    {
+      "path": "medium/details-services.glb",
+      "triangles": 1936,
+      "bytes": 14032,
+      "sha256": "1bacc5a5b6f880c22ff37474076b62ad14f07d878a7401ae316992fffb12fa9f"
     },
     {
       "path": "medium/details-sport.glb",
-      "triangles": 36088,
-      "bytes": 238444,
-      "sha256": "87963ca9c9e99f1e62046c248104fbd0208abdd45dcee437362ddf2826640f5a"
+      "triangles": 35988,
+      "bytes": 240440,
+      "sha256": "d4bc4fff0ff97db8ba7f1bd5c6c8124f89696eb6f661868b6f67ac6d06b4552f"
     },
     {
       "path": "medium/room-bridge.glb",
@@ -1251,14 +1311,14 @@
     },
     {
       "path": "medium/walker.glb",
-      "triangles": 198262,
-      "bytes": 1067212,
-      "sha256": "ca5641f0a7ce781497e7f4523132728a042a8d7124dc6eeefe8f8d3b83571ade"
+      "triangles": 186614,
+      "bytes": 1006376,
+      "sha256": "005047e58e673ef51820dc405556e66b2fcb545a4dcaff0aa7e9e22b7249ff42"
     }
   ],
   "shade": {
     "path": "shade.zlib",
-    "bytes": 396703,
-    "sha256": "f4712040d6ceb48da60c628b37f994c27f3c900a88a00b1610a369dadbe14aa9"
+    "bytes": 396953,
+    "sha256": "66f51ebb1db000e338b6a70e35132522d4ad774e3cba9535165f163658ea7186"
   }
 }

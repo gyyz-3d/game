@@ -238,7 +238,8 @@ Deno.test("nine teaching viewpoints face a gallery and connect back to the schoo
       y + 1.61,
       z - 18 * Math.cos(yaw),
     ]);
-    assert.ok(facade > 5 && facade < 13, i.toString());
+    if (i % 3 === 0) assert.ok(facade > 17.99, "unobstructed north arcade");
+    else assert.ok(facade > 5 && facade < 13, i.toString());
     assert.ok(pathTo(body, a, spawns.entrance).length);
     assert.ok(pathTo(body, spawns.entrance, a).length);
   }
@@ -275,4 +276,195 @@ Deno.test("boarding hides the parked model, dismount picks a reachable side and 
   parking.dispose();
   assert.equal(scene.children.length, 0);
   body.dispose();
+});
+
+Deno.test("Qiyi stairs support both directions, retaining walls and railings block shortcuts", async () => {
+  const b = await createPhysics(spawns.default);
+  const c = Math.cos(.075), s = Math.sin(.075);
+  function start(u, v) {
+    const x = 354 + c * u - s * v, z = 498 + s * u + c * v;
+    b.teleport({ x, z, y: b.standing(x, z), yaw: 0 });
+  }
+  function move(u, v, frames) {
+    for (let i = 0; i < frames; i++) {
+      b.advance(1 / 60, [c * u - s * v, 0, s * u + c * v], 0, "walk");
+    }
+  }
+  for (const sign of [-1, 1]) {
+    start(8 * sign, -7.905);
+    for (let i = 0; i < 10; i++) {
+      const u = (2.82 + (i + .5) * .355) * sign;
+      const x = 354 + c * u + s * 7.905, z = 498 + s * u - c * 7.905;
+      assert.ok(Math.abs(b.standing(x, z) - (1.76 - .1485 * i)) < .005);
+    }
+    move(-3 * sign, 0, 145);
+    assert.ok(b.grounded && Math.abs(b.pose.y - 1.76) < .02);
+    const z = b.pose.z;
+    move(0, -3, 40);
+    assert.ok(z - b.pose.z < .46);
+    start(1.5 * sign, -7.905);
+    move(3 * sign, 0, 155);
+    assert.ok(b.grounded && Math.abs(b.pose.y - .29) < .02);
+  }
+  start(0, -12);
+  const z = b.pose.z;
+  move(0, 3, 120);
+  assert.ok(b.pose.z - z < 3.2 && b.pose.y < .31);
+  for (const v of [-19.1, 17.5]) {
+    start(39, v);
+    move(-3, 0, 90);
+    assert.ok(b.grounded && Math.abs(b.pose.y - .95) < .02);
+    move(3, 0, 110);
+    assert.ok(b.grounded && b.pose.y < .11);
+  }
+  b.dispose();
+});
+
+Deno.test("holding forward from the gate clears the stone and crosses the footbridge", async () => {
+  const body = await createPhysics(spawns.default);
+  for (const start of [spawns.default, spawns.nanming]) {
+    body.teleport(start);
+    const { yaw } = start;
+    body.advance(
+      13,
+      [-3.6 * Math.sin(yaw), 0, -3.6 * Math.cos(yaw)],
+      yaw,
+      "walk",
+    );
+    assert.ok(body.pose.z < 526, JSON.stringify(body.pose));
+  }
+  body.dispose();
+});
+
+Deno.test("both flag bank shoulders and diagonal returns follow the visible paving", async () => {
+  const b = await createPhysics(spawns.entrance);
+  const c = Math.cos(.035), s = Math.sin(.035);
+  for (const side of [-1, 1]) {
+    for (const [v, fraction] of [[-6.84, 1], [-9.25, 1], [-13.25, .5]]) {
+      const z = 76.45 + v;
+      const y = (x) => .124 + .796 * Math.max(0, fraction - (x - 13) / 5.5);
+      const p = (x) => ({
+        x: 291 + side * x * c - z * s,
+        z: 458 + side * x * s + z * c,
+        y: y(x) + .02,
+        yaw: 0,
+      });
+      b.teleport({ ...p(19), y: .18 });
+      for (let i = 0; i < 118; i++) {
+        b.advance(1 / 60, [-side * 3 * c, 0, -side * 3 * s], 0, "walk");
+        const u = Math.abs((b.pose.x - 291) * c + (b.pose.z - 458) * s);
+        assert.ok(
+          Math.abs(b.pose.y - y(u) - .02) < .05,
+          JSON.stringify({ side, v, u, y: b.pose.y }),
+        );
+      }
+    }
+  }
+  b.dispose();
+});
+
+Deno.test("all three north arcades and middle landings lead through to the other side", async () => {
+  const b = await createPhysics(spawns.entrance);
+  const c = Math.cos(.075), s = Math.sin(.075);
+  for (const [x, z] of [[226, 489], [354, 498], [452, 506]]) {
+    const start = (u, v) => {
+      const a = x + u * c - v * s, d = z + u * s + v * c;
+      b.teleport({ x: a, z: d, y: b.standing(a, d), yaw: 0 });
+    };
+    const depth = () => -(b.pose.x - x) * s + (b.pose.z - z) * c;
+    for (const u of [-14, 14]) {
+      start(u, -21);
+      b.advance(7.7, [3 * s, 0, -3 * c], 0, "walk");
+      assert.ok(depth() < -43 && b.grounded, JSON.stringify(b.pose));
+      b.advance(7.7, [-3 * s, 0, 3 * c], 0, "walk");
+      assert.ok(depth() > -22 && b.grounded);
+    }
+    start(0, -7.905);
+    if (x === 226) {
+      const { x, z } = b.pose;
+      const gap = b.cameraDistance([x, 3.22, z], [x + 4 * s, 4.5, z - 4 * c]);
+      assert.ok(gap > 1.8 && gap < 2.6, "camera stops before plum canopy");
+    }
+    b.advance(6.7, [-3 * s, 0, 3 * c], 0, "walk");
+    assert.ok(depth() > 10 && b.grounded, JSON.stringify(b.pose));
+    b.advance(7.3, [3 * s, 0, -3 * c], 0, "walk");
+    assert.ok(
+      depth() < -7.3 && b.pose.y > 1.74 && b.grounded,
+      JSON.stringify(b.pose),
+    );
+    start(0, -22);
+    b.advance(3, [3 * s, 0, -3 * c], 0, "walk");
+    assert.ok(depth() > -27.2, "columns remain solid");
+  }
+  b.dispose();
+});
+
+Deno.test("Rapier blocks all four sides of parked cars and follows a reparked car", async () => {
+  const parking = new Parking(new Scene()),
+    body = await createPhysics(spawns.nanming);
+  const update = () => parking.update(0, body, false, false, "walk");
+  update();
+  for (const paint of [0, 1, 2]) {
+    const vehicle = parking.parked("car", paint);
+    const car = vehicle.pose;
+    assert.equal(body.standing(car.x, car.z), undefined);
+    assert.ok(parking.carAccess(body, car));
+    for (
+      const [x, z, min] of [[1, 0, 1.39], [-1, 0, 1.39], [0, 1, 2.81], [
+        0,
+        -1,
+        2.81,
+      ]]
+    ) {
+      const c = Math.cos(car.yaw), s = Math.sin(car.yaw);
+      const dx = x * c + z * s, dz = z * c - x * s;
+      const at = (r) => ({
+        ...car,
+        x: car.x + r * dx,
+        z: car.z + r * dz,
+        y: .12,
+      });
+      body.teleport(at(4));
+      assert.ok(!body.passable(at(4), at(-4)));
+      body.advance(1.5, [-dx * 5.4, 0, -dz * 5.4], 0, "walk");
+      const gap = (body.pose.x - car.x) * dx + (body.pose.z - car.z) * dz;
+      assert.ok(
+        gap > min && gap < min + .12,
+        JSON.stringify({ paint, x, z, gap }),
+      );
+    }
+  }
+  const v = parking.parked("car"), original = v.pose;
+  body.teleport(original);
+  update();
+  assert.ok(distance(original, body.pose) > 1.5);
+  parking.board(v);
+  parking.update(0, body, false, false, "car");
+  assert.ok(body.standing(original.x, original.z) !== undefined);
+  body.teleport({ ...original, x: 224, yaw: Math.PI / 2 }, "car");
+  const exit = parking.leave(body, false);
+  assert.ok(exit);
+  body.teleport(exit);
+  update();
+  assert.ok(body.standing(original.x, original.z) !== undefined);
+  assert.equal(body.standing(v.pose.x, v.pose.z), undefined);
+  assert.ok(body.standing(exit.x, exit.z) !== undefined);
+  parking.dispose();
+  body.dispose();
+});
+
+Deno.test("dormitory walks keep their centre clear with solid columns and roof", async () => {
+  const body = await createPhysics(spawns.default);
+  try {
+    for (const [x, z] of [[175.57, 67.5], [241.55, 63.5]]) {
+      assert.ok(body.cameraDistance([x, 1.6, z - 7], [x, 1.6, z + 7]) > 13.9);
+      assert.ok(body.cameraDistance([x, 1.6, z], [x, 5, z]) < 1.6);
+      for (const sign of [-1, 1]) {
+        const hit = body.cameraDistance([x, 1.6, z], [x + 3 * sign, 1.6, z]);
+        assert.ok(hit > 1.4 && hit < 1.8);
+      }
+    }
+  } finally {
+    body.dispose();
+  }
 });

@@ -74,7 +74,12 @@ function Hud() {
       <section id="dial" className="plate" hidden></section>
       <section id="toast" className="plate" aria-live="polite" hidden></section>
       <section id="chat" className="plate" hidden></section>
-      <button type="button" className="plate" id="action" hidden></button>
+      <section id="prompts" aria-live="polite">
+        <button type="button" className="plate" id="action" hidden></button>
+        <Button id="rideAction" data-do="ride" label="上车" hidden />
+        <Button id="doorAction" data-do="door" label="开门" hidden />
+        <Button id="greetAction" data-do="greet" label="打招呼" hidden />
+      </section>
       <section id="intro" className="plate">
         <kbd>W A S D</kbd> 移动 <em></em> 拖动环顾 <em></em>
         <kbd>M</kbd> 地图 <em></em>

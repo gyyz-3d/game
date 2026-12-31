@@ -141,6 +141,8 @@ function Menu({ game: g }: { game: Game }) {
               icon={<Icon size={20} aria-hidden />}
               data-do={action}
               size="lg"
+              data-code={key ? "Key" + key : undefined}
+              aria-keyshortcuts={key || undefined}
               endContent={key ? <kbd>{key}</kbd> : undefined}
             />
           );
@@ -151,6 +153,9 @@ function Menu({ game: g }: { game: Game }) {
         <Button
           variant="ghost"
           data-do="help"
+          data-code="Slash"
+          aria-keyshortcuts="/"
+          endContent={g.mobile ? undefined : <kbd>/</kbd>}
           label={g.t("操作指南", "Controls")}
         />
         <Button
@@ -303,10 +308,15 @@ function Graphics({ game: g }: { game: Game }) {
         }}
       />
       <Text type="supporting" color="secondary">
-        {g.t(
-          "单独调整阴影、飘雪、水流和渲染分辨率。",
-          "Adjust shadows, snowfall, water effects and render resolution independently.",
-        )}
+        {g.high
+          ? g.t(
+            "调整阴影、水流和分辨率。模型精度和特效都选「高」时，启用高清材质和窗户环境反射。",
+            "Adjust shadows, water and resolution. Set both options to High for detailed surfaces and local window reflections.",
+          )
+          : g.t(
+            "单独调整阴影、飘雪、水流和渲染分辨率。",
+            "Adjust shadows, snowfall, water effects and render resolution independently.",
+          )}
       </Text>
       <Resume game={g} />
     </Stack>
@@ -495,34 +505,103 @@ function Content({ game: g, mode }: { game: Game; mode: Dialog }) {
     case "help":
       return (
         <Stack gap={2}>
-          {[
-            ["W A S D", "移动或骑行，拖动转头", "Move or ride, drag to look"],
-            ["Shift / Space", "快跑、跳跃或上升", "Run, jump or rise"],
-            ["C", "下潜、下降或开关车门", "Dive, descend or open doors"],
-            ["V / O", "切换视角、锁定鼠标", "View / mouse lock"],
-            [
-              "F / X",
-              "上下车、起飞或自动降落",
-              "Mount or dismount / fly or land",
-            ],
-            ["G / Y", "互动、打招呼", "Interact / greet"],
-            ["P / H", "拍照、隐藏界面", "Photo / hide HUD"],
-            ["N / R", "街区地图、回到起点", "District / reset"],
-            ["B", "开启或关闭声音", "Toggle sound"],
-            ["M / K", "地图、地标搜索", "Map / landmarks"],
-            ["Esc", "菜单、返回", "Menu / back"],
-          ].map(([key, zh, en]) => (
-            <div key={key} className="key">
-              <kbd>{key}</kbd>
-              <span>{g.t(zh, en)}</span>
-            </div>
-          ))}
-          <Text>
-            {g.t(
-              "轻触地面步行，拖动屏幕环顾。地图上轻触两次前往。",
-              "Tap the ground to walk. Drag to look. Tap a map pin twice to visit.",
-            )}
+          <Text type="supporting">
+            {g.mobile
+              ? g.t(
+                "推摇杆或轻点地面移动，拖动环顾。靠近同学、门或物品，轻点画面下方的操作。地图上轻点两次地标前往。",
+                "Use the stick or tap the ground to move. Drag to look. Near a student, door or object, tap the action below. Tap a map pin twice to travel.",
+              )
+              : g.t(
+                "点击地面步行，拖动环顾，滚轮调整第三人称距离。靠近目标后按提示键或点击操作。单击地图上的地标前往。",
+                "Click the ground to walk. Drag to look and scroll to adjust third-person distance. Approach a target and click the prompt or press its key. Click a map pin to travel.",
+              )}
           </Text>
+          {[
+            ["G", "执行画面提示的动作", "Use the action shown on screen"],
+            ["Y", "挥手打招呼", "Wave and say hello"],
+            [
+              "F",
+              "靠近载具后上下车，飞行中切换降落",
+              "Board or dismount nearby vehicles, toggle landing in flight",
+            ],
+            [
+              "C",
+              "走近对应车门或停车后开关车门",
+              "Toggle the nearest car door or the driver’s door when stopped",
+            ],
+            [
+              "X",
+              "喷气背包起飞、自动降落或取消降落",
+              "Take off with the jetpack, land or cancel landing",
+            ],
+            [
+              "W A S D",
+              "前后左右移动，骑行或驾驶时前进、倒车、转向",
+              "Move, or drive forward, reverse and steer",
+            ],
+            ["Shift", "按住快跑或加速", "Hold to run or accelerate"],
+            [
+              "Space",
+              "跳跃，骑行或驾驶时刹车",
+              "Jump, or brake while riding or driving",
+            ],
+            [
+              "Space / C",
+              "飞行或游泳时上升、下降",
+              "Rise or descend in air and water",
+            ],
+            [
+              "↑ ↓ ← →",
+              "环顾四周，Q、E 也能左右转向",
+              "Look around, or turn with Q and E",
+            ],
+            [
+              "V / O",
+              "切换视角、锁定鼠标，Esc 释放",
+              "Change view / lock pointer, Esc to release",
+            ],
+            [
+              "M / N",
+              "打开地图或街区地图，地图内按 M 关闭",
+              "Map / district map, M closes the map",
+            ],
+            [
+              "− / +",
+              "缩放地图，也可滚轮或双指缩放",
+              "Zoom the map, or scroll or pinch",
+            ],
+            [
+              "K / I / L",
+              "地标图志、室内场景、教学楼首层",
+              "Landmarks / interiors / school wings",
+            ],
+            ["Z", "选择交通工具", "Choose transport"],
+            [
+              "1 – 9",
+              "按卡片编号选场景或车辆",
+              "Choose a numbered scene or car",
+            ],
+            ["J / U", "切换人物、更换校服", "Change character / uniform"],
+            [
+              "T / B",
+              "时间与天气、声音开关",
+              "Time and weather / toggle sound",
+            ],
+            ["P / H", "拍照、隐藏或显示界面", "Photo / hide or show controls"],
+            ["R", "回到起点", "Return to start"],
+            ["Esc", "打开菜单或返回", "Menu or back"],
+            ["/", "打开操作指南", "Show controls"],
+            [
+              "Tab / Enter",
+              "切换焦点、确认选项",
+              "Focus next control / activate",
+            ],
+          ].map(([key, zh, en]) => (
+            <section key={key} className="key">
+              <kbd>{key}</kbd>
+              <Text type="supporting">{g.t(zh, en)}</Text>
+            </section>
+          ))}
           <Resume game={g} />
         </Stack>
       );

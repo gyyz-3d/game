@@ -1,3 +1,4 @@
+import { teaching as courts } from "./collision-footprints";
 import type { Pose, TextPair } from "./types";
 
 export interface Portal {
@@ -7,6 +8,8 @@ export interface Portal {
   outside: Pose;
   inside: Pose;
   radius: number;
+  // Depth of the approach from the exterior landing to the old threshold.
+  apron: number;
 }
 
 // Preserve the gate order in 4210 nav.zlib. Both poses look at the doorway,
@@ -26,8 +29,9 @@ function gate(
   outside: Pose,
   inside: Pose,
   radius: number,
+  apron = 0,
 ): Portal {
-  return { room, slot, label: { zh, en }, outside, inside, radius };
+  return { room, slot, label: { zh, en }, outside, inside, radius, apron };
 }
 
 function teaching(
@@ -35,9 +39,15 @@ function teaching(
   slot: number,
   zh: string,
   en: string,
-  north: Pose,
-  south: Pose,
+  block: number,
 ) {
+  // Stand beside the study doors, clear of the through aisle and stairs.
+  const [cx, cz] = courts[block];
+  const c = Math.cos(.075), s = Math.sin(.075);
+  const approach = (v: number, y: number, yaw: number) =>
+    point(cx - 7 * c - v * s, y, cz - 7 * s + v * c, yaw - .075);
+  const north = approach(-3.35, .32, Math.PI);
+  const south = approach(8.1, .12, 0);
   const east = slot === 2;
   const y = east ? -3.03 : .02, z = east ? 105.38 : 0;
   return [
@@ -85,8 +95,7 @@ export const portals: Portal[] = [
     0,
     "德忠楼",
     "Dezhong",
-    point(224.087, .29, 478.427, Math.PI - .075),
-    point(222.528, .12, 499.169, -.075),
+    0,
   ),
   gate(
     1,
@@ -131,16 +140,14 @@ export const portals: Portal[] = [
     0,
     "其毅楼",
     "Qiyi",
-    point(352.087, .29, 487.427, Math.PI - .075),
-    point(350.528, .12, 508.169, -.075),
+    1,
   ),
   ...teaching(
     4,
     2,
     "森璕楼",
     "Senxun",
-    point(450.087, .29, 495.427, Math.PI - .075),
-    point(448.528, .12, 516.169, -.075),
+    2,
   ),
   gate(
     5,
@@ -156,9 +163,10 @@ export const portals: Portal[] = [
     0,
     "学生超市",
     "Campus store",
-    point(101.325, -1.624, 156.94, .0408),
+    point(101.415, -1.620, 159.138, .0408),
     front(0, -1.266),
     1.158,
+    2.2,
   ),
   // The rebuilt oval arena has its glazed ground-floor entrance on the south.
   gate(
@@ -175,9 +183,10 @@ export const portals: Portal[] = [
     0,
     "音乐厅南门",
     "Concert Hall · South door",
-    point(484.536, .08, 431.054, .593),
+    point(485.765, .08, 432.878, .593),
     front(0, 16.457, 4.31),
     1.375,
+    2.2,
   ),
 ];
 

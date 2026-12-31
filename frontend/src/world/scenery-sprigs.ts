@@ -2,117 +2,171 @@ import {
   DataTexture,
   LinearFilter,
   LinearMipmapLinearFilter,
-  RGFormat,
+  RepeatWrapping,
 } from "three";
 
-// For the close boughs only. The old Blender pine spray has a bare central
-// stem, bent shoots and lanceolate leaves. Keep that structure and generate
-// four masks with different spacing rather than tinting a photograph.
+// One small sheet for the whole grove. The lower half has four species
+// of sprig and four isolated leaves. The upper half tiles across the solid
+// canopy. RGB holds value, warmth and transmission over black.
 export function sprigAtlas() {
-  const unit = 256;
-  const stride = unit * 2;
-  const data = new Uint8Array(stride * stride * 2);
+  const side = 512;
+  const data = new Uint8ClampedArray(side * side * 4);
   let seed = 29371;
   function random() {
     seed = Math.imul(seed, 1664525) + 1013904223 | 0;
     return (seed >>> 0) / 4294967296;
   }
-  for (let tile = 0; tile < 4; tile++) {
-    const offset = ((tile & 1) * unit + (tile >> 1) * unit * stride) * 2;
-    // The light and dark sides of the midrib give a blade a slight fold.
-    // Coverage and brightness use separate channels so dark twigs survive
-    // the alpha test. Leave a small gutter around all four atlas tiles.
-    const blade = (
-      x: number,
-      y: number,
-      a: number,
-      len: number,
-      w: number,
-      tone: number,
-      stem = false,
-    ) => {
-      const dx = Math.cos(a), dy = Math.sin(a);
-      const l = Math.max(5, Math.floor(Math.min(x, x + len * dx) - w - 1)),
-        r = Math.min(250, Math.ceil(Math.max(x, x + len * dx) + w + 1));
-      const b = Math.max(5, Math.floor(Math.min(y, y + len * dy) - w - 1)),
-        t = Math.min(250, Math.ceil(Math.max(y, y + len * dy) + w + 1));
-      for (let j = b; j <= t; j++) {
-        for (let i = l; i <= r; i++) {
-          const u = ((i - x) * dx + (j - y) * dy) / len;
-          if (u < 0 || u > 1) continue;
-          const v = (i - x) * dy - (j - y) * dx;
-          const radius = w *
-            (stem ? 1 - .55 * u : 4 * u * (1 - u) * (1.16 - .39 * u));
-          const edge = radius - Math.abs(v) + .5;
-          if (edge <= 0) continue;
-          const id = offset + 2 * (j * stride + i);
-          const value = stem
-            ? tone
-            : tone + 39 * u + (v > 0 ? 13 : -19) + (Math.abs(v) < .59 ? 33 : 0);
-          const alpha = Math.min(1, edge);
-          data[id] = Math.max(
-            4,
-            Math.min(255, value * alpha + data[id] * (1 - alpha)),
-          );
-          data[id + 1] = Math.max(data[id + 1], 255 * alpha);
-        }
-      }
-    };
-    const pine = tile === 3, maple = tile === 2;
-    const total = tile === 1 ? 9 : 13;
-    const axis = (t: number) =>
-      125 + 12 * Math.sin(t * 3.6 + tile * .8) - 4 * t;
-    const top = 209;
-    for (let i = 1; i <= total + 1; i++) {
-      const t = i / (total + 1);
-      const y = 10 + top * t;
-      const h = top / (total + 1);
-      const last = axis(t - 1 / (total + 1)), x = axis(t);
-      blade(
-        last,
-        y - h,
-        Math.atan2(h, x - last),
-        Math.hypot(h, x - last) + 1,
-        2.7 - 1.65 * t,
-        58,
-        true,
-      );
-      const sign = i % 2 ? 1 : -1;
-      const a = Math.PI * .5 + sign * (1.42 - .91 * t + .31 * (random() - .5));
-      const length = 15 + (87 + random() * 18) * (1 - t * t);
-      const dx = length * Math.cos(a), dy = length * Math.sin(a);
-      blade(x, y, a, length, 1.77, 75, true);
-      const leaves = pine ? 34 : Math.ceil(length / (maple ? 21 : 10)) + 1;
-      for (let j = 0; j < leaves; j++) {
-        const s = (j + .29 + random() * .67) / leaves;
-        const angle = a +
-          (j % 2 ? 1 : -1) * (1.33 - .57 * s + .76 * (random() - .5));
-        const px = x + dx * s, py = y + dy * s;
-        const tone = 83 + random() * 94 + 19 * s;
-        const size = (pine ? 19 : maple ? 25 : 28) * (.63 + random() * .61);
-        if (maple) {
-          for (let k = -2; k <= 2; k++) {
-            blade(
-              px,
-              py,
-              angle + k * .43,
-              size * (1 - .163 * Math.abs(k)),
-              size * .136,
-              tone + 7 * k,
-            );
-          }
-        } else {blade(
-            px,
-            py,
-            angle,
-            size,
-            pine ? 1.55 : size * (.12 + random() * .119),
-            tone,
-          );}
+
+  function brush(
+    tile: number,
+    x: number,
+    y: number,
+    a: number,
+    length: number,
+    width: number,
+    light: number,
+    warmth: number,
+    stem = false,
+  ) {
+    const dx = Math.cos(a), dy = Math.sin(a);
+    const curl = stem ? 0 : .23 * Math.sin(light);
+    const pad = width * 1.4 + 1;
+    const l = Math.floor(x + Math.min(0, length * dx) - pad);
+    const r = Math.ceil(x + Math.max(0, length * dx) + pad);
+    const b = Math.floor(y + Math.min(0, length * dy) - pad);
+    const t = Math.ceil(y + Math.max(0, length * dy) + pad);
+    for (let j = b; j <= t; j++) {
+      for (let i = l; i <= r; i++) {
+        if (tile >= 0 && (i < 3 || i > 124 || j < 3 || j > 124)) continue;
+        const u = ((i - x) * dx + (j - y) * dy) / length;
+        if (u < 0 || u > 1) continue;
+        const arc = 4 * u * (1 - u);
+        const v = ((i - x) * dy - (j - y) * dx) / width - curl * arc;
+        const cross = Math.abs(v);
+        const shape = stem ? 1 - .52 * u : arc * (1.19 - .36 * u);
+        const opacity = Math.min(1, (shape - cross) * width + .45);
+        if (opacity <= 0) continue;
+        const id = tile < 0
+          ? ((i & 511) + (264 + (j + 240) % 240) * side) * 4
+          : (i + (tile % 4) * 128 + (j + (tile >> 2) * 128) * side) * 4;
+        // Broad strokes, a single pale curved rib and a soft fold.
+        const rib = Math.max(0, 1 - cross / (.078 - .04 * u));
+        const fold = Math.min(1, Math.max(-1, v * 6));
+        const tone = stem
+          ? light
+          : light + 34 * u + 16 * fold + 46 * rib - 13 * cross;
+        const gold = stem ? 80 : warmth + 41 * u + 29 * rib;
+        const thin = stem ? 0 : 96 + 52 * u + 81 * cross - 99 * rib;
+        const back = 1 - opacity;
+        data[id] = tone * opacity + data[id] * back;
+        data[id + 1] = gold * opacity + data[id + 1] * back;
+        data[id + 2] = thin * opacity + data[id + 2] * back;
+        data[id + 3] = 255 * opacity + data[id + 3] * back;
       }
     }
   }
-  const atlas = new DataTexture(data, stride, stride, RGFormat);
+  const up = Math.PI * .5;
+  function leaf(
+    tile: number,
+    x: number,
+    y: number,
+    a: number,
+    size: number,
+    tone: number,
+    warm: number,
+  ) {
+    const species = tile % 4;
+    if (!species) {
+      brush(tile, x, y, a, size, size * .395, tone, warm);
+    } else if (species === 1) {
+      // Fan leaves have two rounded shoulders, a shallow central cleft
+      // and pale veins radiating from the end of the petiole.
+      brush(tile, x, y, a, size * .34, size * .025, 88, 96, true);
+      for (let k = -2; k <= 2; k++) {
+        brush(
+          tile,
+          x + Math.cos(a) * size * .22,
+          y + Math.sin(a) * size * .22,
+          a + k * .297,
+          size * (k === 0 ? .59 : .785),
+          size * .19,
+          tone + k * 7,
+          warm + 12,
+        );
+      }
+    } else {
+      const maple = species === 2;
+      for (let k = -2; k <= 2; k++) {
+        brush(
+          tile,
+          x,
+          y,
+          a + k * (maple ? .55 : .19),
+          size * (1 - Math.abs(k) * (maple ? .16 : .09)),
+          size * (maple ? .179 : .065),
+          tone + 9 * k,
+          warm,
+        );
+      }
+    }
+  }
+  for (let n = 0; n < 4; n++) {
+    brush(n, 64, 4, up, 91, 2.9, 85, 96, true);
+    for (let j = 0; j < 7; j++) {
+      const angle = up + (j % 2 ? 1 : -1) * (1.3 - j * .084 + .09 * random());
+      leaf(
+        n,
+        64,
+        13 + j * 10,
+        angle,
+        50 - j * 1.6,
+        111 + random() * 41,
+        68 + random() * 78,
+      );
+    }
+    leaf(n, 64, 83, up, 40, 165, 150);
+    brush(n + 4, 64, 3, up, 32, 2.6, 85, 96, true);
+    leaf(n + 4, 64, 13, up, 109, 148, 138);
+  }
+
+  // Overlapping brush groups have a common hue and direction. Wrap each
+  // stroke at the tile boundaries, including leaves painted over a seam.
+  for (let id = side * 256 * 4; id < data.length; id += 4) {
+    data[id] = 96;
+    data[id + 1] = 73;
+    data[id + 2] = 45;
+    data[id + 3] = 255;
+  }
+  for (let i = 0; i < 188; i++) {
+    const x = random() * side, y = random() * 240;
+    const size = 15 + random() * 18;
+    const heading = up + 1.4 * (random() - .5);
+    const light = 91 + random() * 66;
+    for (let k = -1; k <= 1; k++) {
+      brush(
+        -1,
+        x,
+        y,
+        heading + k * .89,
+        size * (k ? .81 : 1),
+        size * .303,
+        light + (k ? 0 : 14),
+        light - 29,
+      );
+    }
+  }
+  // Wrap the first and last eight rows across the texture's internal
+  // border. Keep the smaller cutouts away from every filtered seam.
+  const bytes = side * 4;
+  data.copyWithin(256 * bytes, 496 * bytes, 504 * bytes);
+  data.copyWithin(504 * bytes, 264 * bytes, 272 * bytes);
+  const atlas = new DataTexture(new Uint8Array(data.buffer), side, side);
+  atlas.wrapS = RepeatWrapping;
+  atlas.anisotropy = 2;
+  atlas.onUpdate = () => {
+    atlas.image.data = null;
+    atlas.onUpdate = null;
+  };
   atlas.generateMipmaps = true;
   atlas.minFilter = LinearMipmapLinearFilter;
   atlas.magFilter = LinearFilter;

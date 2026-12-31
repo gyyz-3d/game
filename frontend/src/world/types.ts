@@ -37,6 +37,7 @@ export interface FileRef {
 export interface Catalog {
   edition: "web" | "single" | "desktop";
   assets: Record<string, FileRef>;
+  runtimeScript?: FileRef;
   landmarks: Landmark[];
   stops: (TextPair & { id: string })[];
   initial: Record<string, string>;

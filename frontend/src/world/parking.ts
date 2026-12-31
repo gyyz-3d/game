@@ -13,6 +13,8 @@ import {
   Vector3,
 } from "three";
 import type { Stream } from "./stream";
+import { walkClearance } from "./walker-contact";
+import { parkingCourts } from "./parking-layout";
 import { ParkedDetail } from "./parked-detail";
 import type { CampusPhysics } from "./physics";
 import type { Mode, Pose, Vec3 } from "./types";
@@ -27,7 +29,7 @@ export interface Vehicle {
 }
 
 const garages = [[253, 550], [323, 555]];
-const cars = [[230, 508], [358, 517], [456, 526]];
+
 const colours = [0xc4b498, 0x63707c, 0xf5f1e9];
 const signs = [-1, 1];
 type Kind = "bike" | "fly" | number;
@@ -256,13 +258,13 @@ function lane(points: Vec3[], index: number) {
 }
 
 function parkedVehicles() {
-  const fixed: Vehicle[] = cars.map(([x, z], paint) => ({
+  const fixed: Vehicle[] = parkingCourts.map(({ car }, paint) => ({
     mode: "car",
     paint,
     craft: false,
     city: false,
     traffic: false,
-    pose: { x, y: .08, z, yaw: Math.PI - .075 },
+    pose: { ...car },
   }));
   for (const [cx, cz] of garages) {
     for (const side of signs) {
@@ -316,19 +318,38 @@ export function frontDoor(car: Pose, foot: Pose) {
   return localX(car, foot) > 0 ? 1 : 0;
 }
 
-function pavement(body: CampusPhysics, car: Pose, x: number, z: number) {
+function occupiedByWalker(at: Pose, contacts?: readonly Pose[]) {
+  return contacts?.some((p) =>
+    Math.abs(p.y - at.y) < 1.6 &&
+    Math.hypot(p.x - at.x, p.z - at.z) < walkClearance
+  );
+}
+
+function pavement(
+  body: CampusPhysics,
+  car: Pose,
+  x: number,
+  z: number,
+  contacts?: readonly Pose[],
+) {
   const { yaw } = car;
   const c = Math.cos(yaw), s = Math.sin(yaw);
   const px = car.x + c * x + s * z, pz = car.z - s * x + c * z;
-  const y = body.standing(px, pz, "walk", yaw, car.y);
+  const y = body.standing(px, pz, "walk", yaw, car.y, car);
   if (y === undefined) return;
   const point = { x: px, y, z: pz, yaw };
-  if (body.passable(car, point)) return point;
+  if (occupiedByWalker(point, contacts)) return;
+  if (body.passable(car, point, car)) return point;
 }
 
 // Sweep capsules out to the free edge of the panel only on interaction.
 // A clear dismount point can still be behind a pillar or a garden railing.
-export function clearDoor(body: CampusPhysics, car: Pose, id: number) {
+export function clearDoor(
+  body: CampusPhysics,
+  car: Pose,
+  id: number,
+  contacts?: readonly Pose[],
+) {
   const [x, z] = hinges[id], side = Math.sign(x);
   for (const angle of [openAngle * .5, openAngle]) {
     if (
@@ -337,6 +358,7 @@ export function clearDoor(body: CampusPhysics, car: Pose, id: number) {
         car,
         x + side * 1.08 * Math.sin(angle),
         z + 1.08 * Math.cos(angle),
+        contacts,
       )
     ) return false;
   }
@@ -344,6 +366,7 @@ export function clearDoor(body: CampusPhysics, car: Pose, id: number) {
 }
 
 export class Parking {
+  private readonly cars = new Set<Pose>();
   private readonly fixed = parkedVehicles();
   private readonly streets = lanes.map(lane);
   private readonly batches = new Map<
@@ -356,7 +379,11 @@ export class Parking {
   private detailed?: Vehicle;
 
   private preview?: ParkedDetail;
-  constructor(private scene: Scene, stream?: Stream) {
+  constructor(
+    private scene: Scene,
+    stream?: Stream,
+    private readonly contacts?: readonly Pose[],
+  ) {
     if (stream) this.preview = new ParkedDetail(scene, stream, colours);
   }
 
@@ -366,6 +393,10 @@ export class Parking {
 
   near() {
     return this.closest;
+  }
+
+  get shadowCars(): ReadonlySet<Pose> {
+    return this.cars;
   }
 
   get current() {
@@ -404,8 +435,14 @@ export class Parking {
   carAccess(body: CampusPhysics, car: Pose) {
     // Approach just aft of the open panel. Prefer the driver's side.
     for (const id of [0, 1]) {
-      const foot = pavement(body, car, id === 0 ? -1.59 : 1.59, .32);
-      if (foot && clearDoor(body, car, id)) return foot;
+      const foot = pavement(
+        body,
+        car,
+        id === 0 ? -1.59 : 1.59,
+        .32,
+        this.contacts,
+      );
+      if (foot && clearDoor(body, car, id, this.contacts)) return foot;
     }
   }
 
@@ -430,8 +467,10 @@ export class Parking {
     const vehicle = this.occupied;
     const level = body.standing(x, z);
     if (level === undefined) return;
-    if (!vehicle) return { x, y: level, z, yaw };
     const base = { x, y: level, z, yaw };
+    if (!vehicle) {
+      return occupiedByWalker(base, this.contacts) ? undefined : base;
+    }
     if (vehicle.mode === "car") {
       const foot = this.carAccess(body, base);
       if (!foot) return;
@@ -441,17 +480,13 @@ export class Parking {
       this.reset();
       return foot;
     }
-    const offset = vehicle.craft ? 3.3 : .71;
-    for (const side of [-Math.PI / 2, Math.PI / 2, Math.PI, 0]) {
-      const step = Math.abs(side) === Math.PI / 2 || vehicle.craft
-        ? offset
-        : offset * 2;
-      const px = x + Math.sin(yaw + side) * step,
-        pz = z + Math.cos(yaw + side) * step;
-      const py = body.standing(px, pz);
-      if (py === undefined) continue;
-      const landing = { x: px, y: py, z: pz, yaw };
-      if (!body.passable(base, landing)) continue;
+    // Keep the same side, front and rear preference as the ride controls.
+    // Each candidate must clear both the scene and the people at the landing.
+    const side = vehicle.craft ? 3.3 : .71;
+    const end = vehicle.craft ? 3.3 : 1.42;
+    for (const [dx, dz] of [[-side, 0], [side, 0], [0, -end], [0, end]]) {
+      const landing = pavement(body, base, dx, dz, this.contacts);
+      if (!landing) continue;
       vehicle.pose = base;
       vehicle.city = city;
       vehicle.traffic = false;
@@ -498,6 +533,7 @@ export class Parking {
     if (v === this.occupied || v.city !== city) return;
     const { x, y, z, yaw } = v.pose;
     const d = distance(viewer, v.pose);
+    if (v.mode === "car" && (!v.traffic || d < 20)) this.cars.add(v.pose);
     if (d > 100) return;
     if (v !== this.detailed && !this.preview?.shows(v)) {
       this.draw(v.mode === "car" ? v.paint : v.mode, x, y, z, yaw);
@@ -529,6 +565,7 @@ export class Parking {
     if (mode === "walk") this.occupied = undefined;
     for (const batch of this.batches.values()) batch.count = 0;
     if (!indoors) {
+      this.cars.clear();
       const viewer = body.pose;
       for (const vehicle of this.fixed) this.show(vehicle, viewer, city, mode);
       for (const road of this.streets) {
@@ -540,6 +577,13 @@ export class Parking {
           )
         ) road.advance(dt);
         for (const v of road.vehicles) this.show(v, viewer, city, mode);
+      }
+      const overlap = body.syncCars(this.cars);
+      if (overlap && mode === "walk") {
+        const free = this.carAccess(body, overlap) ??
+          pavement(body, overlap, 0, 3.1, this.contacts) ??
+          pavement(body, overlap, 0, -3.1, this.contacts);
+        if (free) body.teleport({ ...free, yaw: viewer.yaw });
       }
     }
     for (const [kind, batch] of this.batches) {
