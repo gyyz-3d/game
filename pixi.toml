@@ -9,7 +9,7 @@ deno = ">=2.9.8,<2.10"
 
 [tasks]
 setup = { cmd = "deno install --frozen", cwd = "frontend" }
-test = { cmd = "deno test tests/*.test.js", cwd = "frontend" }
+test = { cmd = "deno test --allow-read=../src/world/assets tests/*.test.js", cwd = "frontend" }
 check = { depends-on = ["test"], cmd = "deno task typecheck && deno task lint && deno fmt --check", cwd = "frontend" }
 build = "python scripts/build_game.py"
 verify = "python scripts/verify.py"
@@ -18,3 +18,4 @@ browser = { cmd = "deno run -A npm:playwright install chromium", cwd = "frontend
 test-ui = { cmd = "deno run -A tests/panels.mjs", cwd = "frontend" }
 test-world = { cmd = "deno run -A tests/world.mjs", cwd = "frontend" }
 benchmark-world = { cmd = "deno run -A tests/world-performance.mjs", cwd = "frontend" }
+test-surfaces = { cmd = "deno run -A tests/world-surfaces.mjs", cwd = "frontend" }

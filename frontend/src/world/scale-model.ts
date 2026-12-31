@@ -38,12 +38,13 @@ export class ScaleModel {
     // The site spans x=19..680, z=-42..647. Compress only the mountain
     // above the roofs so the summit remains below the glass return.
     const scale = 1 / 156;
+    const threshold = 2.684, compression = .72;
     this.enamel.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader.replace(
         "#include <project_vertex>",
         `
         vec4 world=modelMatrix*vec4(transformed,1.);
-        world.y-=max(0.,world.y-2.684)*.72;
+        world.y-=max(0.,world.y-${threshold})*${compression};
         vec4 mvPosition=viewMatrix*world;
         gl_Position=projectionMatrix*mvPosition;`,
       );
@@ -54,12 +55,22 @@ export class ScaleModel {
     this.cover.renderOrder = 3;
     this.replica.scale.setScalar(scale);
     this.replica.position.set(-350 * scale, 1.01, -302 * scale);
+    const limit =
+      (threshold - this.frame.position.y - this.replica.position.y) /
+      scale;
     base.updateMatrixWorld(true);
     base.traverse((part) => {
       if (!(part instanceof Mesh) || part instanceof InstancedMesh) return;
-      const copy = new Mesh(part.geometry, this.enamel);
+      const flag = part.name === "national_flag" || part.name === "school_flag";
+      const copy = new Mesh(part.geometry, flag ? part.material : this.enamel);
       copy.matrixAutoUpdate = false;
       copy.matrix.copy(part.matrixWorld);
+      // Borrow the print and wind from the base. Lower the hoist with
+      // the compressed mast without squashing the flag's proportions.
+      if (flag) {
+        const m = copy.matrix.elements;
+        m[13] -= Math.max(0, m[13] - limit) * compression;
+      }
       this.replica.add(copy);
     });
     this.frame.add(this.replica, this.cover);

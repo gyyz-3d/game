@@ -3,6 +3,8 @@ import { instruments } from "./cabin";
 import { Orbiter } from "./orbiter";
 
 const forkAxis = new Vector3(0, 1, .262).normalize();
+export const wheelCentre = new Vector3(-.403, .941, -.263);
+export const driverSeat = new Vector3(-.403, .50, .12);
 const column = new Vector3(0, -.357, -.934).normalize();
 
 // Attach the original 4210 joints to local model coordinates only once.
@@ -18,6 +20,9 @@ export class VehicleRig {
   private headlights?: MeshStandardMaterial;
   private taillights?: MeshStandardMaterial;
   private steering = 0;
+  get wheelRotation() {
+    return this.column?.quaternion;
+  }
   private distance = 0;
   constructor(model: Group, private bike: boolean, craft: boolean) {
     if (craft) {
@@ -74,7 +79,7 @@ export class VehicleRig {
         axle.add(wheel);
       }
     }
-    this.column = pivot(new Vector3(-.403, .941, -.263));
+    this.column = pivot(wheelCentre.clone());
     attach("steering", this.column);
     const lights = (name: string, color: number) => {
       const mesh = get(name);

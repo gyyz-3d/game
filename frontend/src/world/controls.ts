@@ -111,6 +111,11 @@ export class Controls {
       if (target) {
         target.focus({ preventScroll: true });
         action(target.dataset.do!);
+        // A pointer click on a prompt must not redirect the next Space
+        // (jump/brake/rise) to a second activation of that button.
+        if (e.detail && !paused() && byId("hud").contains(target)) {
+          canvas.focus({ preventScroll: true });
+        }
       } else if (e.target === byId("shade")) action("close");
     }, { signal });
     window.addEventListener("keydown", (e) => {
@@ -131,6 +136,16 @@ export class Controls {
           ) {
             e.preventDefault();
             (e.shiftKey ? controls.at(-1) : controls[0])?.focus();
+          }
+        } else if (mode === "menu" && !e.repeat) {
+          const button = Array.from(
+            byId("body").querySelectorAll<HTMLButtonElement>(
+              "button[data-code]",
+            ),
+          ).find((item) => item.dataset.code === e.code);
+          if (button) {
+            e.preventDefault();
+            button.click();
           }
         } else if (mode === "map") {
           if (!e.repeat && e.code === "KeyM") action("close");

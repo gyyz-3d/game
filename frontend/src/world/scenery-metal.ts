@@ -9,6 +9,7 @@ import {
   type WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
+import type { CampusView } from "./campus-view";
 import type { WeatherUniforms } from "./scenery-light";
 import type { Environment } from "./types";
 
@@ -29,7 +30,7 @@ export class Gilt {
   private snow?: Environment["weather"];
   private season?: Environment["season"];
 
-  constructor(private state: WeatherUniforms) {
+  constructor(private state: WeatherUniforms, private view: CampusView) {
     this.lens.position.set(290.64, 10.5, 468.48);
     this.lens.lookAt(289, 9, 515);
     this.lens.updateMatrixWorld();
@@ -55,11 +56,17 @@ export class Gilt {
       Math.abs(this.hour - env.hour) > .32 || this.sky !== env.sky ||
       this.snow !== env.weather || this.season !== env.season
     ) {
+      if (this.state.changingWeather && this.square.value) {
+        this.strength.value = 1;
+        return;
+      }
+      if (!this.view.seesBrass(eye)) return;
       this.square.value = null;
       this.state.puddles.captureSquare(renderer, scene, this.lens, this.target);
       this.square.value = this.target.texture;
       this.hour = env.hour;
-      this.sky = env.sky;
+      // Capture once more after clouds and accumulated snow settle.
+      this.sky = this.state.changingWeather ? undefined : env.sky;
       this.snow = env.weather;
       this.season = env.season;
     }
@@ -124,6 +131,7 @@ export class Gilt {
         uHorizon: this.state.horizon,
         uPhase: this.state.phase,
         uSun: this.state.sun,
+        uLighting: this.state.lighting,
         uNoise: this.state.grain,
       });
       shader.vertexShader = "varying vec3 vMetal;\n" +
@@ -135,7 +143,7 @@ export class Gilt {
         varying vec3 vMetal;
         uniform sampler2D uGiltImage, uNoise;
         uniform mat4 uGiltProjection;
-        uniform vec3 uZenith, uHorizon, uSun;
+        uniform vec3 uZenith, uHorizon, uSun, uLighting;
         uniform vec4 uPhase;
         uniform float uGiltPower;
       ` + shader.fragmentShader.replace(
@@ -164,7 +172,7 @@ export class Gilt {
           float w=(1.-smoothstep(.38,.49,band))*smoothstep(0.,8.,q.w);
           seen=mix(seen,texture2D(uGiltImage,uv,1.4).rgb,w*.94);
         }
-        float glint=pow(max(0.,light),82.)*day*clear;
+        float glint=pow(max(0.,light),82.)*day*clear*uLighting.z;
         vec3 film=mix(diffuseColor.rgb,vec3(1.,.9,.68),edge*.44);
         outgoingLight=outgoingLight*.64 + film*seen*(1.17+.48*edge)
           + vec3(1.,.83,.41)*glint*1.4;

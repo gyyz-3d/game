@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { PerspectiveCamera } from "three";
+import { Group, Mesh, PerspectiveCamera, Texture } from "three";
 import { Avatar } from "../src/world/avatar.ts";
+import { Cast } from "../src/world/walker.ts";
 import { CampusCat } from "../src/world/cat.ts";
 
 Deno.test("looking at the residence cat preserves the walking pose and stops on movement", () => {
@@ -50,4 +51,50 @@ Deno.test("schoolbag survives outfit changes without overlapping the jetpack", (
     assert.ok(parts().has(bag));
   }
   avatar.dispose();
+});
+
+Deno.test("a late high-detail walker cannot replace or retain a downgraded wardrobe", async () => {
+  let name = "walker", warnings = 0;
+  const released = [];
+  const delayed = Promise.withResolvers();
+  const model = (id) => {
+    const mesh = new Mesh();
+    mesh.geometry.addEventListener("dispose", () => released.push(id));
+    return new Group().add(mesh);
+  };
+  let pending;
+  const cast = new Cast({
+    model: () => name,
+    texture: () => {
+      const map = new Texture();
+      map.addEventListener("dispose", () => released.push("texture"));
+      return map;
+    },
+    parse: (key, signal) => {
+      if (key === "walker") return model(key);
+      pending = signal;
+      return delayed.promise;
+    },
+  }, () => warnings++);
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+  cast.models(true);
+  await tick();
+  const original = cast.current;
+  assert.ok(original);
+  name = "hd-walker";
+  assert.equal(cast.models(true), original);
+  name = "walker";
+  assert.equal(cast.models(false), original);
+  assert.equal(pending.aborted, true);
+  delayed.resolve(model("hd-walker"));
+  await tick();
+  assert.equal(cast.models(true), original);
+  cast.dispose();
+  assert.equal(cast.current, undefined);
+  assert.deepEqual(released, ["hd-walker", "walker", "texture"]);
+  cast.models(true);
+  await tick();
+  assert.ok(cast.current && cast.current !== original);
+  cast.dispose();
+  assert.equal(warnings, 0);
 });

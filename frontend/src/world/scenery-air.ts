@@ -1,4 +1,5 @@
 import {
+  Box3,
   BufferAttribute,
   BufferGeometry,
   DoubleSide,
@@ -145,7 +146,8 @@ function jets(s: WeatherUniforms) {
 
 // A shallow fold catches the light as each petal spins in the air. Its
 // clock continues off screen, including the resting and gust phases.
-type Grove = "bi-garden" | "plaza" | "zhuguang";
+const windfallRange = { "bi-garden": 21, plaza: 44, zhuguang: 30 };
+type Grove = keyof typeof windfallRange;
 function windfall(s: WeatherUniforms, zone: Grove) {
   const blossom = zone !== "plaza";
   const positions: number[] = [], seeds: number[] = [];
@@ -179,19 +181,21 @@ function windfall(s: WeatherUniforms, zone: Grove) {
     "position",
     new BufferAttribute(new Float32Array(positions), 3),
   );
-  geometry.setAttribute(
-    "seed",
-    new BufferAttribute(new Float32Array(seeds), 4),
-  );
+  const origins = new BufferAttribute(new Float32Array(seeds), 4);
+  geometry.setAttribute("seed", origins);
   const leaves = new Mesh(
     geometry,
     new ShaderMaterial({
       side: DoubleSide,
-      uniforms: { uPhase: s.phase, uBloom: { value: +blossom } },
+      uniforms: {
+        uPhase: s.phase,
+        uBloom: { value: +blossom },
+        uReach: { value: windfallRange[zone] },
+      },
       vertexShader: `
       attribute vec4 seed;
       uniform vec4 uPhase;
-      uniform float uBloom;
+      uniform float uBloom,uReach;
       varying vec3 tint;
       void main(){
         float t=fract(seed.w+uPhase.x*(.031+.016*fract(seed.w*71.)));
@@ -204,6 +208,11 @@ function windfall(s: WeatherUniforms, zone: Grove) {
         p.z+=cos(t*48.+seed.w*90.)*lift*.41;
         float angle=seed.w*54.+t*19.*(1.-fall+gust);
         float size=(.095-.043*uBloom)*(.66+.5*seed.w)*(1.-smoothstep(.94,1.,t))*smoothstep(0.,.03,t);
+        // Fade each fold about its own centre. Distance to its resting
+        // point is stable even as gusts lift the leaf past the cutoff.
+        float reach=uReach*(1.-.14*seed.w);
+        float d=distance(cameraPosition,seed.xyz);
+        size*=1.-smoothstep(.63*reach,reach,d);
         vec3 q=position*size;
         q.y+=q.z*lift*cos(angle)*1.6;
         q.xz=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*q.xz;
@@ -219,13 +228,15 @@ function windfall(s: WeatherUniforms, zone: Grove) {
     }),
   );
   leaves.frustumCulled = false;
-  return leaves;
+  // Only cull a whole strip once every leaf has collapsed. The plaza
+  // has two long rows with resting points far from the zone centre.
+  return { leaves, bounds: new Box3().setFromBufferAttribute(origins) };
 }
 
 export class Atmosphere {
   readonly root = new Group();
   private readonly drops;
-  private readonly litter = new Map<Mesh, Grove>();
+  private readonly litter = new Map<Mesh, { zone: Grove; bounds: Box3 }>();
   private sprays?: ReturnType<typeof jets>;
   constructor(private readonly state: WeatherUniforms) {
     this.drops = precipitation(state);
@@ -240,28 +251,20 @@ export class Atmosphere {
     });
   }
   addLeaves(root: Object3D, zone: Grove) {
-    const mesh = windfall(this.state, zone);
-    this.litter.set(mesh, zone);
-    root.add(mesh);
-    root.addEventListener("removed", () => this.litter.delete(mesh));
+    const { leaves, bounds } = windfall(this.state, zone);
+    this.litter.set(leaves, { zone, bounds });
+    root.add(leaves);
+    root.addEventListener("removed", () => this.litter.delete(leaves));
   }
   update(dt: number, env: Environment, camera: PerspectiveCamera) {
     this.state.drift.value += dt * (.12 + .73 * env.wind);
-    for (const [leaves, zone] of this.litter) {
+    for (const [leaves, { zone, bounds }] of this.litter) {
       const blossom = zone !== "plaza";
       const visible = blossom
         ? env.season === "spring"
         : env.season === "autumn";
-      const { x, y, z } = camera.position;
       leaves.visible = visible && !env.indoors && !!env.quality &&
-        (zone === "zhuguang"
-          ? Math.hypot(x - 556, y, z - 402) < 30
-          : Math.hypot(
-            x - (blossom ? moonGateX : 291),
-            y,
-            z - (blossom ? 433 : 503),
-          ) <
-            (blossom ? 21 : 44));
+        bounds.distanceToPoint(camera.position) < windfallRange[zone];
     }
     const raining = env.sky === "rain";
     this.drops.visible = !env.indoors &&

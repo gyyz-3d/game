@@ -45,11 +45,20 @@ export function treeBatch(
   root.add(mesh);
   return {
     mesh,
-    add(tree: Plant) {
+    add(tree: Plant | Crown) {
       const i = mesh.count++;
       mesh.setMatrixAt(i, tree.matrix);
-      mesh.setColorAt(i, tree.color);
-      traits.setXY(i, tree.kind, tree.shape);
+      // Wood already has its final vertex pigment. Reuse its otherwise
+      // white instance colour to taper all parts at the same junction.
+      if (tree.kind === 0) {
+        const joint = tree.lodCenter ?? tree.center;
+        colors.setXYZ(i, joint.x, joint.y, joint.z);
+      } else mesh.setColorAt(i, tree.color);
+      // Size zero is reserved for wood and borders. The upper three
+      // bits select growth habit, including the flower-only LOD fade.
+      const group = "size" in tree ? tree.size + 1 + (tree.ridge ? 4 : 0) : 0;
+      const habit = tree.habit ?? 0;
+      traits.setXY(i, tree.kind, tree.shape + 4 * group + 32 * habit);
     },
     finish(indices: number, back?: Crown[]) {
       visible = mesh.count;

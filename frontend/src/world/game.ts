@@ -1,3 +1,4 @@
+import { yieldStartup } from "./startup";
 import { Atlas } from "./atlas";
 import { CampusCat } from "./cat";
 import { District } from "./district";
@@ -6,22 +7,24 @@ import { Underwater } from "./underwater";
 import { Parking, type Vehicle } from "./parking";
 import { Pedestrians } from "./pedestrians";
 import { seatNear } from "./rest";
-import { Avatar } from "./avatar";
+import { Avatar, waveReach } from "./avatar";
 import { Cast } from "./walker";
 import type { Launch } from "./boot";
-import {
-  Conditions,
-  type Preferences,
-  restore,
-  save,
-  timeText,
-} from "./conditions";
+import { Conditions, type Preferences, save, timeText } from "./conditions";
 import { byId, Controls } from "./controls";
+import {
+  boardLabel,
+  doorName,
+  interactionHints,
+  motionHint,
+  type Prompt,
+} from "./interaction-hints";
 import { closestStop, wingPoints } from "./destinations";
 import { Dialogs, isDialog } from "./dialogs";
 import { rooms, routes } from "./directory";
-import { destinationAt, distance, Motion, turn } from "./motion";
-import { type CampusPhysics, spawns } from "./physics";
+import { mealBearing, mealTarget } from "./canteen-guide";
+import { destinationAt, distance, eyeHeight, Motion, turn } from "./motion";
+import { type CampusPhysics, gateLane, spawns } from "./physics";
 import type { Scenery } from "./scenery";
 import { Soundscape } from "./sound";
 import { type Stream } from "./stream";
@@ -29,7 +32,14 @@ import type { Mode, Pose } from "./types";
 import { pathTo } from "./walk-path";
 import { Fleet, Interior } from "./places";
 import { lens, type Sightline } from "./sightlines";
-import { crossesDoor, fromDoor, nearbyDoor } from "./passage";
+import { doorwayView } from "./doorway-view";
+import {
+  crossedSill,
+  crossesDoor,
+  fromDoor,
+  nearbyDoor,
+  walkThrough,
+} from "./passage";
 import { type Portal, portals, studySpawns } from "./portals";
 
 export class Game {
@@ -37,7 +47,6 @@ export class Game {
   readonly avatar = new Avatar();
   readonly fleet = new Fleet();
   readonly mobile = matchMedia("(pointer:coarse)").matches;
-  readonly state = restore();
   readonly conditions: Conditions;
   readonly sound: Soundscape;
   private readonly people: Pedestrians;
@@ -99,6 +108,7 @@ export class Game {
     return this.body.pose;
   }
   private busy = false;
+  private crossingScene = false;
   private running = false;
   private zoneWarning = false;
   private get body() {
@@ -158,6 +168,8 @@ export class Game {
     readonly stream: Stream,
     readonly campus: CampusPhysics,
     readonly points: Record<string, Pose>,
+    readonly state: Preferences,
+    private readonly contextLost: AbortSignal,
   ) {
     this.conditions = new Conditions(
       this.state,
@@ -170,9 +182,11 @@ export class Game {
       this.high ? 2 : 1,
     );
     this.tier = this.stream.models = this.conditions.env.models;
+    this.stream.effects = this.conditions.env.quality;
     this.first = !!launch.request.origin;
     this.wings = wingPoints(campus);
-    this.parking = new Parking(scene.scene, this.stream);
+    this.people = new Pedestrians(campus, points, this.lang);
+    this.parking = new Parking(scene.scene, this.stream, this.people.contacts);
     this.cast = new Cast(
       this.stream,
       () =>
@@ -209,7 +223,6 @@ export class Game {
       () => this.toast(this.t("音效加载失败", "Sound unavailable")),
     );
     this.underwater = new Underwater(scene.scene, scene.renderer);
-    this.people = new Pedestrians(campus, points, this.lang);
     this.cat = new CampusCat(points.residences);
     scene.scene.add(
       this.avatar.root,
@@ -217,14 +230,27 @@ export class Game {
       this.people.root,
       this.cat.root,
     );
+    contextLost.addEventListener("abort", () => {
+      this.running = false;
+      this.pause(true);
+      this.floor?.releaseShade();
+      this.scene.surfaces.dispose();
+      this.scene.windowRooms.suspend();
+    }, { once: true, signal: this.listeners.signal });
   }
   private get paused() {
     return !this.running || !!this.dialogs.mode || this.busy || document.hidden;
   }
   pause(value: boolean) {
+    if (!value && this.contextLost.aborted) return;
     this.last = 0;
-    this.controls.clear();
-    if (value && document.pointerLockElement) document.exitPointerLock();
+    // During a walking handoff, keyup and lostpointercapture still clear
+    // released inputs. Preserve held movement across the two scene loads.
+    if (!this.crossingScene || document.hidden) this.controls.clear();
+    if (
+      value && document.pointerLockElement &&
+      (!this.crossingScene || document.hidden)
+    ) document.exitPointerLock();
     this.canvas.inert = value;
     byId("hud").inert = value;
     this.sound.pause(value);
@@ -253,24 +279,113 @@ export class Game {
   }
   private get atPortal() {
     return this.city
-      ? distance(this.outdoorPose, districtStops[0]) < 14
+      ? this.city.atGate || distance(this.outdoorPose, districtStops[0]) < 14
       : distance(this.outdoorPose, spawns.default) < 7;
   }
   private hint() {
-    const label = byId("action");
-    const text = this.interaction()?.label ?? "";
-    label.hidden = !text;
-    label.textContent = text;
-    byId("intro").hidden = !!text || this.introTime <= 0;
+    const prompts = byId("prompts");
+    if (prompts.hidden !== this.fleet.transitioning) {
+      prompts.hidden = this.fleet.transitioning;
+    }
+    if (prompts.hidden) {
+      byId("intro").hidden = byId("touchDown").hidden = true;
+      return;
+    }
+    const near = this.parking.near(), door = this.door;
+    const open = door !== undefined &&
+      (this.mode === "car" || this.fleet.parked === near) &&
+      this.fleet.doorOpen(door);
+    const main = this.interaction();
+    const hints = interactionHints(
+      this.lang,
+      main ?? this.fallback(),
+      this.mode === "walk" && !this.body.swimming ? near?.mode : undefined,
+      this.floor?.people.nearby ?? (!this.city && this.people.nearby),
+      door === undefined ? undefined : { index: door, open },
+    );
+    const hideIntro = !!main || this.introTime <= 0 ||
+      this.mode !== "walk" ||
+      this.body.swimming || !!this.floor || !!this.framing || !!this.sitting ||
+      !!hints.doorAction || !!hints.rideAction || !!hints.greetAction;
+    if (byId("intro").hidden !== hideIntro) byId("intro").hidden = hideIntro;
+    for (const [id, hint] of Object.entries(hints)) {
+      const button = byId(id);
+      const hidden = !hint || (this.mobile && id === "doorAction");
+      if (button.hidden !== hidden) button.hidden = hidden;
+      if (!hint || button.hidden) continue;
+      const keys = hint.keys.replaceAll(" ", " / ");
+      if (button.textContent === hint.label && button.dataset.key === keys) {
+        continue;
+      }
+      button.dataset.key = keys;
+      button.setAttribute("aria-keyshortcuts", hint.keys);
+      button.setAttribute("aria-label", hint.label);
+      (button.querySelector("[dir]") ?? button).textContent = hint.label;
+    }
+    if (!this.mobile) return;
+    const down = byId("touchDown");
+    const hidden = this.mode !== "fly" && !hints.doorAction &&
+      !this.body.swimming;
+    if (down.hidden !== hidden) down.hidden = hidden;
+    const label = hints.doorAction
+      ? (open ? this.t("关门", "Close") : this.t("开门", "Open"))
+      : this.body.swimming
+      ? this.t("潜", "Dive")
+      : this.t("降", "Down");
+    if (byId("touchDownLabel").textContent !== label) {
+      byId("touchDownLabel").textContent = label;
+    }
+    const name = hints.doorAction?.label ?? label;
+    if (down.getAttribute("aria-label") !== name) {
+      down.setAttribute("aria-label", name);
+    }
+    const fast = document.querySelector<HTMLElement>(
+      '[data-hold="ShiftLeft"]',
+    )!;
+    if (fast.hidden !== this.body.swimming) fast.hidden = this.body.swimming;
+    const speed = this.mode === "walk"
+      ? this.t("快跑", "Run")
+      : this.t("加速", "Fast");
+    if (fast.textContent !== speed) {
+      fast.querySelector("[dir]")!.textContent = speed;
+    }
+    const up = this.mode === "fly" || this.body.swimming
+      ? this.t("升", "Up")
+      : this.mode === "walk"
+      ? this.t("跳", "Jump")
+      : this.t("刹车", "Brake");
+    if (byId("touchUpLabel").textContent !== up) {
+      byId("touchUpLabel").textContent = up;
+    }
+    if (byId("touchUp").getAttribute("aria-label") !== up) {
+      byId("touchUp").setAttribute("aria-label", up);
+    }
+  }
+  private fallback() {
+    return this.city
+      ? {
+        label: this.t("打开地图", "Open map"),
+        run: () => this.dialogs.open("map"),
+      }
+      : {
+        label: this.t("地标图志", "Landmarks"),
+        run: () => this.dialogs.open("search"),
+      };
   }
   // Use the same choice for the HUD, the G key and the touch action.
-  private interaction(): { label: string; run: () => void } | undefined {
-    const option = (zh: string, en: string, run: () => void) => ({
+  private interaction(): (Prompt & { run: () => void }) | undefined {
+    const option = (
+      zh: string,
+      en: string,
+      run: () => void,
+      shortcut?: Prompt["shortcut"],
+    ) => ({
       label: this.t(zh, en),
       run,
+      shortcut,
     });
     const greet = () =>
-      option("打招呼", "Say hello", () => this.action("greet"));
+      option("打招呼", "Say hello", () => this.action("greet"), "greet");
     if (this.framing) {
       return option("收起镜头", "Exit close-up", () => this.frameView());
     }
@@ -319,12 +434,23 @@ export class Game {
         return {
           label: next.label[this.lang],
           run: () => {
-            const action = room.life.interact(this.pose, this.cast.current);
+            const action = room.life.interact(this.pose);
             if (!action) return;
             this.stopWalking();
             if (action.seat) {
+              // Consume the approach input. Only a new step should stand up.
+              this.controls.clear();
               this.sitting = action.seat;
-              this.controls.orbit = this.controls.pitch = 0;
+              this.controls.orbit = 0;
+              if (room.life.phase === "eating") {
+                this.mealView = {
+                  zoom: this.controls.zoom,
+                  pitch: this.controls.pitch,
+                };
+                this.frameMeal();
+              } else this.controls.pitch = 0;
+            } else if (this.first && room.life.phase === "carrying") {
+              this.controls.pitch = Math.min(this.controls.pitch, -.32);
             }
             if (action.backpack !== undefined) {
               this.avatar.backpack = action.backpack;
@@ -335,15 +461,33 @@ export class Game {
           },
         };
       }
+      const target = mealTarget(room.life, this.pose);
+      if (target) {
+        return option(
+          target.full ? "看向空座" : "看向还盘处",
+          target.full ? "Face a seat" : "Face a window",
+          () => {
+            this.stopWalking();
+            this.pose.yaw = target.yaw;
+            this.controls.pitch = -.13;
+            this.controls.orbit = 0;
+          },
+        );
+      }
       return room.people.nearby ? greet() : exit;
     }
     if (this.mode === "fly") {
       return this.motion.landing
-        ? option("取消降落", "Cancel landing", () => this.onFoot())
-        : option("自动降落", "Land", () => this.onFoot());
+        ? option("取消降落", "Cancel landing", () => this.onFoot(), "land")
+        : option("自动降落", "Land", () => this.onFoot(), "land");
     }
     if (this.mode !== "walk") {
-      return option("返回步行", "On foot", () => this.onFoot());
+      return this.mode === "car"
+        ? option("下车", "Exit car", () => this.onFoot(), "ride")
+        : option("下车", "Dismount", () => this.onFoot(), "ride");
+    }
+    if (this.city?.atGate) {
+      return option("进入校园", "Enter campus", () => this.enterGate());
     }
     if (this.routePlaying) {
       return option("暂停漫游", "Pause walk", () => this.stopWalking());
@@ -375,12 +519,11 @@ export class Game {
       if (i >= 0) return option("进入室内", "Go inside", () => this.visit(i));
     }
     if (near) {
-      const ride = () => this.action("ride");
-      return near.mode === "bike"
-        ? option("骑车", "Ride bicycle", ride)
-        : near.craft
-        ? option("登上飞行器", "Board orbiter", ride)
-        : option("上车驾驶", "Drive", ride);
+      return {
+        label: boardLabel(near.mode, this.lang),
+        shortcut: "ride",
+        run: () => this.action("ride"),
+      };
     }
     if (this.atPortal) {
       return this.city
@@ -412,9 +555,7 @@ export class Game {
     if (this.people.nearby) return greet();
   }
   private inspectPrompt() {
-    const choice = this.interaction();
-    if (choice) choice.run();
-    else this.dialogs.open(this.city ? "map" : "search");
+    (this.interaction() ?? this.fallback()).run();
   }
   private swimView() {
     this.sound.cue("ssplash");
@@ -430,8 +571,20 @@ export class Game {
     }
     this.stand();
   }
+  private mealView?: { zoom: number; pitch: number };
+  private frameMeal() {
+    // In third person, frame the near side of the table instead of backing
+    // into the next row. Keep the regular camera collision and mouse orbit.
+    this.controls.orbit = this.first ? 0 : Math.PI * .63;
+    this.controls.pitch = this.first ? -.53 : -.08;
+    this.controls.zoom = 1.8;
+  }
   private stand() {
     if (!this.sitting) return;
+    if (this.mealView) {
+      Object.assign(this.controls, this.mealView);
+      this.mealView = undefined;
+    }
     this.sitting = undefined;
     this.controls.orbit = 0;
     this.floor?.life.stand();
@@ -516,19 +669,22 @@ export class Game {
       }
     }
     const target = this.path[0];
+    let travel: number | undefined;
     if (
       !this.city && !this.routePlaying && this.mode === "walk" &&
-      this.body.grounded
+      !this.body.swimming
     ) {
       const forward = c.held("KeyW") - c.held("KeyS") + c.steer[1];
-      if (forward > .2 || target) {
-        const door = nearbyDoor(this.pose, this.entry);
-        const heading = target
+      const side = c.held("KeyD") - c.held("KeyA") + c.steer[0];
+      if (Math.hypot(forward, side) > .001 || target) {
+        const door = this.body.grounded && nearbyDoor(this.pose, this.entry);
+        const heading = this.pose.yaw + c.orbit;
+        travel = target
           ? Math.atan2(this.pose.x - target.x, this.pose.z - target.z)
-          : this.pose.yaw + c.orbit;
-        if (door && crossesDoor(this.pose, door, !!this.floor, heading)) {
-          if (this.floor) this.leave(door);
-          else void this.visit(door.room, door);
+          : heading - Math.atan2(side, forward);
+        if (door && crossesDoor(this.pose, door, !!this.floor, travel)) {
+          if (this.floor) this.leave(door, heading);
+          else void this.visit(door.room, door, undefined, heading);
           return 0;
         }
       }
@@ -557,7 +713,39 @@ export class Game {
       }
     }
     const wasSwimming = this.body.swimming;
-    const moved = this.motion.advance(this.body, c, dt, target);
+    const { x: startX, z: approach } = this.body.pose;
+    const moved = this.motion.advance(
+      this.body,
+      c,
+      dt,
+      target,
+      this.city ? undefined : (this.floor?.people ?? this.people).contacts,
+    );
+    if (moved && (this.floor || travel !== undefined) && !this.body.swimming) {
+      const door = crossedSill(this.entry, startX, approach, this.pose, travel);
+      if (door) {
+        if (this.floor) this.leave(door, this.pose.yaw);
+        else void this.visit(door.room, door, undefined, this.pose.yaw);
+        return 0;
+      }
+    }
+    if (this.floor && this.entry) {
+      // No room extends below the eastern skybridge floor (-3.05 m).
+      if (this.pose.y < -4) {
+        this.stopWalking();
+        this.controls.clear();
+        this.resetMotion();
+        this.body.teleport(fromDoor(this.entry.inside));
+        return 0;
+      }
+    }
+    if (
+      this.city?.crossingGate && this.mode === "walk" &&
+      this.body.pose.z < approach && this.body.grounded
+    ) {
+      void this.enterGate(true);
+      return 0;
+    }
     if (this.framing && (moved > .001 || !this.body.grounded)) this.frameView();
     if (!wasSwimming && this.body.swimming) this.swimView();
     if (this.motion.landing && this.motion.altitude < .15) {
@@ -585,16 +773,25 @@ export class Game {
     }
     return moved;
   }
-  private async switchPlace(task: () => Promise<void>) {
+  private async switchPlace(task: () => Promise<void>, crossing = false) {
     if (this.busy) return;
+    if (crossing) this.crossingScene = true;
     this.busy = true;
     this.dialogs.close();
     this.pause(true);
-    this.toast(this.t("正在准备场景…", "Preparing the scene…"));
+    // Avoid a one-frame loading flash on a warm crossing.
+    const announce = () =>
+      this.toast(this.t("正在准备场景…", "Preparing the scene…"));
+    const pending = crossing ? window.setTimeout(announce, 160) : undefined;
+    if (!crossing) announce();
     try {
       await task();
       byId("toast").hidden = true;
     } catch (error) {
+      if (crossing) {
+        this.controls.clear();
+        this.stopWalking();
+      }
       console.warn(error);
       this.toast(
         this.t(
@@ -603,8 +800,10 @@ export class Game {
         ),
       );
     } finally {
+      clearTimeout(pending);
       this.busy = false;
       this.pause(false);
+      if (crossing) this.crossingScene = false;
       this.canvas.focus();
     }
   }
@@ -614,7 +813,21 @@ export class Game {
     this.city = undefined;
     this.stream.indoors(false);
   }
-  travel(id: string, shot?: Sightline) {
+  private async enterGate(walking = false) {
+    if (!this.city || this.busy) return;
+    this.crossingScene = walking;
+    try {
+      // Continue on the same side of the central stone, aligned with a bridge.
+      await this.travel(
+        "nanming",
+        undefined,
+        gateLane(this.city.body.pose.x < -57 ? -1 : 1, 90),
+      );
+    } finally {
+      this.crossingScene = false;
+    }
+  }
+  travel(id: string, shot?: Sightline, arrival?: Pose) {
     const destination = districtStops.find((stop) => stop.id === id);
     if (destination) {
       return this.switchPlace(async () => {
@@ -651,7 +864,7 @@ export class Game {
       this.stopWalking();
       this.fleet.clear();
       this.resetMotion();
-      this.campus.teleport(shot?.pose ?? this.points[id]);
+      this.campus.teleport(arrival ?? shot?.pose ?? this.points[id]);
       this.sound.cue("smark");
       this.controls.orbit = 0;
       this.controls.pitch = shot?.pitch ?? 0;
@@ -684,38 +897,86 @@ export class Game {
       this.first = true;
     });
   }
-  visit(id: number, door?: Portal, study?: Pose) {
+  private exitZone?: string;
+
+  private crossingPose(
+    door: Portal,
+    destination: CampusPhysics,
+    heading: number,
+  ) {
+    return walkThrough(
+      door,
+      !!this.floor,
+      this.pose,
+      heading,
+      (p) => destination.standing(p.x, p.z, "walk", p.yaw, p.y),
+    );
+  }
+
+  visit(id: number, door?: Portal, study?: Pose, heading?: number) {
+    const walking = heading !== undefined;
+    const entry = door ??
+      portals.find((p) => p.room === id && p.slot === (id === 2 ? 1 : 0))!;
+    const zone = this.catalog.landmarks.find((mark) => mark.id === rooms[id][1])
+      ?.zone;
     return this.switchPlace(async () => {
       const room = await Interior.enter(id, this.stream, this.avatar.backpack);
+      const base = this.stream.loaded.get("base");
+      if (base && id !== 0) {
+        room.root.add(
+          doorwayView(
+            entry,
+            base,
+            zone ? this.stream.loaded.get(zone) : undefined,
+          ),
+        );
+      }
+      const arrival = walking
+        ? this.crossingPose(entry, room.body, heading)
+        : fromDoor(entry.inside);
       this.toLand();
       this.leave();
       this.stopWalking();
-      this.resetMotion();
+      if (walking) this.motion.crossing(arrival.yaw - heading);
+      else this.resetMotion();
       this.fleet.clear();
       this.leaveCity();
-      this.entry = door ??
-        portals.find((p) => p.room === id && p.slot === (id === 2 ? 1 : 0))!;
+      this.entry = entry;
+      this.exitZone = zone;
       this.campus.teleport(fromDoor(this.entry.outside));
       if (study) room.body.teleport(study);
-      else if (door) room.body.teleport(fromDoor(door.inside));
+      else if (door) room.body.teleport(arrival);
       this.floor = room;
       this.sound.cue("sdoor");
-      this.stream.indoors(true);
+      this.stream.indoors(true, door && !study ? zone : undefined);
       this.scene.scene.add(room.root);
-      this.first = true;
-      this.controls.pitch = this.controls.orbit = 0;
-    });
+      if (!door || study) {
+        this.first = true;
+        this.controls.pitch = 0;
+      }
+      this.controls.orbit = 0;
+    }, walking);
   }
-  private leave(door?: Portal) {
+  private leave(door?: Portal, heading?: number) {
     if (!this.floor) return;
-    if (door) this.campus.teleport(fromDoor(door.outside));
+    if (door) {
+      this.stopWalking();
+      const arrival = heading === undefined
+        ? fromDoor(door.outside)
+        : this.crossingPose(door, this.campus, heading);
+      this.campus.teleport(arrival);
+      if (heading !== undefined) this.motion.crossing(arrival.yaw - heading);
+    }
+    this.exitZone = undefined;
     this.entry = undefined;
     this.stand();
     this.floor.dispose();
     this.floor = undefined;
     this.stream.indoors(false);
-    this.resetMotion();
-    this.controls.pitch = this.controls.orbit = 0;
+    if (heading === undefined) this.resetMotion();
+    if (!door) this.controls.pitch = 0;
+    this.controls.orbit = 0;
+    this.hudTime = 0;
   }
   private onFoot() {
     if (this.mode === "fly") {
@@ -738,7 +999,7 @@ export class Game {
       }
     } else if (mode === "fly") landing = { ...p, y: p.y + 2 };
     else {
-      const y = body.standing(p.x, p.z, mode, p.yaw);
+      const y = body.standing(p.x, p.z, mode, p.yaw, p.y, vehicle?.pose);
       if (y !== undefined) landing = { ...p, y };
     }
     if (!landing) {
@@ -748,7 +1009,7 @@ export class Game {
     }
     const target = landing;
     const curb = mode === "car"
-      ? this.parking.carAccess(body, target)
+      ? this.parking.carAccess(body, vehicle?.pose ?? target)
       : undefined;
     if (mode === "car" && !curb) {
       this.dialogs.close();
@@ -800,15 +1061,7 @@ export class Game {
     }
     const open = this.fleet.toggleDoor(door, this.body);
     if (open === undefined) return this.doorBlocked();
-    const name = this.t(
-      ["主驾门", "副驾门", "左后门", "右后门"][door],
-      [
-        "Driver’s door",
-        "Passenger door",
-        "Rear left door",
-        "Rear right door",
-      ][door],
-    );
+    const name = doorName(door, this.lang);
     this.toast(
       name + (open ? this.t("已打开", " open") : this.t("已关闭", " closed")),
     );
@@ -816,6 +1069,7 @@ export class Game {
   }
   private action(key: string) {
     if (this.busy || this.fleet.transitioning) return;
+    this.hudTime = 0;
     if (key === "hide") {
       byId("hud").hidden = !byId("hud").hidden;
       this.canvas.focus();
@@ -853,6 +1107,7 @@ export class Game {
           });
         } else {
           this.first = !this.first;
+          if (this.mealView) this.frameMeal();
           this.canvas.focus();
         }
         break;
@@ -894,12 +1149,14 @@ export class Game {
         const v = this.parking.near();
         if (this.mode !== "walk") this.onFoot();
         else if (v) this.transport(v.mode, v.craft, v.paint, v);
-        else {this.toast(
+        else {
+          this.toast(
             this.t(
               "请走近车辆，或按 Z 选择交通工具",
               "Move closer to a vehicle or press Z to choose one",
             ),
-          );}
+          );
+        }
         break;
       }
       case "bike":
@@ -941,7 +1198,10 @@ export class Game {
           );
         }
         this.dialogs.close();
-        this.first = false;
+        if (this.first) {
+          this.first = false;
+          if (this.mealView) this.frameMeal();
+        }
         break;
       case "reset": {
         this.route = -1;
@@ -1006,8 +1266,11 @@ export class Game {
       settled: this.t("积雪", "Settled"),
     })[this.state.weather];
     const dial = byId("dial");
-    dial.hidden = this.mode === "walk" && !this.body.swimming;
-    if (!dial.hidden) {
+    const bearing = this.floor &&
+      mealBearing(this.floor.life, this.pose, this.lang);
+    dial.hidden = !bearing && this.mode === "walk" && !this.body.swimming;
+    if (bearing) dial.textContent = bearing;
+    else if (!dial.hidden) {
       const velocity = Math.round(this.motion.speed * 3.6) + " km/h";
       dial.textContent = this.body.swimming
         ? this.t("水深 ", "Depth ") + this.body.depth.toFixed(1) + " m"
@@ -1015,22 +1278,10 @@ export class Game {
         ? velocity + " · " + this.motion.altitude.toFixed(1) + " m"
         : velocity;
     }
-    const door = this.door !== undefined;
-    byId("touchDown").hidden = this.mode !== "fly" && !door &&
-      !this.body.swimming;
-    byId("touchDownLabel").textContent = door
-      ? this.t("门", "Door")
-      : this.body.swimming
-      ? this.t("潜", "Dive")
-      : this.t("降", "Down");
-    byId("touchUpLabel").textContent =
-      (this.mode === "fly" || this.body.swimming)
-        ? this.t("升", "Up")
-        : this.mode === "walk"
-        ? this.t("跳", "Jump")
-        : this.t("刹", "Brake");
+    dial.dataset.motion = this.mobile
+      ? ""
+      : motionHint(this.mode, this.body.swimming, this.lang);
     this.atlas.mini(this.outdoorPose, this.district);
-    this.hint();
   }
   private paint(dt: number) {
     const pose = this.sitting ?? this.body.pose;
@@ -1057,8 +1308,22 @@ export class Game {
       !this.fleet.craft;
     this.avatar.root.position.set(pose.x, pose.y, pose.z);
     if (this.body.swimming) this.avatar.root.position.y += 1.47;
-    this.avatar.root.rotation.y = pose.yaw;
-    this.avatar.update(dt, this.motion.speed, this.mode, this.body.grounded);
+    this.avatar.root.rotation.y = this.sitting
+      ? pose.yaw
+      : this.motion.facing ?? pose.yaw;
+    if (this.mode !== "car") {
+      this.avatar.waveReach = waveReach(
+        this.floor && rooms[this.floor.id][0],
+        pose,
+      );
+      this.avatar.update(
+        dt,
+        this.motion.speed,
+        this.mode,
+        this.body.grounded,
+        this.sitting ? 0 : this.motion.pivot,
+      );
+    }
     const cue = this.fleet.update(
       pose,
       this.first,
@@ -1073,8 +1338,11 @@ export class Game {
     );
     if (cue) this.sound.cue(cue);
     const env = this.conditions.update(dt, !!this.floor);
+    this.stream.effects = env.quality;
+    if (!this.floor && !this.city) this.stream.schoolTime(env.hour);
     if (this.tier !== env.models) {
       this.tier = this.stream.models = env.models;
+      if (!this.tier) this.cast.dispose();
       const active = this.floor ?? this.fleet;
       active.refresh(this.stream).then(() => {
         if (this.dialogs.mode) this.preview();
@@ -1097,11 +1365,31 @@ export class Game {
     const models = this.cast.models(
       env.models > 0 && dt > 0 && (this.avatar.root.visible || nearby),
     );
-    this.avatar.detail(models, 0, this.floor?.life.carrying);
-    this.people.update(dt, pose, !this.floor && !this.city, env, models);
-    this.floor?.people.update(dt, pose, models);
-    this.floor?.life.update(dt);
+    const mealNotice = this.floor?.life.update(dt, this.avatar, !!models);
+    if (mealNotice) this.toast(mealNotice[this.lang]);
+    this.avatar.detail(models, 0);
+    const eye = pose.y + eyeHeight(!!this.sitting, this.mode);
+    this.people.update(
+      dt,
+      pose,
+      !this.floor && !this.city,
+      env,
+      models,
+      eye,
+      this.mode,
+      this.parking.shadowCars,
+    );
+    this.floor?.people.update(dt, pose, models, eye, env.hour);
+    this.floor?.updateShade(this.stream, env.models === 2 && env.quality === 2);
     if (this.floor?.activity.update(dt)) this.sound.cue("sswish");
+    this.scene.lampCasters.update(
+      env,
+      this.avatar,
+      this.people.root,
+      this.fleet,
+      this.parking.shadowCars,
+      this.mode,
+    );
     this.scene.update(dt, env);
     this.underwater.update(
       this.body.swimming && !this.city,
@@ -1110,12 +1398,16 @@ export class Game {
       env.hour,
     );
     this.city?.underwater(this.scene.camera, env.elapsed, env.hour);
-    this.scene.renderer.render(this.scene.scene, this.scene.camera);
+    // Resolve against this frame's contacts and door, even at running
+    // speed. Only the map, clock and labels use the slower HUD cadence.
+    this.hint();
+    this.scene.render();
   }
   change(patch: Partial<Preferences>) {
     Object.assign(this.state, patch);
   }
   preview() {
+    if (!this.running) return;
     this.paint(0);
   }
   private frame = (now: number) => {
@@ -1126,13 +1418,15 @@ export class Game {
     const moved = this.walk(dt);
     if (this.paused) return;
     if (this.city) this.city.update(dt, this.motion.speed);
-    else {this.stream.update(
+    else {
+      this.stream.update(
         dt,
         this.outdoorPose,
         this.motion.speed,
         this.conditions.env.models,
         this.framing?.id,
-      );}
+      );
+    }
     this.paint(dt);
     this.conditions.sample(raw);
     if (this.sound.enabled) {
@@ -1150,6 +1444,12 @@ export class Game {
     }
     if ((this.hudTime -= dt) <= 0) {
       this.hudTime = .16;
+      if (this.floor && this.entry && this.exitZone) {
+        this.stream.threshold(
+          this.exitZone,
+          !!nearbyDoor(this.pose, this.entry, 5),
+        );
+      }
       this.hud();
     }
     if ((this.toastTime -= dt) <= 0) byId("toast").hidden = true;
@@ -1161,6 +1461,7 @@ export class Game {
       edition: this.catalog.edition,
       player: {
         ...this.body.pose,
+        bodyYaw: this.avatar.root.rotation.y,
         firstPerson: Number(this.first),
         mode: this.mode,
         room: this.room,
@@ -1188,6 +1489,9 @@ export class Game {
       backpack: this.avatar.backpack,
       watchingCat: this.cat.watching,
       activity: this.floor?.activity.active,
+      meal: this.floor && rooms[this.floor.id][0] === "dining"
+        ? { phase: this.floor.life.phase, dish: this.floor.life.dish }
+        : undefined,
       students: this.floor?.people.count ?? this.people.count,
       roomPopulation: this.floor?.people.total,
       vehicle: this.fleet.name,
@@ -1208,6 +1512,8 @@ export class Game {
       drawCalls: this.scene.renderer.info.render.calls,
       triangles: this.scene.renderer.info.render.triangles,
       reflection: { ...this.scene.reflectionStats },
+      windowRooms: { ...this.scene.windowRooms.stats },
+      surfaces: this.scene.surfaces.stats,
       buffers: { ...this.scene.renderer.info.memory },
     };
   }
@@ -1221,9 +1527,28 @@ export class Game {
     byId<HTMLButtonElement>("where").disabled = this.offline;
     byId("touch").hidden = !this.mobile;
     byId("action").dataset.do = "prompt";
+    for (
+      const [command, key, zh, en] of [
+        ["light", "T", "时间与天气", "Time and weather"],
+        ["photo", "P", "拍照", "Photo"],
+        ["menu", "Escape", "菜单", "Menu"],
+        ["map", "M", "地图", "Map"],
+        ["view", "V", "切换视角", "Change view"],
+        ["zoomIn", "=", "放大", "Zoom in"],
+        ["zoomOut", "-", "缩小", "Zoom out"],
+      ]
+    ) {
+      const el = document.querySelector<HTMLElement>(
+        '[data-do="' + command + '"]',
+      )!;
+      el.setAttribute("aria-keyshortcuts", key);
+      el.title = this.t(zh, en) + " · " + key;
+    }
+    byId("intro").textContent = this.t(
+      "WASD 移动 · Shift 快跑 · 空格 跳跃 · 拖动环顾 · / 操作指南",
+      "WASD Move · Shift Run · Space Jump · Drag to look · / Controls",
+    );
     if (!this.en) return;
-    byId("intro").textContent =
-      "W A S D   Move    ·    Drag to look    ·    M   Map    ·    ?   Controls";
     for (
       const [key, label] of Object.entries({
         map: "Map M",
@@ -1242,9 +1567,8 @@ export class Game {
     }
     byId("compass").title = "Open map · M";
     this.canvas.setAttribute("aria-label", "Explore Guiyang No. 1 High School");
-    byId("touchDownLabel").textContent = "Down";
-    document.querySelector('[data-hold="ShiftLeft"]')!.textContent = "Run";
-    document.querySelector('[data-do="view"]')!.textContent = "View";
+    const view = document.querySelector('[data-do="view"]')!;
+    (view.querySelector("[dir]") ?? view).textContent = "View";
   }
   restoreView(pose: Pose) {
     const { x, y, z } = pose;
@@ -1254,11 +1578,13 @@ export class Game {
       this.body.teleport({ ...pose, y: feet });
     }
   }
-  start() {
-    this.running = true;
+  async start(shaders: Promise<unknown>) {
     this.localize();
     byId("hud").hidden = false;
     this.hud();
+    await Promise.all([yieldStartup(), shaders]);
+    if (this.contextLost.aborted) return this.dispose();
+    this.running = true;
     this.preview();
     if (this.launch.request.invalid) {
       this.toast(
@@ -1273,14 +1599,10 @@ export class Game {
       if (!new URLSearchParams(location.search).has("scene")) save(this.state);
     };
     window.addEventListener("resize", () => {
+      if (!this.running) return;
       this.scene.resize();
       if (this.framing) this.frameView(this.framing);
       this.preview();
-    }, { signal });
-    this.canvas.addEventListener("webglcontextlost", (event) => {
-      event.preventDefault();
-      this.pause(true);
-      this.launch.fail(Error("WebGL context lost"));
     }, { signal });
     document.addEventListener("visibilitychange", () => {
       this.pause(document.hidden || !!this.dialogs.mode);

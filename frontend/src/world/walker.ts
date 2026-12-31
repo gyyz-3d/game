@@ -3,34 +3,68 @@ import {
   Group,
   Matrix4,
   Mesh,
-  MeshLambertMaterial,
   type Object3D,
+  Sphere,
   type Texture,
+  Vector3,
   Vector4,
 } from "three";
 import type { Costume, Suit } from "./avatar";
 import { release, type Stream } from "./stream";
+import { trimGeometry } from "./walker-trim";
+import { stitch } from "./walker-seams";
+import type { Classmate } from "./walker-student";
 import { fabric } from "./walker-material";
+
+const poseBounds = () => new Sphere(new Vector3(0, .68, 0), 1.86);
 
 // The base meshes are shared by every nearby student. Only a 14-matrix pose
 // and the colours of one Lambert material are different per person.
 export class Wardrobe {
   private geometry = new Map<string, BufferGeometry>();
+  private readonly patterns = new Map<string, number>();
   constructor(private source: Group, readonly thread: Texture) {
     for (const part of source.children) {
-      if (part instanceof Mesh) this.geometry.set(part.name, part.geometry);
+      if (!(part instanceof Mesh)) continue;
+      if (part.name === "body") stitch(part.geometry, 0);
+      if (/^outfit[1-8]$/.test(part.name)) {
+        // Most visits only use one season. Stitch other uniforms and
+        // visitor sleeves on first wear, then reuse them across the cast.
+        this.patterns.set(part.name, Number(part.name[6]));
+      }
+      // Vertex skinning moves even the smallest face or accessory well
+      // outside its rest bounds when sitting, crouching or swimming.
+      part.geometry.boundingSphere = poseBounds();
+      this.geometry.set(part.name, part.geometry);
     }
   }
   part(name: string) {
-    return this.geometry.get(name)!;
+    const geometry = this.geometry.get(name)!;
+    const pattern = this.patterns.get(name);
+    if (pattern !== undefined) {
+      stitch(geometry, pattern);
+      this.patterns.delete(name);
+    }
+    return geometry;
   }
-  lunch() {
-    const result = new Group();
-    const meal = this.part("tray").clone().translate(0, -1.096, .362);
-    result.add(new Mesh(meal, new MeshLambertMaterial({ vertexColors: true })));
-    return result;
+  trim(face: number) {
+    const style = face === 1 || face === 2 || face === 6
+      ? "sweep"
+      : face === 3 || face === 4
+      ? "curls"
+      : "crop";
+    let trim = this.geometry.get(style);
+    if (!trim) {
+      trim = trimGeometry(style);
+      trim.boundingSphere = poseBounds();
+      this.geometry.set(style, trim);
+    }
+    return trim;
   }
   dispose() {
+    for (const key of ["sweep", "crop", "curls"]) {
+      this.geometry.get(key)?.dispose();
+    }
     release(this.source);
   }
 }
@@ -41,42 +75,63 @@ export class Cast {
   current?: Wardrobe;
   private key = "";
   private thread?: Texture;
-  private pending = false;
-  private closed = false;
+  private pending?: { name: string; controller: AbortController };
   constructor(private stream: Stream, private unavailable: () => void) {}
-  models(enabled: boolean) {
-    if (!enabled) return;
+  models(requestDetail: boolean) {
     const name = this.stream.model("walker");
+    if (this.pending && this.pending.name !== name) {
+      this.pending.controller.abort();
+      this.pending = undefined;
+    }
+    // A paused preview or a brief first-person view shouldn't replace an
+    // already fitted outfit. Switching to low models explicitly disposes it.
+    if (!requestDetail) return this.current;
     if (!this.pending && this.key !== name) {
-      this.key = name;
-      this.pending = true;
-      void this.load(name).catch(this.unavailable).finally(() =>
-        this.pending = false
-      );
+      const controller = new AbortController();
+      this.pending = { name, controller };
+      void this.load(name, controller.signal).catch(() => {
+        if (!controller.signal.aborted) this.unavailable();
+      }).finally(() => {
+        if (this.pending?.controller === controller) {
+          this.pending = undefined;
+          this.key = name;
+        }
+      });
     }
     return this.current;
   }
-  private async load(name: string) {
+  private async load(name: string, signal: AbortSignal) {
     if (!this.thread) {
       const image = await this.stream.texture("thread");
-      if (this.closed) {
+      if (signal.aborted) {
         image.dispose();
         return;
       }
       this.thread = image;
     }
-    const source = await this.stream.parse(name);
-    if (this.closed) {
+    const source = await this.stream.parse(name, signal);
+    if (signal.aborted) {
       release(source);
       return;
     }
+    let next: Wardrobe;
+    try {
+      next = new Wardrobe(source, this.thread);
+    } catch (error) {
+      release(source);
+      throw error;
+    }
     this.current?.dispose();
-    this.current = new Wardrobe(source, this.thread);
+    this.current = next;
   }
   dispose() {
-    this.closed = true;
+    this.pending?.controller.abort();
+    this.pending = undefined;
+    this.key = "";
     this.current?.dispose();
+    this.current = undefined;
     this.thread?.dispose();
+    this.thread = undefined;
   }
 }
 
@@ -102,46 +157,81 @@ const pivot = [
 const inverse = pivot.map(([x, y]) => new Matrix4().makeTranslation(-x, -y, 0));
 const guestFaces = [1, 1, 3, 5, 4];
 
+function faceIndex(girl: boolean, visitor: number, student?: Classmate) {
+  if (visitor >= 4) return guestFaces[visitor - 4];
+  if (student) return student.face;
+  if (visitor === 1) return girl ? 2 : 7;
+  if (visitor === 2) return girl ? 6 : 0;
+  return Number(girl);
+}
+
 export class Figure {
   readonly root = new Group();
   private joints = inverse.map(() => new Matrix4());
   private motion = new Vector4();
   private look = new Vector4();
+  private lastFace: number;
+  private lastOutfit: number;
   private fabric;
   private head;
   private jacket;
+  private accents;
   private bag;
   private jet;
-  private meal;
-  constructor(readonly models: Wardrobe) {
-    this.fabric = fabric(this.joints, this.motion, this.look, models.thread);
+  constructor(
+    readonly models: Wardrobe,
+    expression: Vector4,
+    girl: boolean,
+    suit: Suit,
+    visitor: number,
+    private readonly student?: Classmate,
+    reading?: { value: number },
+    gesture?: Vector4,
+  ) {
+    this.lastFace = faceIndex(girl, visitor, student);
+    this.lastOutfit = visitor >= 4 ? visitor : suit + 1;
+    this.fabric = fabric(
+      this.joints,
+      this.motion,
+      this.look,
+      models.thread,
+      expression,
+      student?.bag?.cloth,
+      reading,
+      gesture,
+    );
     const part = (name: string) => {
       const mesh = new Mesh(models.part(name), this.fabric.material);
       this.root.add(mesh);
       return mesh;
     };
     part("body");
-    this.head = part("face0");
-    this.jacket = part("outfit1");
+    this.head = part("face" + this.lastFace);
+    this.accents = new Mesh(models.trim(this.lastFace), this.fabric.material);
+    this.root.add(this.accents);
+    this.jacket = part("outfit" + this.lastOutfit);
     this.bag = part("backpack");
     this.jet = part("jetpack");
-    this.meal = part("tray");
   }
-  private bind(index: number, node: Object3D, parent: number, lateral = 0) {
+  private bind(
+    index: number,
+    node: Object3D,
+    parent: number,
+    lateral = 0,
+    lift = 0,
+  ) {
     const [x, y] = pivot[index];
     this.joints[index].makeRotationFromQuaternion(node.quaternion)
-      .setPosition(x + lateral, y, 0)
+      .setPosition(x + lateral, y + lift, 0)
       .multiply(inverse[index]).premultiply(this.joints[parent]);
   }
   sync(
     rig: Costume,
     time: number,
     step: number,
-    wave: number,
     girl: boolean,
     suit: Suit,
     bag: boolean,
-    meal: boolean,
     visitor: number,
   ) {
     const { pelvis, torso, head, limbs, shell } = rig;
@@ -151,14 +241,10 @@ export class Figure {
     pelvis.updateMatrix();
     this.joints[0].multiplyMatrices(pelvis.matrix, inverse[0]);
     this.bind(1, torso, 0);
-    this.bind(2, head, 1);
+    this.bind(2, head, 1, 0, head.position.y - rig.neckY);
     for (let i = 0; i < 2; i++) {
       const k = i * 3 + 3, a = i * 2 + 9;
       const { thigh, shin, foot, shoulderJoint, elbow } = limbs[i];
-      if (meal) {
-        shoulderJoint.rotation.set(.21, 0, .08 * (2 * i - 1));
-        elbow.rotation.set(1.5, 0, 0);
-      }
       this.bind(k, thigh, 0, thigh.position.x - pivot[k][0]);
       this.bind(k + 1, shin, k);
       this.bind(k + 2, foot, k + 1);
@@ -167,35 +253,26 @@ export class Figure {
     }
     this.joints[13].copy(this.joints[1]);
     const outfit = visitor >= 4 ? visitor : suit + 1;
-    const face = visitor >= 4
-      ? guestFaces[visitor - 4]
-      : visitor === 1
-      ? (girl ? 2 : 7)
-      : visitor === 2
-      ? (girl ? 6 : 0)
-      : Number(girl);
-    this.jacket.geometry = this.models.part("outfit" + outfit);
-    this.head.geometry = this.models.part("face" + face);
+    const face = faceIndex(girl, visitor, this.student);
+    if (outfit !== this.lastOutfit) {
+      this.jacket.geometry = this.models.part("outfit" + outfit);
+      this.lastOutfit = outfit;
+    }
+    if (face !== this.lastFace) {
+      this.head.geometry = this.models.part("face" + face);
+      this.accents.geometry = this.models.trim(face);
+      this.lastFace = face;
+    }
     this.jet.visible = shell.visible;
     this.bag.visible = bag;
-    this.meal.visible = meal;
     this.fabric.tint(outfit, girl);
     this.look.set(
       Number(face === 1 || face === 2 || face === 6),
       outfit,
       Math.abs(step),
-      0,
+      this.student && visitor < 4 ? this.student.hair : 0,
     );
-    const blink = Math.max(
-      0,
-      1 - Math.abs((time + .113 * face) % 3.7 - 1.57) / .088,
-    );
-    this.motion.set(
-      time,
-      step,
-      blink,
-      wave < 1.9 ? .55 + .45 * Math.sin(time * 17) : 0,
-    );
+    this.motion.set(time, step, 0, 0);
   }
   dispose() {
     this.root.removeFromParent();

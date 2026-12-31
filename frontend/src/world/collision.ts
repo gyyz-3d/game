@@ -1,16 +1,38 @@
 import type { Vec3 } from "./types";
 import { buildSport, eastTrack } from "./collision-sport";
-import { blocks, dorms, science, teaching } from "./collision-footprints";
+import {
+  blocks,
+  dorms,
+  dormWalks,
+  science,
+  teaching,
+} from "./collision-footprints";
 import RAPIER from "@dimforge/rapier3d-compat";
+import {
+  clubBoard,
+  courtAngle,
+  parkingCourts,
+  parkingSign,
+  stopDepth,
+  stopHeight,
+  stopLength,
+  wheelStops,
+} from "./parking-layout";
 import { shore } from "./lake";
 import { terrain } from "./collision-terrain";
 
 // Separate walkable surfaces from walls. A deck has a second path
 // underneath it, so a low foot probe must see the ground, not the roof.
-const ground = 0x0001ffff, obstacle = 0x0002ffff, deck = 0x0004ffff;
+// A stop supports pedestrians. A car's bumper clears it, but its tyres do not.
+export const stopGroup = 0x0008ffff;
+export const stopMask = 0xffff0008;
+export const chassisMask = 0xfffffff7;
+const ground = 0x0001ffff, deck = 0x0004ffff;
+export const obstacle = 0x0002ffff;
 export const groundMask = (level: number) =>
   level < 2 ? 0xffff0001 : 0xffff0005;
 export const wallMask = 0xffff0002;
+const hullGroups = { wall: obstacle, floor: ground, deck, stop: stopGroup };
 const signs = [-1, 1];
 
 // Model Frame uses a positive angle from +X towards +Z. Rapier uses the
@@ -32,7 +54,7 @@ export class Frame {
     return new Frame(this.world, ...this.point(x, z), this.angle + angle);
   }
 
-  hull(points: Vec3[], kind: "wall" | "floor" | "deck") {
+  hull(points: Vec3[], kind: keyof typeof hullGroups) {
     const vertices = points.flatMap(([x, y, z]) => {
       const [u, v] = this.point(x, z);
       return [u, y, v];
@@ -40,7 +62,7 @@ export class Frame {
     this.world.createCollider(
       RAPIER.ColliderDesc.convexHull(Float32Array.from(vertices))!
         .setCollisionGroups(
-          kind === "wall" ? obstacle : kind === "deck" ? deck : ground,
+          hullGroups[kind],
         ),
     );
   }
@@ -72,6 +94,22 @@ export class Frame {
 
   floor(x: number, z: number, w: number, d: number, top: number, base = -.3) {
     this.box(ground, x, z, w, d, top - base, (top + base) / 2);
+  }
+
+  parkingStop(x: number, z: number, base: number) {
+    const points: Vec3[] = [];
+    for (const end of signs) {
+      const u = x + end * stopLength / 2;
+      for (const side of signs) {
+        const v = z + side * stopDepth / 2;
+        points.push([u, base, v], [u, base + .04, v], [
+          u,
+          base + stopHeight,
+          z + side * .046,
+        ]);
+      }
+    }
+    this.hull(points, "stop");
   }
 
   deck(x: number, z: number, w: number, d: number, top: number, base: number) {
@@ -151,6 +189,24 @@ function plaza(f: Frame) {
   pool.wall(0, -6.84, 8.52, 4.24, 1.48);
   for (const x of [-2.15, 0, 2.15]) pool.wall(x, -6.84, .2, .2, 14);
   for (const side of signs) {
+    // pool.py north_bank: the shoulder slopes sideways and meets the
+    // central ramp at a diagonal. Neither surface is a vertical step.
+    const inner = side * 13, outer = side * 18.5;
+    for (
+      const face of [
+        [[inner, .92, -3.06], [inner, .92, -9.25], [outer, .124, -9.25], [
+          outer,
+          .124,
+          -3.06,
+        ]],
+        [[inner, .92, -9.25], [inner, .124, -17.25], [outer, .124, -9.25]],
+      ]
+    ) {
+      pool.hull(
+        face.flatMap(([x, y, z]): Vec3[] => [[x, y, z], [x, -.1, z]]),
+        "floor",
+      );
+    }
     pool.wall(side * 12.4, 0, .9, 6.12, 1);
     const x = side * 10.75;
     pool.ramp(x, 3.82, 6.05, 2.34, 1, .16);
@@ -218,21 +274,102 @@ function library(f: Frame) {
   for (const side of signs) f.wall(side * 18.1, -18.8, 14.2, 40, 20.28);
 }
 
+// Match yard_gallery.terrace in the model, including the solid retaining
+// wall. The two flights run along the facade, not towards the building.
+function courtStairs(group: Frame, east: boolean, wrap: boolean) {
+  const yard = group.at(0, -17.5);
+  yard.floor(0, 10.715, 45.8, .79, 1.74);
+  yard.floor(0, 9.595, 5.64, 1.45, 1.74);
+  yard.wall(0, 8.93, 5.64, .12, 2.82);
+  for (const sign of signs) {
+    yard.wall(sign * 12.86, 10.375, 20.08, .12, 2.82);
+    if (wrap) {
+      yard.floor(sign * 23.62, 7.54, 1.44, 5.56, 1.74);
+      yard.wall(sign * 22.95, 7.54, .12, 5.56, 2.82);
+    }
+    for (let i = 0; i < 10; i++) {
+      const x = sign * (2.82 + (i + .5) * .355);
+      const h = 1.74 - .1485 * i;
+      yard.floor(x, 9.595, .355, 1.45, h);
+      yard.wall(x, 8.93, .355, .12, h + 1.04);
+    }
+  }
+  if (!east) return;
+  // Qiyi has two covered east entrances with five individual stone treads.
+  for (const z of [-19.1, 17.5]) {
+    const porch = group.at(32.33, z, -Math.PI / 2);
+    porch.floor(0, 0, 12.05, 7.86, .93);
+    porch.wall(0, 0, 12.28, 7.97, 3.8, 3.39);
+    for (const sign of signs) {
+      for (const v of [-2.73, 2.94]) porch.wall(sign * 5.55, v, .63, .72, 3.43);
+      porch.wall(sign * 5.56, 0, .39, 5.55, 1.72);
+    }
+    for (let i = 0; i < 5; i++) {
+      porch.floor(0, 4.12 + .405 * i, 10.9, .405, .92 - .174 * i);
+    }
+  }
+}
+
+// Coordinates follow architecture/courts.py and yard_gallery.py. Keep
+// the upper storeys solid for flight and the chase camera, but leave the
+// ground storey walkable between the piers and enclosed end stairs.
+function teachingPassages(group: Frame) {
+  group.floor(0, -34.4, 44.6, 15.4, .30);
+  group.wall(0, -34.4, 44.6, 15.4, 19, 3.64);
+  group.wall(0, -.6, 44.6, 14.7, 19, 5.08);
+  for (const side of signs) {
+    for (const v of [-35, 0]) group.wall(26 * side, v, 8.66, 13.28, 19.6);
+    group.wall(side * 13.55, 2.12, 17.5, 9.17, 5.08);
+  }
+  for (let i = -4; i <= 4; i++) {
+    const u = i * 5.5625;
+    for (const v of [-41.25, -32.95]) group.wall(u, v, .48, .48, 3.64);
+    group.wall(u, -27.6, .43, .50, 3.64);
+    if (i !== 0) group.wall(u, -6.07, .43, .50, 5.08);
+  }
+  for (const u of [-2.4, 2.4]) group.wall(u, -6.07, .43, .50, 5.08);
+  // The landing turns down eight steps to the lower study corridor.
+  for (let i = 0; i < 8; i++) {
+    group.floor(0, -6.25 + i * .28, 44.5, .28, 1.74 - .18 * i);
+  }
+  group.floor(0, -3.305, 44.5, 1.69, .30);
+  group.floor(0, 2.12, 9.6, 9.17, .30);
+}
+
 function buildings(site: Frame) {
   for (const [x, z, w, d, h, a] of [...blocks, ...science]) {
     site.at(x, z, a).wall(0, 0, w, d, h, -3.1);
   }
   for (const [x, z, w, a] of dorms) site.at(x, z, a).wall(0, 0, w, 18, 20.5);
-  for (const [x, z] of teaching) {
-    const group = site.at(x, z, .075);
+  for (const { x, z, angle, length, halfWidth, roof } of dormWalks) {
+    const walk = site.at(x, z, angle);
+    walk.wall(0, 0, halfWidth * 2, length + .17, roof, 3.31);
+    for (const side of signs) {
+      for (let bay = -2; bay <= 2; bay++) {
+        walk.wall(1.94 * side, (length - 5.6) * bay / 4, .39, .39, 3.31, .11);
+      }
+    }
+  }
+  for (const [index, [x, z]] of teaching.entries()) {
+    const group = site.at(x, z, courtAngle);
     // The north and middle galleries face the badminton courts. Keep
     // pedestrian access under both end galleries, outside the stair cores.
     group.floor(0, 0, 62.53, 86.2, .10);
+    const { lateral, along } = parkingCourts[index];
+    wheelStops(lateral, along, (u, v) => group.parkingStop(u, v, .10));
     group.floor(0, -17.5, 59, 19.3, .27);
-    group.wall(0, -35, 60, 14, 19);
-    group.wall(0, 0, 60, 14, 19);
+    courtStairs(group, index === 1, index === 2);
+    teachingPassages(group);
+    // The plum behind Dezhong's landing occupies the chase camera path.
+    // Leave the court open beneath its crown.
+    if (index === 0) group.wall(.44, -12.4, 4.2, 4.2, 6.6, 3.25);
     group.wall(0, 35, 60, 14, 19);
+    // The island already blocks feet and tyres. Continue just the signs
+    // and the club board above it for the camera and jumping players.
+    const board = clubBoard, sign = parkingSign;
+    group.wall(board.u, board.v, board.depth, board.width, board.height, 1);
     for (const side of signs) {
+      group.wall(side * sign.u, sign.v, sign.width, .164, sign.height, 1);
       group.wall(14.2 * side, 17.4, 11.08, 13.5, 1);
     }
   }

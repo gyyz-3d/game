@@ -28,7 +28,7 @@
     ]
   },
   "tasks": {
-    "build": "deno run -A npm:next build && deno run -A bundle.mjs",
+    "build": "deno run -A npm:next build && deno run -A bundle.mjs && deno run --allow-read --allow-write=out scripts/surfaces.mjs",
     "typecheck": "deno run -A npm:typescript/tsc --noEmit",
     "lint": "deno lint && deno run -A npm:eslint ."
   },

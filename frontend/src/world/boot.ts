@@ -77,20 +77,23 @@ async function start() {
   const keys = ["runtime", "base", zone];
   const bytes = keys.reduce((n, key) => n + catalog.assets[key].bytes, 0);
   let done = 0;
+  let runtime: Blob | undefined;
   await Promise.all(keys.map(async (id) => {
     const data = await source.read(id);
-    initial.set(id, data);
-    done += data.byteLength;
+    if (id === "runtime") {
+      runtime = new Blob([data], { type: "text/javascript" });
+    } else initial.set(id, data);
+    done += catalog.assets[id].bytes;
     progress(4 + Math.floor(done * 60 / bytes), label);
   }));
   window.campus = { source, catalog, request, initial, zone, fail, progress };
-  const url = URL.createObjectURL(
-    new Blob([initial.get("runtime")!], { type: "text/javascript" }),
-  );
-  initial.delete("runtime");
+  const url = URL.createObjectURL(runtime!);
   const script = document.createElement("script");
   script.src = url;
-  script.onerror = () => fail(Error("Unable to run game script"));
+  script.onerror = () => {
+    URL.revokeObjectURL(url);
+    fail(Error("Unable to run game script"));
+  };
   script.onload = () => URL.revokeObjectURL(url);
   document.body.append(script);
 }

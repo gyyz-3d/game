@@ -483,6 +483,16 @@ export class District {
       this.warn();
     }).finally(() => this.loading = false);
   }
+  // The district ends at a safety barrier. Both approaches beside the
+  // gate stone must hand off to campus before the capsule hits it.
+  get atGate() {
+    const { x, y, z } = this.body.pose;
+    return Math.abs(x + 57) <= 16 && z >= fence && z < fence + 12 &&
+      Math.abs(y - 5.58) < 1.5;
+  }
+  get crossingGate() {
+    return this.atGate && this.body.pose.z <= fence + 1.1;
+  }
   canEnter(x: number, z: number) {
     if (
       x <= -1420 || x >= 2510 || z <= -4170 || z >= 915 ||

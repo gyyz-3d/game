@@ -14,5 +14,13 @@ for (
     write: false,
   });
   if (outputFiles.length !== 1) throw Error("Expected one script per entry");
-  await Deno.writeFile("out/" + file + ".js", outputFiles[0].contents);
+  const data = outputFiles[0].contents;
+  await Deno.writeFile("out/" + file + ".js", data);
+  if (file === "world") {
+    // The same verified payload works over HTTP, file: and embedded in HTML.
+    const compressed = new Blob([data]).stream().pipeThrough(
+      new CompressionStream("deflate"),
+    );
+    await Deno.writeFile("out/world.zlib", compressed);
+  }
 }

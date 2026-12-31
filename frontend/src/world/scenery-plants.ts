@@ -1,5 +1,7 @@
+import { recordOpening } from "./scenery-window-rooms";
+import { flowerHead, flowerProfile, flowerUnit } from "./scenery-flowers";
 import { mapleFan, mapleJoint } from "./scenery-maple";
-import { limbs } from "./scenery-trunk";
+import { forestTrunk, limbs, streetTree } from "./scenery-trunk";
 import {
   BufferAttribute,
   type BufferGeometry,
@@ -9,10 +11,33 @@ import {
   type Mesh,
   Vector3,
 } from "three";
-import { type classify, pine } from "./scenery-finishes";
+import { type classify, lightPane, pine } from "./scenery-finishes";
 import type { WeatherUniforms } from "./scenery-light";
 
 const white = new Color(0xffffff), blush = new Color(0xf59399);
+
+// The dark pines and red-leaved shrubs fall outside classify's green
+// threshold. Match only the upper ring of a confirmed crown in its zone.
+function tones(...colors: number[]) {
+  return new Set(colors.map((c) => new Color(c).getHex(LinearSRGBColorSpace)));
+}
+const cloudPine = tones(0x285336);
+const streetWood = tones(0xeee7d5, 0x654934);
+const foliage = new Map([
+  ["boya", tones(0x1e493d)],
+  ["yiqi", tones(0x20483d)],
+  ["courts", tones(0xa35764, 0x804255, 0x92475b, 0x753d4e, 0x984c5a)],
+  ["zhuguang", tones(0x832f44, 0xe45773)],
+  ["hill", tones(0xbd8e48)],
+  ["base", tones(0x928638)],
+]);
+
+// Each pine tier has a separate, flat-coloured underside. Both meet at
+// the rim, but Meshopt cannot share the vertices across the colour seam.
+const pineSkirts = new Map([
+  [new Color(0x1f5051).getHex(LinearSRGBColorSpace), 1.36 / .62],
+  [new Color(0x286058).getHex(LinearSRGBColorSpace), 1.29 / .62],
+]);
 
 // Keep the maple twigs and bare branches visible in winter. Move only
 // entirely deciduous triangles to the end; indices stay in the same buffer.
@@ -20,6 +45,7 @@ export function groupFlowers(
   mesh: Mesh,
   leaf: Uint8Array,
   state: WeatherUniforms,
+  onlyBeds = false,
 ) {
   const index = mesh.geometry.index!;
   const vertices = index.array;
@@ -27,7 +53,7 @@ export function groupFlowers(
   for (let j = index.count - 3; j >= 0; j -= 3) {
     const a = vertices[j], b = vertices[j + 1], c = vertices[j + 2];
     if (
-      Math.min(leaf[a], leaf[b], leaf[c]) < 3 ||
+      Math.min(leaf[a], leaf[b], leaf[c]) < (onlyBeds ? 5 : 3) ||
       Math.max(leaf[a], leaf[b], leaf[c]) > 5
     ) continue;
     end -= 3;
@@ -44,10 +70,13 @@ export function groupFlowers(
 
 export interface Plant {
   center: Vector3;
+  // Split limbs share the attachment's visibility range.
+  lodCenter?: Vector3;
   matrix: Matrix4;
   color: Color;
   kind: number;
-  shape: 0 | 1 | 2; // cluster, tree with branches, or conifer
+  shape: 0 | 1 | 2 | 3; // cluster, leader, conical pine, spreading pine
+  habit?: 0 | 1 | 2 | 3 | 4 | 5 | 6; // rounded, cushion, column, umbrella, burgundy, bedding flower, ground cover
 }
 
 export interface Crown extends Plant {
@@ -66,12 +95,16 @@ export function crownsOf(
   trunks: Plant[],
   branches: Plant[],
   zone: string,
+  pending = new Map<string, Crown | Vector3>(),
+  flowers: Plant[] = [],
 ) {
   const geometry: BufferGeometry = mesh.geometry;
   const base = zone === "base";
+  const bed = zone === "plaza" || zone === "services";
   const { position, color } = geometry.attributes;
   const index = geometry.index!.array;
   const links = new Int32Array(position.count).fill(-1);
+  const shade = new Color();
   function parent(v: number): number {
     while (links[v] !== -1) {
       const p = links[v];
@@ -82,12 +115,22 @@ export function crownsOf(
   }
   for (let j = 0; j < index.length; j += 3) {
     const a = index[j], b = index[j + 1], c = index[j + 2];
+    // Some crimson flower heads quantise all three green channels to
+    // the same byte. Their red gradient still connects both rings.
     if (
-      (base || leaf[a] !== 11) && !pale?.[a] &&
+      (leaf[a] !== 11 && (base || leaf[a] !== 6)) && !pale?.[a] &&
       color.getY(a) === color.getY(b) &&
-      color.getY(a) === color.getY(c)
+      color.getY(a) === color.getY(c) &&
+      (!bed ||
+        color.getX(a) === color.getX(b) && color.getX(a) === color.getX(c))
     ) {
-      continue;
+      if (!base && zone !== "history") continue;
+      const rgb = shade.fromBufferAttribute(color, a).getHex(
+        LinearSRGBColorSpace,
+      );
+      if (base ? leaf[a] || !pineSkirts.has(rgb) : !streetWood.has(rgb)) {
+        continue;
+      }
     }
     const u = parent(a), v = parent(b), w = parent(c);
     if (u !== v) links[v] = u;
@@ -110,25 +153,92 @@ export function crownsOf(
       ridge: false,
     });
   }
-  const byCrown = new Map<number, number[]>();
+  const components = new Map<number, number[]>();
   for (let i = 0; i < position.count; i++) {
     if (links[i] === -1) continue;
     const id = parent(i);
-    let group = byCrown.get(id);
-    if (!group) byCrown.set(id, group = [id]);
+    let group = components.get(id);
+    if (!group) components.set(id, group = [id]);
     group.push(i);
   }
-  // Spend the extra three bytes per vertex only on meshes with a crown.
-  // All other surfaces (including the winter overlays) keep the scalar tag.
+  // Crown offsets and recessed windows occupy disjoint vertices. Both use
+  // the same optional four-byte stream. Other meshes keep the scalar tag.
   let packed: Uint8Array | undefined;
+  const windowCorner = new Vector3();
   const { elements: m } = mesh.matrixWorld;
   const sx = Math.hypot(m[0], m[1], m[2]) / .032,
     sy = Math.hypot(m[4], m[5], m[6]) / .032,
     sz = Math.hypot(m[8], m[9], m[10]) / .032;
   const byte = (v: number) => Math.max(1, Math.min(255, Math.round(v) + 128));
-  for (const verts of byCrown.values()) {
+  // The international wing splits one tree between two primitives.
+  // Pair in either order on the shared grid, checking predicted height
+  // as well as X/Z so a shrub below the tree never inherits its fork.
+  function pair(part: Crown | Vector3) {
+    const point = part instanceof Vector3 ? part : part.center;
+    const key = point.x + "/" + point.z;
+    const other = pending.get(key);
+    if (!other) {
+      pending.set(key, part);
+      return;
+    }
+    const stem = part instanceof Vector3 ? part : other;
+    const crown = part instanceof Vector3 ? other : part;
+    if (
+      stem instanceof Vector3 && !(crown instanceof Vector3) &&
+      Math.abs(stem.y - crown.center.y) < .02
+    ) {
+      crown.shape = 1;
+      pending.delete(key);
+    }
+  }
+  for (const verts of components.values()) {
+    if (leaf[verts[0]] === 6) {
+      const pane = lightPane(verts, leaf, position, mesh.matrixWorld);
+      if (pane) {
+        recordOpening(geometry, zone, pane);
+        packed ??= new Uint8Array(position.count * 4);
+        for (const i of verts) {
+          const point = windowCorner.fromBufferAttribute(position, i)
+            .applyMatrix4(mesh.matrixWorld);
+          // Y stays zero so no tree animation ever runs on a pane.
+          const right = pane.alongX ? point.x > pane.x : point.z > pane.z;
+          packed[4 * i + 2] = pane.width | (pane.alongX ? 0 : 128) |
+            (right ? 64 : 0);
+          packed[4 * i + 3] = pane.height | (point.y > pane.y ? 128 : 0);
+        }
+      }
+      continue;
+    }
+    if (
+      zone === "history" && (verts.length === 9 || verts.length === 10) &&
+      streetWood.has(
+        shade.fromBufferAttribute(color, verts[0]).getHex(LinearSRGBColorSpace),
+      )
+    ) {
+      streetTree(
+        verts.map((i) =>
+          new Vector3().fromBufferAttribute(position, i)
+            .applyMatrix4(mesh.matrixWorld)
+        ),
+        trunks,
+        branches,
+      );
+      continue;
+    }
     if (leaf[verts[0]] === 11) {
-      if (verts.length === 12 || verts.length === 15 || verts.length === 21) {
+      if (verts.length === 5) {
+        const stem = forestTrunk(
+          verts.map((i) =>
+            new Vector3().fromBufferAttribute(position, i).applyMatrix4(
+              mesh.matrixWorld,
+            )
+          ),
+          branches,
+        );
+        if (stem) pair(stem);
+      } else if (
+        verts.length === 12 || verts.length === 15 || verts.length === 21
+      ) {
         limbs(
           verts.map((i) =>
             new Vector3().fromBufferAttribute(position, i).applyMatrix4(
@@ -146,7 +256,7 @@ export function crownsOf(
     }
     // The hillside uses a pair of five-sided cones for each conifer.
     const cone = base && verts.length === 6;
-    if ((!cone && verts.length < 10) || verts.length > 22 || verts.length % 2) {
+    if ((!cone && verts.length < 8) || verts.length > 22 || verts.length % 2) {
       continue;
     }
     let bottom = verts[0], top = bottom;
@@ -185,15 +295,40 @@ export function crownsOf(
         kind: 0,
         shape: 0,
       });
+      // Mesh.tree's five-sided cylinder continues past the limewash up
+      // to 38% of the tree height. Overlap the taper with the first fork.
+      if (!avenue) {
+        const joint = foot.clone();
+        joint.y += h;
+        branches.push({
+          center: joint,
+          matrix: new Matrix4().makeScale(r * 1.21, h * 2.12, r * 1.21)
+            .setPosition(joint),
+          color: white,
+          kind: 0,
+          shape: 0,
+        });
+      }
       continue;
     }
     const radius = (center.x - tip.x) / .16, height = tip.y - center.y;
     center.y += height * .5;
     if (cone) {
       const tint = new Color().fromBufferAttribute(color, bottom);
-      if (!pine.has(tint.getHex(LinearSRGBColorSpace))) continue;
+      const tone = tint.getHex(LinearSRGBColorSpace);
+      const ratio = pineSkirts.get(tone);
+      if (ratio) {
+        middle.y = position.getY(top) + .31 * ratio *
+            (position.getY(top) - position.getY(bottom));
+        pack(verts, middle, 3, 1, true);
+        continue;
+      }
+      if (!pine.has(tone)) continue;
       const r = Math.hypot(center.x - tip.x, center.z - tip.z);
       center.set(tip.x, tip.y - .69 * height, tip.z);
+      middle.fromBufferAttribute(position, top);
+      middle.y -= .69 * (middle.y - position.getY(bottom));
+      pack(verts, middle, 3, 1, true);
       const matrix = new Matrix4().makeRotationY(center.x + center.z)
         .scale(new Vector3(r * 1.06, height, r * 1.06)).setPosition(center);
       crowns.push({
@@ -208,19 +343,41 @@ export function crownsOf(
       continue;
     }
     if (
-      Math.abs(center.z - tip.z) > .02 || radius < .19 || height < .24 ||
-      center.y < .17 ||
-      height / radius < .55 || height / radius > 5
+      Math.abs(center.z - tip.z) > .02 || radius < (bed ? .07 : .11) ||
+      height < (bed ? .13 : .17) ||
+      height / radius < .55 || height / radius > (zone === "boya" ? 9 : 5)
+    ) continue;
+    // Check both staggered rings, including the three-sided forks of the
+    // history walk. A world-space floor would drop shrubs on lower terraces.
+    const low = position.getY(bottom);
+    const span = position.getY(top) - low;
+    if (
+      !verts.every((i) => {
+        if (i === top || i === bottom) return true;
+        const level = (position.getY(i) - low) / span;
+        return Math.abs(level - (level > .5 ? .645 : .22)) < .012;
+      })
     ) continue;
     const side = verts.find((i) => i !== top && position.getY(i) > middle.y);
     if (side === undefined) continue;
     const tint = new Color().fromBufferAttribute(color, side);
-    const kind = leaf[side];
+    if (bed && verts.length === 10) {
+      const flower = flowerHead(zone, center, radius, height, tint);
+      if (flower) {
+        flowers.push(flower);
+        pack(verts, middle, flowerProfile, 5);
+        continue;
+      }
+    }
+    if (radius < .11 || height < .17) continue;
+    const kind = leaf[side] ||
+      (foliage.get(zone)?.has(tint.getHex(LinearSRGBColorSpace)) ? 1 : 0);
     if (kind !== 1 && kind !== 2 && kind !== 3 && kind !== 5) continue;
     // In Mesh.tree the trunk sits under a 7- or 4-sided central crown.
     // Secondary 5-sided clusters must not grow free-floating forks.
-    const trunk = (verts.length === 16 || verts.length === 10) &&
-      height > 2.5 && center.y < height * 1.16 && radius < height * .567;
+    const trunk = verts.length === 16 && height > 2.5 &&
+      center.y > height * .84 &&
+      center.y < height * 1.16 && radius < height * .567;
     const small = radius < 1.05 || height < 1.18;
     // Upright secondary crowns have a narrow radius but extend well over
     // a metre. Keep those visible at the same distance as the main cluster.
@@ -229,32 +386,66 @@ export function crownsOf(
     const matrix = new Matrix4().makeRotationY(center.x * .32 + center.z * .89)
       .scale(new Vector3(scale * radius, scale * height, scale * radius))
       .setPosition(center);
-    crowns.push({
+    // Use the authored pigment and aspect ratio. A broadleaf crown and
+    // its satellites keep their colour family regardless of load order.
+    const pineFan = zone === "yiqi" && center.y > 2 ||
+      zone === "boya" && tint.g < .12 ||
+      zone === "bi-garden" && cloudPine.has(tint.getHex(LinearSRGBColorSpace));
+    const habit = kind !== 1 || pineFan
+      ? 0
+      : tint.r > tint.g * 1.7
+      ? 4
+      : small && height < 1.25
+      ? 1
+      : height > 2.45 * radius
+      ? 2
+      : tint.b > tint.r * .92 || height < radius * 1.57
+      ? 3
+      : 0;
+    const crown: Crown = {
       center,
       matrix,
       size: tiny ? 0 : small ? 1 : 2,
       color: tint,
       kind,
-      shape: trunk ? 1 : 0,
+      shape: pineFan ? 3 : trunk ? 1 : 0,
+      habit,
       ridge: base && radius > 4,
-    });
-    pack(verts, middle, tiny ? 1 : small ? 2 : 3, kind);
+    };
+    crowns.push(crown);
+    if (verts.length === 10 && height > 1.4) pair(crown);
+    pack(
+      verts,
+      middle,
+      tiny ? 1 : small ? 2 : 3,
+      kind,
+      Math.max(radius * 1.15, height * .5) > 4,
+    );
   }
   if (zone === "garden") {
-    for (const verts of byCrown.values()) {
+    for (const verts of components.values()) {
       if (verts.length === 25 && leaf[verts[0]] === 11) {
         mapleJoint(mesh, verts, crowns);
       }
     }
   }
-  function pack(verts: number[], middle: Vector3, size: number, kind: number) {
+  function pack(
+    verts: number[],
+    middle: Vector3,
+    size: number,
+    kind: number,
+    wide = false,
+  ) {
     if (!packed) packed = new Uint8Array(position.count * 4);
+    // A 32 mm signed offset clips at 4.064 m on the largest trees, leaving
+    // spikes through their sprays. Flag those crowns for a wider unit.
+    const unit = size === flowerProfile ? .032 / flowerUnit : wide ? .25 : 1;
     for (const i of verts) {
       leaf[i] = kind;
-      packed[i * 4] = size * 16;
-      packed[i * 4 + 1] = byte((middle.x - position.getX(i)) * sx);
-      packed[i * 4 + 2] = byte((middle.y - position.getY(i)) * sy);
-      packed[i * 4 + 3] = byte((middle.z - position.getZ(i)) * sz);
+      packed[i * 4] = size * 16 + (wide ? 128 : 0);
+      packed[i * 4 + 1] = byte((middle.x - position.getX(i)) * sx * unit);
+      packed[i * 4 + 2] = byte((middle.y - position.getY(i)) * sy * unit);
+      packed[i * 4 + 3] = byte((middle.z - position.getZ(i)) * sz * unit);
     }
   }
   if (packed) {

@@ -66,14 +66,14 @@ const tips: Record<string, Tip> = {
     "Walk up to the pearl white YU7 outside and choose “Drive”.",
   ],
   "hall-3": [
-    ["取餐窗口", "蓝边桌椅", "canteen"],
-    "选「进入室内」，沿蓝边桌椅走到取餐窗口。",
-    "Choose “Go inside” and walk past the blue-edged tables to the serving windows.",
+    ["取餐窗口", "蓝边桌椅", "canteen", "点餐", "吃饭", "lunch", "tray"],
+    "沿蓝边桌椅走到五个窗口选菜。取餐后找空位坐下，吃完把餐盘送回任一窗口。",
+    "Pick a dish at one of the five windows, sit at a free seat and return your tray to any window.",
   ],
   "dorm-1": [
-    ["寝室", "qinshi", "宿舍内部", "dorm room"],
-    "选「进入室内」看看六人寝的床铺和书桌。室内为代表性复原。",
-    "Choose “Go inside” to see the beds and desks in a model six-person room.",
+    ["寝室", "qinshi", "宿舍内部", "dorm room", "夜读", "reading lamp"],
+    "进入六人寝，看看每张书桌上的小物件。把时间调到晚上八点半，还能看到夜读的灯光。",
+    "Look around a model six-person dorm. Set the clock to 20:30 to see the reading lamps.",
   ],
   library: [
     ["阅览室", "yuelanshi", "reading room"],

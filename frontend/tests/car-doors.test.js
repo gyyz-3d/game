@@ -44,8 +44,8 @@ Deno.test("boarding, cabin switch and dismount preserve the selected door and it
   const avatar = new Avatar(), camera = new PerspectiveCamera();
   const vehicle = parking.parked("car", 1), car = vehicle.pose;
   const foot = parking.carAccess(body, car);
-  const tick = (dt) =>
-    fleet.update(body.pose, false, 0, 0, dt, camera, avatar, body);
+  const tick = (dt, first = false) =>
+    fleet.update(body.pose, first, 0, 0, dt, camera, avatar, body);
   const joint = (name) => fleet.root.getObjectByName(name).parent;
   await fleet.change(stream, "car", false, 1, {
     enter: true,
@@ -65,11 +65,28 @@ Deno.test("boarding, cabin switch and dismount preserve the selected door and it
   assert.ok(fleet.transitioning);
   assert.equal(tick(.55), "signite");
   assert.ok(!fleet.transitioning);
+  const checkDriver = () => {
+    assert.ok(avatar.root.visible && avatar.rig.pelvis.visible);
+    assert.equal(avatar.posture, "seated");
+    const local = avatar.root.position.clone().sub(fleet.root.position)
+      .applyQuaternion(fleet.root.quaternion.clone().invert());
+    assert.ok(local.x < -.35 && local.x > -.46);
+    assert.ok(local.y > .42 && local.y < .58);
+    assert.ok(local.z > 0 && local.z < .25);
+  };
+  checkDriver();
+  body.teleport({ ...car, x: car.x - 1, yaw: car.yaw - .3 }, "car");
+  tick(.1);
+  checkDriver();
   fleet.toggleDoor(0, body);
   tick(.5);
   await fleet.switchView(stream, true);
-  tick(0);
+  tick(0, true);
+  assert.ok(!avatar.root.visible);
   assert.equal(joint("pane10").rotation.y, angle);
+  await fleet.switchView(stream, false);
+  tick(0);
+  checkDriver();
   const exit = parking.leave(body, false);
   body.teleport(exit);
   await fleet.change(stream, "walk", false, 0, {
@@ -80,6 +97,7 @@ Deno.test("boarding, cabin switch and dismount preserve the selected door and it
   });
   tick(1.53);
   tick(.56);
+  assert.ok(avatar.root.visible && avatar.posture === "standing");
   parking.update(0, body, false, false, "walk", fleet.parked);
   assert.equal(scene.getObjectByName("parking-1"), undefined);
   assert.equal(parking.door(exit), 2);

@@ -1,3 +1,4 @@
+import { classroomYard } from "./teaching-courts";
 import {
   CircleGeometry,
   DirectionalLight,
@@ -12,10 +13,12 @@ import {
   Quaternion,
   Vector3,
 } from "three";
+import { openConcertDoor } from "./concert-door";
 import { Activities } from "./activities";
 import { plateOrbiter } from "./orbiter";
 import type { Motion } from "./motion";
-import { VehicleRig } from "./vehicle-rig";
+import { driverSeat, VehicleRig } from "./vehicle-rig";
+import { furnishRoom } from "./room-furnishings";
 import { RoomLife } from "./room-life";
 import { RoomPeople } from "./room-people";
 import { rooms } from "./directory";
@@ -48,6 +51,8 @@ export class Interior {
   readonly activity: Activities;
   readonly life: RoomLife;
   readonly people: RoomPeople;
+  private clearShade?: () => void;
+  private shadeKey = "";
   private model = "";
   private constructor(
     readonly id: number,
@@ -83,8 +88,20 @@ export class Interior {
         throw error;
       }
     }
+    if (id === 0) {
+      try {
+        root.add(classroomYard(await stream.parse("courts")));
+      } catch (error) {
+        release(root);
+        throw error;
+      }
+    }
     const bounds = root.getObjectByName("collision") as Mesh;
     const { geometry } = bounds;
+    if (rooms[id][0] === "concert") {
+      openConcertDoor((root.getObjectByName("shell") as Mesh).geometry);
+      openConcertDoor(geometry);
+    }
     const [x, y, z, yaw] = entries[id];
     const body = await createInteriorPhysics(
       { x, y: y + .03, z, yaw },
@@ -99,6 +116,7 @@ export class Interior {
     if (floor !== undefined) body.teleport({ x, y: floor, z, yaw });
     const interior = new Interior(id, root, body, backpack);
     interior.model = key;
+    furnishRoom(root, key);
     return interior;
   }
   async refresh(stream: Stream) {
@@ -112,15 +130,34 @@ export class Interior {
         if (!part.name.startsWith("shell")) continue;
         const next = detail.getObjectByName(part.name) as Mesh;
         if (!(part instanceof Mesh)) continue;
+        if (asset === "room-concert" && part.name === "shell") {
+          openConcertDoor(next.geometry);
+        }
         const old = part.geometry;
         part.geometry = next.geometry;
         next.geometry = old;
       }
       this.model = key;
+      this.releaseShade();
+      furnishRoom(this.root, key);
     }
     release(detail);
   }
+  updateShade(stream: Stream, active: boolean) {
+    // The courtyard still needs exterior light when local HD volumes are off.
+    const key = active ? this.model : "room-" + rooms[this.id][0];
+    if (this.shadeKey === key) return;
+    this.releaseShade();
+    this.shadeKey = key;
+    this.clearShade = stream.shadeInterior(this.root, key);
+  }
+  releaseShade() {
+    this.clearShade?.();
+    this.clearShade = undefined;
+    this.shadeKey = "";
+  }
   dispose() {
+    this.releaseShade();
     this.activity.dispose();
     this.people.dispose();
     this.life.dispose();
@@ -160,6 +197,9 @@ export class Fleet {
 
   get open() {
     return this.mask !== 0;
+  }
+  doorOpen(index: number) {
+    return !!(this.mask & (1 << index));
   }
   get name() {
     return this.key;
@@ -313,6 +353,16 @@ export class Fleet {
     this.root.add(model);
   }
 
+  private placeDriver(avatar: Avatar, car: Pose) {
+    const c = Math.cos(car.yaw), s = Math.sin(car.yaw);
+    avatar.root.position.set(
+      car.x + driverSeat.x * c + driverSeat.z * s,
+      car.y + driverSeat.y,
+      car.z - driverSeat.x * s + driverSeat.z * c,
+    );
+    avatar.root.rotation.y = car.yaw;
+  }
+
   // Hold the simulation at the validated destination. Only the visible actor,
   // door and camera travel between the two poses, in simulation time.
   private animate(
@@ -341,19 +391,22 @@ export class Fleet {
     const slide = MathUtils.smoothstep(t, .78, 1.42);
     const inside = enter ? slide : 1 - slide;
     const c = Math.cos(car.yaw), s = Math.sin(car.yaw);
-    const seatX = car.x + side * .39 * c - .055 * s,
-      seatZ = car.z - side * .39 * s - .055 * c;
     const seated = inside > .72;
-    avatar.root.visible = inside < 1;
+    avatar.root.visible = true;
     avatar.posture = seated ? "seated" : "standing";
     avatar.crouch = MathUtils.smoothstep(enter ? t : duration - t, .54, 1.02);
-    avatar.root.position.set(
-      MathUtils.lerp(foot.x, seatX, inside),
-      MathUtils.lerp(foot.y, car.y, inside) + (seated ? .41 : 0),
-      MathUtils.lerp(foot.z, seatZ, inside),
+    this.placeDriver(avatar, car);
+    avatar.root.position.lerp(foot, 1 - inside);
+    if (!seated) avatar.root.position.y = foot.y;
+    avatar.root.rotation.y += side * .58 * Math.sin(inside * Math.PI);
+    avatar.update(
+      0,
+      0,
+      seated ? "car" : "walk",
+      true,
+      0,
+      this.rig?.wheelRotation,
     );
-    avatar.root.rotation.y = car.yaw + side * .58 * Math.sin(inside * Math.PI);
-    avatar.update(0, 0, "walk", true);
 
     // Blend around the car, not through the roof. Clip against the same
     // campus walls as the normal chase camera at both ends of the shot.
@@ -372,7 +425,7 @@ export class Fleet {
     this.aim.set(car.x + side * .35 * c, car.y + 1.02, car.z - side * .35 * s);
     this.aim.toArray(this.from);
     this.eye.toArray(this.to);
-    const limit = body.cameraDistance(this.from, this.to);
+    const limit = body.cameraDistance(this.from, this.to, car);
     const gap = this.eye.distanceTo(this.aim);
     if (limit < gap) this.eye.lerp(this.aim, 1 - limit / gap);
     this.basis.lookAt(this.eye, this.aim, camera.up);
@@ -430,6 +483,15 @@ export class Fleet {
         motion.altitude,
         hour,
       );
+    }
+    if (
+      !this.transfer && !this.parked &&
+      (this.key === "YU7" || this.key === "cabin")
+    ) {
+      avatar.root.visible = !first;
+      avatar.posture = "seated";
+      this.placeDriver(avatar, car);
+      avatar.update(dt, 0, "car", true, 0, this.rig?.wheelRotation);
     }
     for (let i = 0; i < this.doors.length; i++) {
       const door = this.doors[i];

@@ -3,8 +3,10 @@
   grid-template-columns: 1fr 1fr;
   gap: .625rem;
 }
-.action-grid button {
-  justify-content: space-between;
+#sheet .action-grid button {
+  justify-content: flex-start;
+  text-align: start;
+  gap: .7rem;
   min-width: 0;
   white-space: normal;
   height: auto;
@@ -12,6 +14,10 @@
   line-height: 1.35;
   padding-block: .65rem;
 }
+#sheet .action-grid button svg { flex: none; }
+#sheet .action-grid button > :has(kbd),
+#sheet .action-grid button > kbd { margin-inline-start: auto; }
+#sheet .action-grid button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #sheet[data-mode="search"] { width: min(650px,94vw); }
 .directory { display: grid; gap: 1rem; }
 .directory-list {
@@ -65,7 +71,7 @@
   #day { padding-inline: .64rem; }
   #period,#weather { display:none; }
   .action-grid { gap: .45rem; }
-  .action-grid button { padding-inline: .65rem; }
+  #sheet .action-grid button { padding-inline: .75rem; }
   .action-grid kbd { display: none; }
   .directory-list { grid-template-columns: 1fr; }
   #body .landmark p { font-size: .87rem; line-height: 1.52; }
@@ -85,9 +91,95 @@
   #sheet .astryx-segmented-control-item { padding-inline: 3px; font-size: .85rem; }
   #sheet [data-astryx-segment-title] { white-space: normal; line-height: 1.15; text-overflow: clip; }
   #sheet .action-grid button { justify-content: flex-start; gap: .55rem; text-align: start; }
-  #sheet .action-grid button svg { flex-shrink: 0; }
+
 }
 @media(max-width: 365px) {
   #sheet .action-grid button { padding-inline: .48rem; gap: .4rem; font-size: .85rem; }
   #sheet .action-grid button svg { width: 18px; }
+}
+
+/* Keep the centre lane free of the minimap, instruments and touch controls. */
+#prompts {
+  position: absolute;
+  inset-inline: max(12rem, 16vw);
+  bottom: 2%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+#prompts button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  background: var(--plate);
+  color: var(--paper);
+  font: 550 .9rem/1.35 var(--font);
+  border-radius: var(--radius-container);
+  white-space: normal;
+  height: auto;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: var(--spacing-2) var(--spacing-3);
+}
+#prompts #action {
+  position: static;
+  translate: none;
+  font-size: 1rem;
+  color: var(--accent-text);
+  letter-spacing: normal;
+}
+#prompts button:hover { background: var(--color-accent-muted); }
+#prompts button[data-key]::before {
+  content: attr(data-key);
+  white-space: nowrap;
+  font-size: .85em;
+  color: var(--paper);
+  padding: var(--spacing-1) var(--spacing-2);
+  background: var(--card);
+  border: thin solid var(--line);
+  border-bottom-width: .14rem;
+  border-radius: var(--radius-element);
+}
+#intro { bottom: calc(2% + 3.4rem); }
+#dial[data-motion]:not([data-motion=""])::after {
+  content: attr(data-motion);
+  display: block;
+  margin-top: var(--spacing-1);
+  color: var(--accent-text);
+  font-size: .82rem;
+}
+#chat { bottom: max(20%, 7rem); white-space: normal; }
+.cards button > kbd {
+  position: absolute;
+  top: var(--spacing-2);
+  left: var(--spacing-2);
+  background: var(--plate);
+}
+#body .key > kbd { flex: none; }
+#body .key > :last-child { text-align: end; }
+@media (max-width: 55rem), (max-height: 34rem), (pointer: coarse) {
+  #intro { display: none; }
+  #prompts { inset-inline: 8.5rem; gap: var(--spacing-1); }
+  #prompts button, #prompts #action {
+    font-size: .83rem;
+    padding-inline: var(--spacing-2);
+    gap: var(--spacing-1);
+  }
+  #prompts button[data-key]::before { padding-inline: var(--spacing-1); }
+}
+@media (pointer: coarse) {
+  #prompts button[data-key]::before, .cards button > kbd { display: none; }
+}
+@media (max-width: 40rem) {
+  #prompts { inset-inline: 0; bottom: 8.5rem; }
+  #dial { top: 4.5rem; bottom: auto; max-width: 53%; }
+  #chat { bottom: 15.5rem; max-width: 100%; width: max-content; }
+}
+@media (min-width: 34rem) and (max-height: 32.5rem) {
+  #prompts { inset-inline: 7.25rem; bottom: 0; }
+  #dial { top: 4rem; bottom: auto; }
+  #chat { bottom: 6.5rem; max-width: 46%; }
 }

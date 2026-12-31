@@ -5,6 +5,7 @@ import html
 import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = ROOT / "src/world"
@@ -21,7 +22,11 @@ def digest(data):
 
 
 def sources(high=False):
-    yield "runtime", BUNDLE / "world.js"
+    yield "runtime", BUNDLE / "world.zlib"
+    if high:
+        textures = BUNDLE / "surfaces"
+        for name in json.loads((textures / "files.json").read_bytes()):
+            yield "hd-" + Path(name).stem, textures / name
     yield "thread", GAME / "assets/images/imgthread.png"
     yield "print", GAME / "assets/images/imgschoolprint.png"
     yield "land", GAME / "assets/images/land.webp"
@@ -35,9 +40,14 @@ def sources(high=False):
             yield f"{group}{index}", GAME / f"assets/images/img{group}{number}.webp"
     for name in ("avenue", "resort", "downtown", "mixc"):
         yield name + "Print", GAME / f"assets/images/img{name}Print.png"
+    light_bytes = 0
     for ref in json.loads((WORLD / "models.json").read_bytes())["models"]:
         model = WORLD / "assets" / Path(ref["path"]).name
-        if digest(model.read_bytes()) != ref["sha256"]:
+        data = model.read_bytes()
+        light_bytes += len(data)
+        if len(data) > 768_000 or light_bytes > 10_000_000:
+            raise ValueError(f"Lightweight campus budget exceeded at {model.name}")
+        if digest(data) != ref["sha256"]:
             raise ValueError(f"Invalid campus snapshot: {model.name}")
         zone = model.stem.removeprefix("guiyang-")
         yield "base" if zone == "yizhong" else zone, model
@@ -71,17 +81,41 @@ def notices():
     ).encode() + b"</pre>"
 
 
+def transport(path):
+    data = path.read_bytes()
+    # Preserve shared tour URLs and bytes. Other GLBs have repetitive
+    # streams even after Meshopt, especially room and district meshes.
+    if path.suffix == ".glb" and path.parent != WORLD / "assets":
+        packed = zlib.compress(data, 6)
+        if len(packed) + 32 < len(data):
+            return packed, ".glz"
+    return data, path.suffix
+
+
+def embed(key, data, suffix):
+    # Only plain GLBs may need additional single-file compression. The
+    # manifest still describes the same payload as the web edition.
+    marker = b""
+    if suffix == ".glb":
+        compressed = zlib.compress(data, 6)
+        if len(compressed) + 32 < len(data):
+            data = compressed
+            marker = b' data-compression="deflate"'
+    return (b'<script type="application/octet-stream" id="asset-' + key.encode() +
+            b'"' + marker + b'>' + b64encode(data) + b'</script>')
+
+
 def emit(site, high):
     assets = site / "assets"
     assets.mkdir(parents=True, exist_ok=True)
     files = {}
     embedded = []
     for key, path in sources(high):
-        data = path.read_bytes()
+        data, suffix = transport(path)
         sha = digest(data)
         if key in files or not data or data.startswith(b"version https://git-lfs."):
             raise ValueError(f"Missing or duplicated asset: {path.name}")
-        name = f"{path.stem}.{sha[:20]}{path.suffix}"
+        name = f"{path.stem}.{sha[:20]}{suffix}"
         if high:
             # A neighbouring data script works on file: without a server,
             # CORS exceptions, folder permissions or external dependencies.
@@ -90,8 +124,7 @@ def emit(site, high):
                        + b64encode(data) + b'"}));')
         else:
             content = data
-            embedded.append(b'<script type="application/octet-stream" id="asset-' +
-                            key.encode() + b'">' + b64encode(data) + b'</script>')
+            embedded.append(embed(key, data, suffix))
         files[key] = {"path": "assets/" + name, "bytes": len(data), "sha256": sha}
         (assets / name).write_bytes(content)
     current = {site / f["path"] for f in files.values()}
@@ -126,6 +159,12 @@ def build(shell, css, stops):
     def payload(edition):
         manifest = {"edition": edition, "assets": detailed if edition == "desktop" else files,
                     "landmarks": landmarks, "stops": stops, "initial": initial}
+        if edition == "web":
+            # Only the compressed asset ships. The decoded script lives in Cache Storage.
+            script = (BUNDLE / "world.js").read_bytes()
+            sha = digest(script)
+            manifest["runtimeScript"] = {"path": f"assets/world.{sha[:20]}.js",
+                                         "bytes": len(script), "sha256": sha}
         description = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
         return b'<script id="catalog" type="application/json">' + description.encode() + b"</script>" + notices()
 
@@ -148,10 +187,11 @@ def build(shell, css, stops):
     # Include each actual model, texture and collision mesh, once per physical file.
     # Exclude UI previews, map, transport encoding and the future Electron runtime.
     model_bytes = sum(v["bytes"] for key, v in detailed.items() if
-                      v["path"].endswith(".glb.js") or key in ("land", "shade", "orbiter", "orbiterLights", "hull", "hullA", "thread") or key.lower().endswith("print"))
+                      v["path"].endswith((".glb.js", ".glz.js", ".surf.js")) or key in ("land", "shade", "orbiter", "orbiterLights", "hull", "hullA", "thread") or key.lower().endswith("print"))
     sizes = {"web": total_bytes(site), "singleHtml": len(offline), "highModels": model_bytes,
              "highDirectory": total_bytes(desktop)}
-    for name, limit in [("web", ONLINE_LIMIT), ("highModels", MODEL_LIMIT)]:
+    for name, limit in [("web", ONLINE_LIMIT), ("singleHtml", ONLINE_LIMIT),
+                        ("highModels", MODEL_LIMIT), ("highDirectory", MODEL_LIMIT)]:
         if sizes[name] > limit:
             raise ValueError(f"{name} exceeds budget: {sizes[name]:,} > {limit:,}")
     (dist / "budgets.json").write_text(json.dumps(sizes, indent=2) + "\n")
