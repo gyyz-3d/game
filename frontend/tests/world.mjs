@@ -32,7 +32,11 @@ async function client(url, touch = false) {
   });
   if (url.startsWith("file:")) await page.context().setOffline(true);
   await page.goto(url, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("html[data-ready],html[data-error]");
+  // Read the startup signal without waiting for a layout pass on software WebGL.
+  await page.waitForSelector("html[data-ready],html[data-error]", {
+    state: "attached",
+    timeout: Deno.env.get("CI") ? 120000 : 45000,
+  });
   assert.equal(await page.locator("html").getAttribute("data-ready"), "yes");
   return { page, traffic };
 }
