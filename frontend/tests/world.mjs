@@ -21,7 +21,18 @@ async function client(url, touch = false) {
     deviceScaleFactor: Deno.env.get("CI") ? .5 : 1,
     colorScheme: touch ? "dark" : "light",
   });
-  page.setDefaultTimeout(45000);
+  // Software WebGL can stall input while compiling the first HD frame.
+  page.setDefaultTimeout(Deno.env.get("CI") ? 120000 : 45000);
+  if (Deno.env.get("CI")) {
+    // Avoid compiling the full shadow pass on first input under SwiftShader.
+    // Keep model selection automatic. The rain case explicitly enables High.
+    await page.addInitScript(() => {
+      const key = "gyyz-environment-v1";
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, JSON.stringify({ effects: "low" }));
+      }
+    });
+  }
   const traffic = [];
   page.on("pageerror", (e) => failures.push(e.message));
   page.on("console", (m) => {
@@ -35,7 +46,6 @@ async function client(url, touch = false) {
   // Read the startup signal without waiting for a layout pass on software WebGL.
   await page.waitForSelector("html[data-ready],html[data-error]", {
     state: "attached",
-    timeout: Deno.env.get("CI") ? 120000 : 45000,
   });
   assert.equal(await page.locator("html").getAttribute("data-ready"), "yes");
   return { page, traffic };
