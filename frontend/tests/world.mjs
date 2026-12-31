@@ -6,9 +6,15 @@ import { chromium } from "playwright";
 import { serveWorld } from "./world-server.mjs";
 
 const server = serveWorld();
+// Use Mesa on the Linux runner's virtual display. The headless shell can
+// starve browser input during shader compilation on software WebGL.
+const mesa = Deno.env.get("WORLD_MESA") === "1";
 const browser = await chromium.launch({
-  channel: Deno.env.get("CI") ? undefined : "chromium",
-  args: ["--enable-unsafe-swiftshader"],
+  channel: "chromium",
+  headless: !mesa,
+  args: mesa
+    ? ["--use-gl=angle", "--use-angle=gl", "--ignore-gpu-blocklist"]
+    : ["--enable-unsafe-swiftshader"],
 });
 const failures = [];
 async function client(url, touch = false) {
@@ -23,18 +29,11 @@ async function client(url, touch = false) {
   });
   // Software WebGL can stall input while compiling the first HD frame.
   page.setDefaultTimeout(Deno.env.get("CI") ? 120000 : 45000);
-  if (Deno.env.get("CI")) {
-    // Avoid compiling the full shadow pass on first input under SwiftShader.
-    // Keep model selection automatic. The rain case explicitly enables High.
-    await page.addInitScript(() => {
-      const key = "gyyz-environment-v1";
-      if (!localStorage.getItem(key)) {
-        localStorage.setItem(key, JSON.stringify({ effects: "low" }));
-      }
-    });
-  }
   const traffic = [];
-  page.on("pageerror", (e) => failures.push(e.message));
+  page.on("pageerror", (e) => {
+    console.error(e.message);
+    failures.push(e.message);
+  });
   page.on("console", (m) => {
     if (m.type() === "error") failures.push(m.text().slice(0, 200));
   });
@@ -42,12 +41,23 @@ async function client(url, touch = false) {
     if (/^https?:/.test(r.url())) traffic.push(r.url());
   });
   if (url.startsWith("file:")) await page.context().setOffline(true);
+  const start = performance.now();
+  console.log("Loading", url.slice(-72));
   await page.goto(url, { waitUntil: "domcontentloaded" });
   // Read the startup signal without waiting for a layout pass on software WebGL.
-  await page.waitForSelector("html[data-ready],html[data-error]", {
+  await page.locator("html[data-ready],html[data-error]").waitFor({
     state: "attached",
   });
+  console.log("Startup (ms)", Math.round(performance.now() - start));
   assert.equal(await page.locator("html").getAttribute("data-ready"), "yes");
+  if (mesa) {
+    const renderer = await page.evaluate(() => {
+      const gl = document.querySelector("#game").getContext("webgl2");
+      const info = gl?.getExtension("WEBGL_debug_renderer_info");
+      return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown";
+    });
+    console.log("WebGL", renderer);
+  }
   return { page, traffic };
 }
 const button = (page, action) =>

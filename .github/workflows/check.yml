@@ -26,4 +26,7 @@ jobs:
       - run: pixi run package
       - run: pixi run browser --with-deps
       - run: pixi run test-ui
-      - run: pixi run test-world
+      - run: xvfb-run -a pixi run test-world
+        env:
+          WORLD_MESA: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
